@@ -134,7 +134,7 @@ export function createTypeahead<T>(
 }
 
 function isPrintableKey(ev: KeyboardEvent): boolean {
-	if (ev.altKey || ev.ctrlKey || ev.metaKey) return false;
+	if (ev.isComposing || ev.altKey || ev.ctrlKey || ev.metaKey) return false;
 	return ev.key.length === 1 && ev.key.trim().length > 0;
 }
 

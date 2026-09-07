@@ -24,7 +24,7 @@ export interface PaginationModel {
 export function createPagination(backing: PaginationBacking): PaginationModel {
 	const model: PaginationModel = {
 		get page() {
-			return positiveInteger(backing.page());
+			return clampPage(backing.page(), model.pageCount);
 		},
 		get pageSize() {
 			return positiveInteger(backing.pageSize());

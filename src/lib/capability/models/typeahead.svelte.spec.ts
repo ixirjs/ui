@@ -108,6 +108,26 @@ describe('createTypeahead', () => {
 		expect(roving.activeId).toBe('bravo');
 	});
 
+	it('ignores composing keys without changing focus, buffer, or timeout', () => {
+		vi.useFakeTimers();
+		const { roving, typeahead } = fixture();
+		const composing = key(typeahead, 'b', { isComposing: true });
+		expect(roving.activeId).toBeNull();
+		expect(typeahead.buffer).toBe('');
+		expect(composing.preventDefault).not.toHaveBeenCalled();
+		expect(vi.getTimerCount()).toBe(0);
+
+		key(typeahead, 'b');
+		vi.advanceTimersByTime(500);
+		const next = key(typeahead, 'a', { isComposing: true });
+		expect(roving.activeId).toBe('bravo');
+		expect(typeahead.buffer).toBe('b');
+		expect(next.preventDefault).not.toHaveBeenCalled();
+		vi.advanceTimersByTime(200);
+		expect(typeahead.buffer).toBe('');
+		expect(vi.getTimerCount()).toBe(0);
+	});
+
 	it('destroy clears the buffer and the pending timeout', () => {
 		vi.useFakeTimers();
 		const { typeahead } = fixture();

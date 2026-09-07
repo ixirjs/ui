@@ -34,6 +34,46 @@ describe('remaining Layer 1 state/model primitives', () => {
 		expect(state.page).toBe(1);
 	});
 
+	it('clamps exposed pages as totals and page sizes change without writing the backing', () => {
+		const state = new TestState();
+		state.page = 3;
+		const pagination = createPagination({
+			page: () => state.page,
+			pageSize: () => state.pageSize,
+			total: () => state.total,
+			setPage: () => {
+				throw new Error('Reads must not write');
+			}
+		});
+
+		expect(pagination.page).toBe(3);
+		state.total = 5;
+		expect(pagination.page).toBe(1);
+		expect(pagination.startIndex).toBe(0);
+		expect(pagination.endIndex).toBe(5);
+		expect(pagination.hasPrevious).toBe(false);
+		expect(pagination.hasNext).toBe(false);
+		expect(state.page).toBe(3);
+
+		state.total = 25;
+		expect(pagination.page).toBe(3);
+		state.pageSize = 20;
+		expect(pagination.page).toBe(2);
+		expect(pagination.startIndex).toBe(20);
+		expect(pagination.endIndex).toBe(25);
+		state.total = 0;
+		expect(pagination.page).toBe(1);
+		expect(pagination.startIndex).toBe(0);
+		expect(pagination.endIndex).toBe(0);
+		expect(state.page).toBe(3);
+
+		const unknownTotal = createPagination({ page: () => 3, pageSize: () => 10 });
+		expect(unknownTotal.page).toBe(3);
+		expect(unknownTotal.startIndex).toBe(20);
+		expect(unknownTotal.endIndex).toBe(30);
+		expect(unknownTotal.hasNext).toBe(true);
+	});
+
 	it('createPagination coerces a nonsensical backing into a usable range', () => {
 		const state = new TestState();
 		const pagination = createPagination({

@@ -40,7 +40,8 @@ The models therefore know nothing about `Bond`. Where a helper genuinely needs t
 
 ## Usage Notes
 
-- Construct a model in the state class's field initializer; the backing seam (`get`/`set`) closes
-  over the class's own `$state`, so two-way binding is preserved without the model owning storage.
-- A model never touches the DOM or a registry. Feeding it the mount-ordered `Map` a family
-  registers children into is a structural fit (`TypeaheadSource`, `RovingBacking`), not a coupling.
+- Construct models in the state class. Accessor backings keep consumer-owned values live and
+  preserve two-way binding; some models also own local state (see [model ownership](./models/README.md)).
+- Models are independent of Bond classes, registries, and rendering machinery. Collection inputs
+  are structural seams. Typeahead may read DOM text/attributes; interaction helpers measure
+  elements and capture/release pointers. Parts still own rendering and ARIA projection.
