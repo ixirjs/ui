@@ -6,7 +6,8 @@ import * as Accordion from '$shadcn/shadcn/accordion/index.js';
 import * as DropdownMenu from '$shadcn/shadcn/dropdown-menu/index.js';
 import * as Table from '$shadcn/shadcn/table/index.js';
 
-export const used = [
+// Only retain runtime values for bundling; do not emit private component types.
+export const used: unknown[] = [
 	Card.Root,
 	Card.Header,
 	Card.Title,

@@ -8,7 +8,8 @@ import { AccordionItem } from '$ixirjs/ui/components/accordion/item';
 import { DropdownMenu } from '$ixirjs/ui/components/dropdown-menu';
 import { DataGrid } from '$ixirjs/ui/components/datagrid';
 
-export const used = [
+// Only retain runtime values for bundling; do not emit private component types.
+export const used: unknown[] = [
 	Card.Root,
 	Card.Header,
 	Card.Title,
