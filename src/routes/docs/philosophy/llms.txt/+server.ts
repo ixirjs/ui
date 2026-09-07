@@ -9,7 +9,7 @@ const frontmatter: Frontmatter = {
 	title: 'Design Philosophy',
 	category: 'getting-started',
 	depth: 'beginner',
-	related: ['atoms', 'bonds', 'crafting']
+	related: ['crafting', 'bonds']
 };
 
 export function GET() {

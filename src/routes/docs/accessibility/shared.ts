@@ -1,3 +1,5 @@
+import tabsCode from '../components/tabs/examples/basic.svelte?raw';
+
 export const metadata = {
 	title: 'Accessibility - IXIR UI',
 	description: 'Learn about accessibility features built into IXIR UI components.',
@@ -7,7 +9,7 @@ export const metadata = {
 	breadcrumbs: [{ label: 'Docs', href: '/docs' }, { label: 'Accessibility' }],
 
 	overview:
-		'IXIR UI is designed with accessibility as a core principle, not an afterthought. Every component is built to be accessible by default, following WCAG 2.1 guidelines and WAI-ARIA best practices. This ensures your applications are usable by everyone, regardless of their abilities or the assistive technologies they use.',
+		'IXIR UI is designed with accessibility as a core principle, not an afterthought. Every component is built to be accessible by default, following WCAG 2.1 guidelines and WAI-ARIA best practices. Application accessibility still depends on labels, content, composition, theme contrast and testing with assistive technologies.',
 
 	sections: [
 		{
@@ -27,7 +29,8 @@ export const metadata = {
 		},
 		{
 			title: 'Semantic HTML',
-			description: 'Components use semantic HTML elements and can be customized with the "as" prop.'
+			description:
+				'Parts use native elements; only parts with a documented rendering contract support the "as" prop.'
 		},
 		{
 			title: 'Screen Reader Support',
@@ -36,7 +39,8 @@ export const metadata = {
 		},
 		{
 			title: 'Color Contrast',
-			description: 'Default theme colors meet WCAG AA contrast requirements (4.5:1 minimum).'
+			description:
+				'Verify your chosen token pairs against WCAG AA: 4.5:1 for normal text and 3:1 for large text.'
 		},
 		{
 			title: 'Reduced Motion',
@@ -50,7 +54,7 @@ export const metadata = {
 		'Focus trapping in modals and dialogs',
 		'Semantic HTML structure',
 		'Screen reader optimized',
-		'WCAG 2.1 AA compliant color contrast',
+		'Theme tokens you must check for accessible contrast',
 		'Respects reduced motion preferences',
 		'Disabled state handling'
 	],
@@ -67,7 +71,7 @@ export const metadata = {
 
 	ariaAttributes: [
 		'**aria-expanded**: For collapsible elements (accordions, dropdowns)',
-		'**aria-selected**: For selectable items (tabs, menu items)',
+		'**aria-selected**: For selectable tabs and listbox options',
 		'**aria-checked**: For checkboxes and radio buttons (including mixed state)',
 		'**aria-disabled**: For disabled elements',
 		'**aria-haspopup**: For elements that trigger popups',
@@ -85,7 +89,7 @@ export const metadata = {
 	],
 
 	semanticHTML: [
-		'Cards use proper heading hierarchy',
+		'Choose heading levels appropriate to your page; Card.Title renders h3',
 		'Lists render as \\`<ul>\\` or \\`<ol>\\` elements',
 		'Buttons use \\`<button>\\` elements',
 		'Links use \\`<a>\\` elements',
@@ -147,10 +151,10 @@ export const metadata = {
 	],
 
 	examples: {
-		keyboard: `<!Buttoncomponent -->
-<Button.Root>
+		keyboard: `<!-- Button component -->
+<Button>
   Click me
-</Button.Root>
+</Button>
 <!-- Supports: Enter, Space -->
 
 <!-- Menu component -->
@@ -163,14 +167,8 @@ export const metadata = {
 </DropdownMenu.Root>
 <!-- Supports: Arrow keys, Enter, Escape -->
 
-<!-- Tabs component -->
-<Tabs.Root>
-  <Tabs.Header>
-    <Tabs.Tab value="1">Tab 1</Tabs.Tab>
-    <Tabs.Tab value="2">Tab 2</Tabs.Tab>
-  </Tabs.Header>
-</Tabs.Root>
-<!-- Supports: Arrow keys, Home, End -->`,
+<!-- Tabs: import both Tabs and Tab; native tab headers support arrow navigation. -->
+${tabsCode.replaceAll('$lib/components/', '@ixirjs/ui/components/')}`,
 
 		aria: `<!-- Dialog with ARIA attributes -->
 <Dialog.Root bind:open>
@@ -189,18 +187,18 @@ export const metadata = {
 </Dialog.Root>
 
 <!-- Accordion with state attributes -->
-<Accordion.Root>
-  <Accordion.Item>
-    <Accordion.Item.Header>
+<Accordion>
+  <AccordionItem.Root>
+    <AccordionItem.Header>
       <!-- aria-expanded automatically managed -->
       Section Title
-    </Accordion.Item.Header>
-    <Accordion.Item.Body>
+    </AccordionItem.Header>
+    <AccordionItem.Body>
       <!-- aria-controls automatically set -->
       Content
-    </Accordion.Item.Body>
-  </Accordion.Item>
-</Accordion.Root>
+    </AccordionItem.Body>
+  </AccordionItem.Root>
+</Accordion>
 
 <!-- Checkbox with mixed state -->
 <Checkbox 
@@ -259,7 +257,7 @@ export const metadata = {
 		semantic: `<!-- Card with proper semantic structure -->
 <Card.Root>
   <Card.Header>
-    <!-- Uses semantic header element -->
+    <!-- Card.Header renders a div. -->
     <Card.Title>Card Title</Card.Title>
   </Card.Header>
   
@@ -269,7 +267,7 @@ export const metadata = {
   </Card.Body>
   
   <Card.Footer>
-    <!-- Uses semantic footer element -->
+    <!-- Card.Footer renders a div. -->
     Footer content
   </Card.Footer>
 </Card.Root>
@@ -282,22 +280,22 @@ export const metadata = {
 </List.Root>
 
 <!-- Accordion with semantic structure -->
-<Accordion.Root as="ul">
-  <!-- Can render as ul/ol for semantic lists -->
-  <Accordion.Item as="li">
-    <Accordion.Item.Header>Section</Accordion.Item.Header>
-    <Accordion.Item.Body>Content</Accordion.Item.Body>
-  </Accordion.Item>
-</Accordion.Root>`,
+<Accordion>
+  <!-- Accordion renders a div; its root is not polymorphic. -->
+  <AccordionItem.Root>
+    <AccordionItem.Header>Section</AccordionItem.Header>
+    <AccordionItem.Body>Content</AccordionItem.Body>
+  </AccordionItem.Root>
+</Accordion>`,
 
 		screenReader: `<!-- Alert with proper role -->
-<Alert variant="destructive" role="alert">
+<Alert.Root variant="destructive" role="alert">
   <!-- Announced immediately by screen readers -->
   <Alert.Title>Error</Alert.Title>
   <Alert.Description>
     Something went wrong
   </Alert.Description>
-</Alert>
+</Alert.Root>
 
 <!-- Button with accessible label -->
 <Button aria-label="Close dialog">
@@ -305,15 +303,12 @@ export const metadata = {
   <XIcon />
 </Button>
 
-<!-- Form field with proper association -->
-<Form.Field>
-  <Label for="email">Email Address</Label>
-  <Input id="email" type="email" />
-  <Form.Description>
-    <!-- Associated with input via aria-describedby -->
-    We'll never share your email
-  </Form.Description>
-</Form.Field>`,
+<!-- Field owns the label, control and helper-text relationship. -->
+<Field.Root name="email">
+  <Field.Label>Email Address</Field.Label>
+  <Field.Control base={Input.EmailControl} />
+  <Field.HelperText>We'll never share your email.</Field.HelperText>
+</Field.Root>`,
 
 		customAttributes: `<script>
   import { defineVariants } from '@ixirjs/ui/utils';
@@ -364,11 +359,11 @@ export const metadata = {
 </DropdownMenu.Root>
 
 <!-- Form input with disabled state -->
-<Input disabled />
+<Input.Root disabled><Input.TextControl /></Input.Root>
 <!-- Native disabled attribute -->
 <!-- Excluded from form submission -->`,
 
-		visualIndicators: `<!-- All interactive components have focus styles -->
+		visualIndicators: `<!-- Preserve visible focus styles when customizing presentation. -->
 <style>
   /* Applied automatically by components */
   :focus-visible {
@@ -395,41 +390,18 @@ export const metadata = {
   Custom Focus
 </Button>`,
 
-		reducedMotion: `<script>
-  import { Accordion } from '@ixirjs/ui/components/accordion';
-  
-  // Components respect prefers-reduced-motion
-</script>
-
-<Accordion.Root>
-  <Accordion.Item>
-    <!-- Animation duration automatically reduced -->
-    <!-- when user prefers reduced motion -->
-    <Accordion.Item.Header>Section</Accordion.Item.Header>
-    <Accordion.Item.Body>
-      Content with reduced motion support
-    </Accordion.Item.Body>
-  </Accordion.Item>
-</Accordion.Root>
-
-<!-- Custom animations should check preference -->
-<script>
-  import { animate } from '@ixirjs/vibra';
-  
-  function handleEnter(element) {
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-    
-    return animate(
-      element,
-      { opacity: [0, 1] },
-      { duration: prefersReducedMotion ? 0 : 0.3 }
-    );
+		reducedMotion: `<!-- Apply this to your own CSS animations and transitions. -->
+<style>
+  .animated { transition: opacity 150ms; }
+  @media (prefers-reduced-motion: reduce) {
+    .animated { transition: none; animation: none; }
   }
-</script>`,
+</style>
 
-		colorContrast: `<!-- All theme colors meet WCAG AA standards -->
+<!-- For custom JS motion, check matchMedia in the client-side driver and
+     skip or shorten the animation when reduced motion is requested. -->`,
+
+		colorContrast: `<!-- Measure these token pairs in your actual theme; names do not guarantee contrast. -->
 
 <!-- Primary actions (4.5:1 minimum) -->
 <Button variant="primary">
@@ -465,12 +437,10 @@ export const metadata = {
   
   setPreset({
     button: () => ({
-      'data-component': 'button',
-      'data-testid': 'button-element'
+      attrs: { 'data-component': 'button', 'data-testid': 'button-element' }
     }),
     dialog: () => ({
-      'data-component': 'dialog',
-      'data-testid': 'dialog-element'
+      attrs: { 'data-component': 'dialog', 'data-testid': 'dialog-element' }
     })
   });
 </script>

@@ -1,14 +1,13 @@
 <script lang="ts">
-	/* eslint-disable @typescript-eslint/no-unused-vars */
-
 	import { FrontMatter } from '$docs/md/components';
+	import accordionCode from '../../components/accordion/examples/basic.svelte?raw';
+	import tabsCode from '../../components/tabs/examples/basic.svelte?raw';
+	import gridCode from '../../components/datagrid/examples/basic.svelte?raw';
 	import { list, codeBlock } from '$docs/md/template';
 
 	let { data } = $props();
 	const { metadata, frontmatter } = $derived(data);
 </script>
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 
 <FrontMatter {frontmatter} />
 
@@ -38,22 +37,7 @@ decision:
 
 **Example:**
 
-{codeBlock(
-	`
-// Creating a Bond
-const accordion = createAccordionBond({
-  multiple: false,
-  defaultValue: 'item-1'
-});
-
-// Using the Bond
-<Accordion bond={accordion}>
-  <AccordionItem value="item-1">...</AccordionItem>
-  <AccordionItem value="item-2">...</AccordionItem>
-</Accordion>
-`,
-	'typescript'
-)}
+{codeBlock(accordionCode.replaceAll('$lib/components/', '@ixirjs/ui/components/'), 'svelte')}
 
 ### Bond Features
 
@@ -123,33 +107,7 @@ const accordion = createAccordionBond({
 
 IXIR UI uses composition:
 
-{codeBlock(
-	`
-<!-- IXIR UI -->
-<DataGrid.Root>
-  <DataGrid.Header>
-    {#each columns as column, i (i)}
-      <DataGrid.Column sortable>
-        {column.label}
-      </DataGrid.Column>
-    {/each}
-  </DataGrid.Header>
-  
-  <DataGrid.Body>
-    {#each data as row, i (i)}
-      <DataGrid.Row>
-        {#each columns as column, i (i)}
-          <DataGrid.Cell>
-            {row[column.key]}
-          </DataGrid.Cell>
-        {/each}
-      </DataGrid.Row>
-    {/each}
-  </DataGrid.Body>
-</DataGrid.Root>
-`,
-	'svelte'
-)}
+{codeBlock(gridCode.replaceAll('$lib/components/', '@ixirjs/ui/components/'), 'svelte')}
 
 ### Styling Example Full control over styling at every level:
 
@@ -180,28 +138,7 @@ IXIR UI uses composition:
 
 ### Bond Example State management without prop drilling:
 
-{codeBlock(
-	`
-<!-- Root component creates and shares bond -->
-<script>
-  const tabsBond = createTabsBond({ value: 'tab1' });
-</script>
-
-<Tabs.Root bond={tabsBond}>
-  <Tabs.Header>
-    <!-- Tab accesses bond via context, no props needed -->
-    <Tabs.Tab value="tab1">Tab 1</Tabs.Tab>
-    <Tabs.Tab value="tab2">Tab 2</Tabs.Tab>
-  </Tabs.Header>
-  
-  <Tabs.Panel value="tab1">
-    <!-- Panel also accesses bond via context -->
-    Content 1
-  </Tabs.Panel>
-</Tabs.Root>
-`,
-	'svelte'
-)}
+{codeBlock(tabsCode.replaceAll('$lib/components/', '@ixirjs/ui/components/'), 'svelte')}
 
 ## Comparison with Other Approaches ### Traditional Component Libraries **Pros:**
 {list(['Fast to get started', 'Pre-designed components', 'Consistent look out of the box'])}
@@ -270,9 +207,9 @@ What we won't do:
 
 {list(
 	[
-		'**Start with Atoms**: Understand the basic building blocks',
+		'**Start with parts**: Understand the basic building blocks',
 		'**Learn Composition**: Practice combining primitives',
-		'**Understand Bonds**: Learn shared state, registered Atoms, and capabilities',
+		'**Understand Bonds**: Learn shared state, child collections, and behavior models',
 		'**Explore Presets**: Set up global theming',
 		'**Build Real Components**: Apply knowledge to real projects',
 		'**Contribute Back**: Share patterns and improvements'

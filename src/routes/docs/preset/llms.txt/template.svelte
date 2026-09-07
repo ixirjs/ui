@@ -57,9 +57,10 @@ are tracked by the presentation kernel.
 )}
 
 ## Closed record A preset entry returns only: - `class` - `attrs` - `variants` - `compounds` -
-`defaults` - `render` for deliberate renderer substitution DOM attributes belong under `attrs`.
-Presets do not own lifecycle attachments; use capabilities for behavior. ## Fallback versus merging
-Plain arrays have no preset semantics. Use named operations so intent is unambiguous.
+`defaults` - `motion` for renderer-owned animation channels - `render` for deliberate renderer
+substitution DOM attributes belong under `attrs`. Presets can configure motion, but do not own
+lifecycle attachments; parts and behavior models own those. ## Fallback versus merging Plain arrays
+have no preset semantics. Use named operations so intent is unambiguous.
 
 {codeBlock(
 	`import { fallbackPreset, mergePresetLayers, type PresetEntry } from '@ixirjs/ui/preset';
@@ -73,9 +74,9 @@ const entry = () => mergePresetLayers(
 	'typescript'
 )}
 
-## Class precedence Preset classes are inserted automatically. No `{inlineCode('$preset')}` sentinel
-is part of the public interface. Component and consumer classes are applied after preset classes, so
-local classes win conflicts. ## Custom keys Augment the canonical preset module and keep application
+## Class precedence The Kernel inserts preset classes after the part’s base and own classes, then
+applies consumer classes last. A `$preset` placeholder in a class array is supported, but ordinary
+consumers do not need one. ## Custom keys Augment the canonical preset module and keep application
 keys namespaced.
 
 {codeBlock(
@@ -87,7 +88,10 @@ keys namespaced.
 	'typescript'
 )}
 
-## Public interface - `definePreset(preset)` — checks keys and preserves precise inference. -
+## Module-level installation `installPreset(preset)` installs a shared module-level theme; call it
+once in application setup, never with request-specific user data on a server. Use `setPreset` during
+component initialization for context-scoped overrides. Both APIs remain supported. ## Public
+interface - `definePreset(preset)` — checks keys and preserves precise inference. -
 `setPreset(preset)` — installs and merges context during initialization. - `fallbackPreset(...keys)`
 — selects the first registered key. - `mergePresetLayers(...records)` — merges every record in
 order. - `PresetEntry` — `(context: PresetContext) => PresetEntryRecord`.

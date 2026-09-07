@@ -40,8 +40,8 @@
 		Every UI piece you need.
 	</h1>
 	<p class="text-muted-foreground m-0 mb-6 max-w-[640px] text-base leading-[1.6]">
-		Accessible, composable components built for Svelte 5. Each one is unstyled by default and fully
-		configurable through the preset system.
+		Accessible, composable components built for Svelte 5. Structural classes are built in;
+		presentation is preset-driven and fully configurable through the preset system.
 	</p>
 
 	<div class="mb-4 flex flex-wrap items-center gap-3">

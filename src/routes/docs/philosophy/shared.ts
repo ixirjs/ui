@@ -17,9 +17,9 @@ export const metadata = {
 			]
 		},
 		{
-			title: 'Unstyled by Default',
+			title: 'Preset-driven Presentation',
 			description:
-				'Components provide behavior and accessibility without imposing visual design decisions. You control styling completely.',
+				'Components provide behavior, accessibility attributes and structural classes. Presets and consumer classes supply your visual design.',
 			benefits: [
 				'Perfect fit for any design system',
 				'No fighting against default styles',
@@ -32,7 +32,7 @@ export const metadata = {
 			description:
 				'Proper ARIA attributes, keyboard navigation, and focus management are built-in, not added as afterthoughts.',
 			benefits: [
-				'WCAG 2.1 compliant by default',
+				'Built-in ARIA and keyboard behavior; verify accessibility in your application',
 				'Automatic ARIA attribute management',
 				'Full keyboard navigation support',
 				'Screen reader optimized'
@@ -53,7 +53,7 @@ export const metadata = {
 			{
 				title: 'Flexibility',
 				description:
-					'Bonds can be created inside or outside components. Pass them as props, share them between components, or use them standalone.'
+					'Roots create and share state through context; children snippets and getBond() expose it. Standalone popup owners use PopupBond.create and dispose; library popup roots do not accept injected state.'
 			},
 			{
 				title: 'Type Safety',
@@ -118,7 +118,7 @@ export const metadata = {
 			goal: 'Performance',
 			priority: 'High',
 			description:
-				"Leverage Svelte 5's reactivity for minimal re-renders. Zero runtime overhead, tree-shakeable, and optimized bundle size."
+				"Leverage Svelte 5's reactivity for minimal re-renders. A shared rendering runtime, tree-shakeable exports, and measured performance gates."
 		},
 		{
 			goal: 'Accessibility',
@@ -137,7 +137,7 @@ export const metadata = {
 		{
 			title: 'Not a UI Kit',
 			description:
-				"We don't provide pre-designed components with opinionated styling. We provide behavioral primitives you style yourself."
+				'We provide composable components, structural styles and presets rather than a fixed application design.'
 		},
 		{
 			title: 'Not a Framework',

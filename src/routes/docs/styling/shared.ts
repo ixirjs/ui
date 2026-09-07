@@ -6,7 +6,7 @@ export const metadata = {
 		'Learn how to style IXIR UI components using Tailwind CSS, variants, presets, and custom CSS.',
 	breadcrumbs: [{ label: 'Docs', href: '/docs' }, { label: 'Styling' }],
 	overview:
-		'IXIR UI provides a flexible styling system that works with any approach: Tailwind CSS, CSS modules, styled-components, or plain CSS. Components are unstyled by default, giving you complete control.',
+		'IXIR UI provides a flexible styling system that works with any approach: Tailwind CSS, CSS modules, styled-components, or plain CSS. Components include structural classes; presets and consumer classes control their presentation.',
 	stylingApproaches: [
 		{
 			approach: 'Tailwind CSS (Recommended)',

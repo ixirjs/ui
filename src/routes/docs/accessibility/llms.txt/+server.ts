@@ -9,7 +9,7 @@ const frontmatter: Frontmatter = {
 	title: 'Accessibility Features',
 	category: 'fundamentals',
 	depth: 'intermediate',
-	prerequisites: ['philosophy', 'atoms'],
+	prerequisites: ['philosophy', 'crafting'],
 	related: ['crafting', 'components']
 };
 

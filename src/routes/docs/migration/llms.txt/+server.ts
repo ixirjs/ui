@@ -8,8 +8,8 @@ const frontmatter: Frontmatter = {
 	title: 'Migration Guide',
 	category: 'getting-started',
 	depth: 'intermediate',
-	prerequisites: ['bonds', 'atoms'],
-	related: ['bonds', 'atoms', 'extending']
+	prerequisites: ['bonds', 'crafting'],
+	related: ['bonds', 'crafting', 'extending']
 };
 
 export function GET() {

@@ -1,125 +1,74 @@
 <script lang="ts">
-	/* eslint-disable @typescript-eslint/no-unused-vars */
-	import { inlineCode, codeBlock } from '$docs/md/template';
+	import { codeBlock } from '$docs/md/template';
 	import { FrontMatter } from '$docs/md/components';
 
 	let { data } = $props();
 	const { frontmatter } = $derived(data);
 
-	const open = '<' + 'script>';
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	const close = '</' + 'script>';
+	const END = '<' + '/script>';
+	const transitionCode = `<script lang="ts">
+  import { HtmlElement } from '@ixirjs/ui/components/element';
+  import { fade } from 'svelte/transition';
 
-	const motionExample = `${open}
-	import { Component, toTransitionConfig } from '@ixirjs/ui';
-	import { animate } from '@ixirjs/vibra';
-${close}
+  let open = $state(true);
+${END}
 
-<Component
-	initial={(node) => {
-		node.style.opacity = '0';
-		node.style.height = '0';
-	}}
-	enter={(node) => {
-		const animation = animate(
-			node,
-			{ opacity: 1, height: 'auto' },
-			{ duration: 0.2, easing: 'linear' }
-		);
-		return toTransitionConfig(animation);
-	}}
-	exit={(node) => {
-		const animation = animate(node, { opacity: 0, height: 0 }, { duration: 0.2, easing: 'linear' });
-		return toTransitionConfig(animation);
-	}}
->
-	<!-- Content -->
-</Component>`;
+<button onclick={() => { open = !open; }}>Toggle</button>
+{@render (open ? content : undefined)?.()}
 
-	const svelteTransitionsExample = `${open}
-	import { Component } from '@ixirjs/ui';
-	import { slide, fade } from 'svelte/transition';
-${close}
+{#snippet content()}
+  <HtmlElement motion={{
+    enter: (node) => fade(node, { duration: 200 }),
+    exit: (node) => fade(node, { duration: 150 })
+  }}>
+    Animated content
+  </HtmlElement>
+{/snippet}`;
 
-<Component
-	enter={(node) => slide(node, { duration: 300 })}
-	exit={(node) => fade(node, { duration: 200 })}
->
-	<!-- Content -->
-</Component>`;
+	const animationCode = `<script lang="ts">
+  import { HtmlElement } from '@ixirjs/ui/components/element';
 
-	const accordionExample = `${open}
-	import { Accordion, AccordionItem, toTransitionConfig } from '@ixirjs/ui';
-	import { animate } from '@ixirjs/vibra';
-${close}
+  let expanded = $state(false);
+${END}
 
-<Accordion>
-	{#snippet children({ accordion })}
-		<AccordionItem.Root value="item-1">
-			<AccordionItem.Header>
-				<div>Item Header</div>
-				<AccordionItem.Indicator
-					animate={(node, isOpen) => {
-						const animation = animate(node, { rotate: isOpen ? 180 : 0 }, { duration: 0.2 });
-						return { duration: 0.2 * 1000, delay: 0 };
-					}}
-				/>
-			</AccordionItem.Header>
-			<AccordionItem.Body>
-				<div>Item Content</div>
-			</AccordionItem.Body>
-		</AccordionItem.Root>
-	{/snippet}
-</Accordion>`;
-
-	const customAnimationExample = `${open}
-	import { Component } from '@ixirjs/ui';
-
-	function customEnter(node) {
-		// Your custom animation logic
-		return {
-			duration: 300,
-			css: (t) => \`opacity: \${t}; transform: scale(\${t});\`,
-			tick: (t) => {
-				// Optional: perform non-CSS animations
-			}
-		};
-	}
-${close}
-
-<Component
-	enter={(node) => customEnter(node)}
->
-	<!-- Content -->
-</Component>`;
+<button onclick={() => { expanded = !expanded; }}>Toggle</button>
+<HtmlElement motion={{
+  animate: (node) => {
+    // State is read from this closure, not supplied as a second argument.
+    const opacity = expanded ? 1 : 0.5;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const animation = node.animate({ opacity }, {
+      duration: reduced ? 0 : 200,
+      fill: 'forwards'
+    });
+    return () => animation.cancel();
+  }
+}}>
+  Content
+</HtmlElement>`;
 </script>
 
 <FrontMatter {frontmatter} />
 
-# Transitions & Animations Most components in {inlineCode('@ixirjs/ui')} support custom transitions and
-animations through lifecycle hooks. This allows you to create smooth enter/exit animations using {inlineCode(
-	'@ixirjs/vibra'
-)}, Svelte transitions, or custom animation libraries. ## Animation Hooks Components that support
-transitions typically provide these props: - {inlineCode('initial')} - Set the initial state before the
-element is mounted - {inlineCode('enter')} - Define the enter animation when element appears - {inlineCode(
-	'exit'
-)} - Define the exit animation when element disappears - {inlineCode('animate')} - Define animations that
-run when the element's state changes ## Using @ixirjs/vibra (Recommended) The recommended approach is
-to use {inlineCode('@ixirjs/vibra')} with the {inlineCode('toTransitionConfig')} helper:
+# Transitions & Animations Motion is supported by HtmlElement and component parts whose documented
+rendering contract includes it. Literal parts do not gain motion or polymorphism merely by receiving
+those props. ## Enter and exit Use Svelte transition functions; no additional animation library is
+required. The motion record groups initial, enter, exit and animate. Legacy flat phase props remain
+supported. A null phase disables that phase; motion=null disables inherited motion.
 
-{codeBlock(motionExample, 'svelte')}
+{codeBlock(transitionCode, 'svelte')}
 
-## Using Svelte Transitions You can also use Svelte's built-in transitions:
+Transition callbacks return Svelte transition configs. They run when their rendering branch enters
+or leaves, not merely when a CSS class changes. ## State-driven animation The animate callback
+receives only the element. Read reactive state in its closure and return a cleanup function or a
+controller with stop(). Cleanup cancels superseded animations and runs on teardown. If an enter
+transition is present, animate waits for it to finish.
 
-{codeBlock(svelteTransitionsExample, 'svelte')}
+{codeBlock(animationCode, 'svelte')}
 
-## Using the Animate Hook The {inlineCode('animate')} hook is used for state-driven animations that respond
-to prop or state changes, rather than mount/unmount transitions:
-
-{codeBlock(accordionExample, 'svelte')}
-
-The {inlineCode('animate')} function receives the node and current state, allowing you to create reactive
-animations. ## Custom Animation Libraries Any animation library that returns a transition config object
-can be used:
-
-{codeBlock(customAnimationExample, 'svelte')}
+## Authoring parts For an animate-only first-party part, prefer a stable attachment key in
+Kernel.element attrs with cancellation on cleanup. This keeps the literal-element lane instead of
+escalating to HtmlElement. Use Kernel.render for enter/exit transitions, a base renderer,
+polymorphic as, or preset retagging. Bind the leaf once in the script. Respect reduced-motion
+preferences in your custom drivers and transitions; the library cannot enforce them inside arbitrary
+callbacks.

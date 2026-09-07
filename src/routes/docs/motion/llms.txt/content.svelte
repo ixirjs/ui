@@ -35,18 +35,22 @@
   let open = $state(true);
 </script>
 
-{#if open}
+{@render (open ? content : undefined)?.()}
+
+{#snippet content()}
   <HtmlElement
     enter={(node) => fade(node, { duration: 200 })}
     exit={(node) => slide(node, { duration: 160 })}
   >
     Animated block
   </HtmlElement>
-{/if}`,
+{/snippet}`,
 	'svelte'
 )}
 
-## Reactive animation with external libraries
+## Reactive animation with external libraries This example requires installing GSAP separately. The
+animate callback receives only the node; reactive state is read in its closure. Return cleanup to
+cancel the superseded run. Native CSS or Element.animate often avoids another dependency.
 
 {codeBlock(
 	`<script lang="ts">
@@ -59,11 +63,12 @@
 <HtmlElement
   initial={(node) => gsap.set(node, { opacity: 0, y: 12 })}
   animate={(node) => {
-    gsap.to(node, {
+    const tween = gsap.to(node, {
       opacity: open ? 1 : 0,
       y: open ? 0 : 12,
-      duration: 0.2
+      duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.2
     });
+    return () => tween.kill();
   }}
 >
   Content
@@ -74,4 +79,6 @@
 ## Notes - {inlineCode('global')} defaults to {inlineCode('true')} for transitions. - Use {inlineCode(
 	'initial'
 )} for setup only; use {inlineCode('animate')} for state-driven updates. - Return a valid Svelte transition
-config from {inlineCode('enter')} and {inlineCode('exit')}.
+config from {inlineCode('enter')} and {inlineCode('exit')}. For component authoring, animate-only
+drivers can use a stable attachment key in Kernel attrs instead of the richer HtmlElement path. See
+[Transitions](/docs/transitions/llms.txt).

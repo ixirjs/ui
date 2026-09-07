@@ -59,7 +59,7 @@ const useCases = [
 
 const componentsSummary = [
 	{
-		name: 'Accordion.Root',
+		name: 'Accordion',
 		description:
 			'Root container that manages accordion state. Controls whether one or multiple items can be open simultaneously, and whether items can all be collapsed.'
 	},

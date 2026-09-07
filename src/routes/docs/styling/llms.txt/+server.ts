@@ -9,7 +9,7 @@ const frontmatter: Frontmatter = {
 	title: 'Styling Guide',
 	category: 'styling',
 	depth: 'intermediate',
-	prerequisites: ['atoms'],
+	prerequisites: ['crafting'],
 	related: ['variants', 'preset', 'motion']
 };
 

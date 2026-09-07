@@ -77,7 +77,7 @@
 <!-- The Three Primitives -->
 <Section.Root>
 	<Section.Header>
-		<Section.Title>Three composable primitives</Section.Title>
+		<Section.Title>Four composable building blocks</Section.Title>
 		<Section.Subtitle>
 			Every component in the library is an expression of the same small model.
 		</Section.Subtitle>
@@ -110,7 +110,8 @@
 			<p class="text-foreground mb-1 text-sm font-semibold">01 — Part</p>
 			<p class="text-muted-foreground text-sm leading-relaxed">
 				A composable rendered part: one Svelte component, one element, resolved through the Kernel
-				seam. Zero hardcoded styles — infinite flexibility.
+				seam. Structural classes provide a baseline; presets and consumer classes control
+				presentation.
 			</p>
 		</div>
 		<!-- Bond -->

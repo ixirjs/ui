@@ -15,7 +15,7 @@
 			title: 'Bonds',
 			sig: 'DialogBond',
 			description:
-				'Shared state, context, registered Atoms, and compound coordination without prop drilling.',
+				'Shared state, context, child collections, and compound coordination without prop drilling.',
 			href: '/docs/bonds'
 		},
 		{
@@ -29,7 +29,7 @@
 			title: 'TypeScript',
 			sig: 'ButtonProps',
 			description:
-				'Full type inference for variants, Atoms, capabilities and Bond props. Catch mistakes at author time.',
+				'Full type inference for variants, parts, capabilities and Bond props. Catch mistakes at author time.',
 			href: '/docs/quick-start'
 		},
 		{
@@ -69,7 +69,7 @@
 			n: '3',
 			title: 'Import and use a component',
 			file: 'src/routes/+page.svelte',
-			body: 'Unstyled until your preset says otherwise — behaviour and accessibility are already there.',
+			body: 'Structural classes and behaviour are built in; presets supply your visual design.',
 			lang: 'svelte' as const,
 			code:
 				"<script>\n  import { Button } from '@ixirjs/ui/components/button';\n<" +
@@ -82,7 +82,7 @@
 	<title>Documentation — IXIR UI</title>
 	<meta
 		name="description"
-		content="Complete documentation for @ixirjs/ui — a headless, composable Svelte 5 component library built on Atoms, Bonds and the Preset system."
+		content="Complete documentation for @ixirjs/ui — a headless, composable Svelte 5 component library built on parts, Bonds and the Preset system."
 	/>
 </svelte:head>
 
@@ -149,7 +149,7 @@
 		<Section.Header>
 			<Section.Title>Core concepts</Section.Title>
 			<Section.Subtitle>
-				Atoms, Bonds, capabilities and presets give you control over behaviour, state and style.
+				parts, Bonds, capabilities and presets give you control over behaviour, state and style.
 			</Section.Subtitle>
 		</Section.Header>
 		<div

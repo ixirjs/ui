@@ -13,7 +13,7 @@
 {metadata.pageDescription}
 
 {list([
-	'Bond: a plain Svelte 5 state class. No base class, no capability registry, no node registry.',
+	'Bond: shared family state, with no capability host or node registry. Independent families use plain classes; modal families retain OverlayBond and popup families share PopupBond.',
 	'The root builds the Bond from live prop getters and publishes it with Context.share(...).',
 	'Every part reads the Bond from context and renders through Kernel.element(() => props, spec).',
 	'A plain part spreads el.attrs on a literal tag; a part with motion, a base renderer or a polymorphic tag binds one leaf with Kernel.render(el).',
@@ -95,17 +95,21 @@ const el = Kernel.element(() => props, {
 	'typescript'
 )}
 
-A part with real transitions, an `animate` driver, a `base` renderer or a polymorphic `as` declares
-it in the spec and binds its leaf once in the script — `const leaf = Kernel.render(el);` — then
-renders that identifier. Rendering the inline `Kernel.render(el)(…)` call instead costs a snippet
-block and a hydration anchor. ## Collections
+An animate-only driver uses a stable attachment key in attrs and cancels its previous run on
+cleanup. A part with enter/exit transitions, a `base` renderer, a polymorphic `as`, or preset
+retagging declares it in the spec and binds its leaf once in the script — `const leaf =
+Kernel.render(el);` — then renders that identifier. Rendering the inline `Kernel.render(el)(…)` call
+instead costs a snippet block and a hydration anchor. ## Collections
 
 {codeBlock(
 	`// Parent: a mount-ordered Map plus one equality-gated $state for the shared fact.
 attachItem(id: string, item: AccordionItemHandle): () => void {
   this.items.set(id, item);
   if (this.#first === null && !item.isDisabled) this.#first = id;
-  return () => { this.items.delete(id); };
+  return () => {
+    this.items.delete(id);
+    if (this.#first === id) this.#first = this.#firstEnabled()?.id ?? null;
+  };
 }
 
 // Child root, at init — document order — released on teardown.

@@ -27,7 +27,7 @@ single export:
 	'svelte'
 )}
 
-## 2) Namespace atom pattern Compound components are exposed as namespaces with focused atoms:
+## 2) Namespace part pattern Compound components are exposed as namespaces with focused parts:
 
 {codeBlock(
 	`<script lang="ts">
@@ -74,6 +74,6 @@ Use {inlineCode('base={...}')} to layer behavior from one component into another
 {list([
 	'Prefer composition over large prop-driven APIs.',
 	'Keep layout classes near usage; keep style systems (preset/variants) centralized.',
-	'Use namespace atoms for complex UI, single exports for simple controls.',
+	'Use namespace parts for complex UI, single exports for simple controls.',
 	'Use snippet child APIs when you need access to a component bond/state object.'
 ])}

@@ -13,7 +13,7 @@ export const metadata = {
 		'Automatic preset class insertion with consumer-last precedence',
 		'Automatic class merging and conflict resolution',
 		'Type-safe preset definitions',
-		'Zero runtime overhead',
+		'Shared, reactive presentation resolution',
 		'Works with any styling approach'
 	],
 	presetLevels: [
@@ -46,7 +46,7 @@ export const metadata = {
 		},
 		compound: {
 			description: 'For compound components, use dot notation for sub-components',
-			example: 'card.title, card.body, dialog.overlay, popover.content'
+			example: 'card.title, card.body, dialog.content, popover.content'
 		}
 	},
 	advancedFeatures: [

@@ -173,11 +173,13 @@ this.disclosure = createDisclosure({
   set: (open) => this.#set(open)
 });
 
-// Select — the selection model owns the set algebra; storage stays yours.
-#selection = createSelection<string>({
-  get: () => this.props.values ?? [],
-  set: (v) => (this.props.values = v),
-  mode: () => (this.props.multiple ? 'multiple' : 'single'),
+// Selection — the model owns the set algebra; storage stays yours.
+// In a .svelte.ts module or component script; this example owns its storage.
+let values = $state<string[]>([]);
+const selection = createSelection<string>({
+  get: () => values,
+  set: (next) => { values = next; },
+  mode: () => 'multiple',
   indexed: true
 });
 
@@ -257,7 +259,8 @@ attrs: () => ({
 			<p class="text-foreground mb-1 text-sm font-semibold">Bond</p>
 			<p class="text-muted-foreground text-sm">
 				A plain state class — props, derived getters, mutation methods, element ids. No base class,
-				no registry, no runtime. Published with
+				no capability host or node registry. Modal families retain an OverlayBond base; popup
+				families share PopupBond. Published with
 				<code class="bg-muted text-foreground rounded px-1 py-0.5 text-xs">Kernel.context</code>.
 			</p>
 		</div>
@@ -287,7 +290,7 @@ attrs: () => ({
 		</div>
 	</div>
 
-	<DocCallout variant="warning" title="Renamed in 2026-08">
+	<DocCallout variant="warning" title="Historical runtime removal">
 		<code class="bg-muted text-foreground rounded px-1 py-0.5 text-xs">defineBond</code>,
 		<code class="bg-muted text-foreground rounded px-1 py-0.5 text-xs">useRoot</code>,
 		<code class="bg-muted text-foreground rounded px-1 py-0.5 text-xs">definePart</code>,
@@ -377,11 +380,12 @@ attrs: () => ({
 
 	<p class="text-muted-foreground mb-4 text-sm leading-relaxed">
 		Most parts are a literal tag: <code class="font-mono text-xs">{'<div {...el.attrs}>'}</code>. A
-		part with real transitions, an
-		<code class="font-mono text-xs">animate</code> driver, a
+		part with real enter/exit transitions, a
 		<code class="font-mono text-xs">base</code> renderer, or a polymorphic
 		<code class="font-mono text-xs">as</code> declares that in the spec, binds its leaf once, and renders
-		it by name.
+		it by name. Preset-driven retagging also requires this lane. An animate-only driver belongs in attrs
+		under a stable attachment key, with cleanup that cancels the previous run; it does not require a motion
+		renderer.
 	</p>
 
 	<div class="overflow-hidden rounded-lg">

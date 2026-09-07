@@ -28,6 +28,29 @@ describe('mcp doc source', () => {
 		expect(content!.length).toBeGreaterThan(0);
 	});
 
+	it('renders every published guide and component document', { timeout: 120_000 }, async () => {
+		for (const slug of docSlugs) {
+			const content = await readDoc(slug);
+			expect(content, slug).toBeTruthy();
+			for (const [, target] of content!.matchAll(/\]\(\/docs\/(.*?)llms\.txt\)/g)) {
+				expect(docSlugs, `${slug} links to ${target}`).toContain(
+					target!.replace(/\/$/, '') || 'index'
+				);
+			}
+			expect(content, slug).not.toMatch(
+				/createAccordionBond|createTabsBond|<Tabs\.(Tab|Panel)\b|<Accordion\.Root\b|<Button\.Root\b|npx ixirjs install|toTransitionConfig|Zero Runtime|zero runtime overhead/i
+			);
+		}
+	});
+
+	it('shares the runnable authoring source between extending and migration', async () => {
+		for (const slug of ['extending', 'migration']) {
+			const content = await readDoc(slug);
+			expect(content, slug).toContain('Kernel.claimId(tiles, tiles.id');
+			expect(content, slug).toContain('tiles.bindCommit((next, context)');
+		}
+	});
+
 	it('returns null for an unknown slug rather than throwing', async () => {
 		await expect(readDoc('no-such-doc')).resolves.toBeNull();
 	});

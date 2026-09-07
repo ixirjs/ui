@@ -476,6 +476,18 @@ setPreset(definePreset({
 	</div>
 </Section.Root>
 
+<Section.Root>
+	<Section.Header><Section.Title>Module-level themes and motion</Section.Title></Section.Header>
+	<p class="text-muted-foreground text-sm leading-relaxed">
+		<code>installPreset(preset)</code> from <code>@ixirjs/ui/preset</code> installs a shared
+		module-level theme. Call it once in application setup, never with request-specific user data on
+		a server. <code>setPreset(preset)</code> remains supported for context-scoped overrides during
+		component initialization. Preset records also accept <code>motion</code> with initial, enter, exit
+		and animate channels; use null to disable inherited motion. Parts still own lifecycle attachments,
+		and literal parts do not acquire a motion renderer from a preset.
+	</p>
+</Section.Root>
+
 <!-- Automatic class insertion -->
 <Section.Root>
 	<Section.Header>
@@ -486,8 +498,9 @@ setPreset(definePreset({
 	</Section.Header>
 
 	<p class="text-muted-foreground mb-6 text-sm leading-relaxed">
-		The presentation kernel inserts preset classes automatically. Component and consumer classes are
-		applied afterward, so local customization wins Tailwind conflicts.
+		The Kernel inserts preset classes after the part’s base and own classes, then applies consumer
+		classes last. A <code>$preset</code> placeholder in a class array is supported, but ordinary consumers
+		do not need one.
 	</p>
 
 	<div class="overflow-hidden rounded-lg">

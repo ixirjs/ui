@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { FrontMatter } from '$docs/md/components';
 	import { codeBlock } from '$docs/md/template';
+	import bondCode from '../../migration/examples/tiles.svelte.ts?raw';
+	import rootCode from '../../migration/examples/tiles-root.svelte?raw';
+	import partCode from '../../migration/examples/tiles-trigger.svelte?raw';
 	import type { Frontmatter } from '$docs/md/frontmatter';
 
 	const frontmatter: Frontmatter = {
@@ -38,98 +41,21 @@ instance under several keys and both families' parts bind to it — which is all
 
 {codeBlock(
 	`const bond = PopoverDialogContext.share(PopupBond.mount('popover-dialog', bondProps));
-DialogContext.share(bond);
-PopoverContext.share(bond);
+// Internal bridge: the borrowed parts read only the shared overlay contract.
+DialogContext.share(bond as unknown as DialogBond);
+PopoverContext.share(bond as unknown as PopoverBond);
 OverlayContext.share(bond);`,
 	'typescript'
 )}
 
-## Author a family
+## Author a family These are the same runnable sources shown in the migration guide. The root owns
+the binding and callback; the native button supplies keyboard activation.
 
-{codeBlock(
-	`import { Kernel } from '@ixirjs/ui/shared';
+{codeBlock(bondCode, 'typescript')}
 
-export type TilesBondProps = { id?: string; value?: string; disabled?: boolean };
+{codeBlock(rootCode, 'svelte')}
 
-export const TilesContext = Kernel.context<TilesBond>('bond/tiles');
-
-export class TilesBond {
-  readonly name = 'tiles';
-  readonly props: TilesBondProps;
-  #commit: ((next: string, context: { bond: TilesBond }) => void) | undefined;
-
-  constructor(props: TilesBondProps) { this.props = props; }
-  static create(props: TilesBondProps) { return new TilesBond(props); }
-
-  bindCommit(commit: (next: string, context: { bond: TilesBond }) => void) {
-    this.#commit = commit;
-  }
-
-  get id() { return this.props.id ?? 'tiles'; }
-  get rootId() { return Kernel.id(this.id, 'tiles-root'); }
-  get isDisabled() { return this.props.disabled ?? false; }
-  isSelected(value: string) { return this.props.value === value; }
-
-  select(value: string) {
-    if (this.isDisabled || this.props.value === value) return;
-    this.#commit?.(value, { bond: this });
-  }
-}`,
-	'typescript'
-)}
-
-The root builds live prop getters, shares the Bond, wires the commit, and renders one element:
-
-{codeBlock(
-	`const ID = $props.id();
-const bondProps = {
-  get id() { return ID; },
-  get value() { return value; },
-  get disabled() { return disabled; }
-};
-const build = untrack(() => factory);
-const bond = TilesContext.share(build ? build(bondProps) : TilesBond.create(bondProps));
-bond.bindCommit((next, context) => {
-  value = next;
-  onvaluechange?.(next, context);
-});
-export const getBond = () => bond;
-
-const el = Kernel.element(() => restProps, {
-  preset: 'tiles',
-  class: 'flex flex-wrap gap-2',
-  state: bond,
-  attrs: () => ({ id: bond.rootId, role: 'listbox' })
-});`,
-	'typescript'
-)}
-
-Each part reads the Bond and writes its own ARIA — there is no role protocol projecting attributes
-onto it:
-
-{codeBlock(
-	`const bond = TilesContext.getOrThrow('<Tiles.Item /> must be used within a <Tiles.Root />');
-
-function click(event: MouseEvent) {
-  if (event.defaultPrevented) return;
-  bond.select(value);
-}
-
-const el = Kernel.element(() => restProps, {
-  preset: 'tiles.item',
-  class: 'cursor-pointer rounded-md px-3 py-2',
-  state: bond,
-  attrs: () => ({
-    id: Kernel.id(bond.id, 'tiles-item-' + value),
-    role: 'option',
-    'aria-selected': bond.isSelected(value),
-    'data-state': bond.isSelected(value) ? 'selected' : 'idle',
-    tabindex: bond.isSelected(value) ? 0 : -1,
-    onclick: Kernel.compose(onclick, click)
-  })
-});`,
-	'typescript'
-)}
+{codeBlock(partCode, 'svelte')}
 
 ## Reuse the behaviour models
 
@@ -137,10 +63,12 @@ const el = Kernel.element(() => restProps, {
 	`import { createRovingFocus, createSelection } from '@ixirjs/ui/shared';
 
 // "What's committed" — the model owns the set algebra; storage stays yours.
-#selection = createSelection<string>({
-  get: () => this.props.values ?? [],
-  set: (v) => (this.props.values = v),
-  mode: () => (this.props.multiple ? 'multiple' : 'single'),
+// In a .svelte.ts module or component script; this example owns its storage.
+let values = $state<string[]>([]);
+const selection = createSelection<string>({
+  get: () => values,
+  set: (next) => { values = next; },
+  mode: () => 'multiple',
   indexed: true
 });
 

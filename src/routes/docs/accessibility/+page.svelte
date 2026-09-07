@@ -39,7 +39,7 @@
 
 	const ariaAttributes = [
 		{ attr: 'aria-expanded', description: 'Collapsed / expanded state' },
-		{ attr: 'aria-selected', description: 'Selection state (tabs, menu items)' },
+		{ attr: 'aria-selected', description: 'Selection state (tabs, listbox options)' },
 		{ attr: 'aria-checked', description: 'Checkbox state, including mixed' },
 		{ attr: 'aria-disabled', description: 'Disabled state' },
 		{ attr: 'aria-haspopup', description: 'Triggers a popup element' },

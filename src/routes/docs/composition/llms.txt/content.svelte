@@ -34,7 +34,7 @@ with {inlineCode('base')}
 	'svelte'
 )}
 
-## Compose forms from focused atoms
+## Compose forms from focused parts
 
 {codeBlock(
 	`<script lang="ts">
@@ -61,10 +61,8 @@ with {inlineCode('base')}
     <Select.Placeholder>Select a value</Select.Placeholder>
   </Select.Trigger>
   <Select.Content>
-    <Select.Content>
-      <Select.Item value="a">Option A</Select.Item>
-      <Select.Item value="b">Option B</Select.Item>
-    </Select.Content>
+    <Select.Item value="a">Option A</Select.Item>
+    <Select.Item value="b">Option B</Select.Item>
   </Select.Content>
 </Select.Root>`,
 	'svelte'
@@ -74,7 +72,7 @@ with {inlineCode('base')}
 
 {list([
 	'Compose by behavior (trigger/content/item), not by huge prop sets.',
-	'Use base={...} to inherit style and interaction from existing atoms.',
-	'Keep each atom focused and reusable in multiple trees.',
+	'Use base={...} to inherit style and interaction from existing parts.',
+	'Keep each part focused and reusable in multiple trees.',
 	'Use snippet child APIs only when you need direct bond/state access.'
 ])}

@@ -21,46 +21,33 @@ improves UX. ## Minimal component skeleton
 
 {codeBlock(
 	`<script lang="ts">
-  import { HtmlElement } from '@ixirjs/ui/components/element';
-import { defineVariants } from '@ixirjs/ui/utils';
+  import type { Snippet } from 'svelte';
+  import type { HTMLAttributes } from 'svelte/elements';
+  import { Kernel } from '@ixirjs/ui/shared';
 
-  const badgeVariants = defineVariants({
-    class: 'inline-flex items-center rounded-md px-2 py-1 text-xs font-medium',
-    variants: {
-      tone: {
-        neutral: 'bg-muted text-foreground',
-        success: 'bg-emerald-600 text-white',
-        danger: 'bg-red-600 text-white'
-      }
-    },
-    defaults: {
-      tone: 'neutral'
-    }
+  let { children, ...rest }: HTMLAttributes<HTMLSpanElement> & {
+    children?: Snippet;
+  } = $props();
+  const el = Kernel.element(() => rest, {
+    preset: 'badge',
+    class: 'inline-flex items-center rounded-md px-2 py-1 text-xs font-medium'
   });
-
-  let { tone = 'neutral', class: klass, children, ...rest } = $props();
 </script>
 
-<HtmlElement
-  as="span"
-  preset="badge"
-  variants={badgeVariants}
-  {tone}
-  class={klass}
-  {...rest}
->
-  {@render children?.()}
-</HtmlElement>`,
+<span {...el.attrs}>{@render children?.()}</span>`,
 	'svelte'
 )}
 
-## Compound component checklist For multi-part components (for example popovers, menus, drawers):
+This literal span intentionally has no polymorphic renderer or motion contract. Use Kernel.render
+only when the part needs enter/exit transitions, a base renderer, polymorphic as, or preset
+retagging. Keep rest props behind a thunk so the Kernel tracks live reads. ## Compound component
+checklist For multi-part components (for example popovers, menus, drawers):
 
 {list([
 	'Provide a Root component that owns state and context.',
 	'Expose focused child parts (Trigger, Content, Item, etc.).',
 	'Share state via a bond/context object, not prop drilling.',
-	'Keep each child usable with base={...} composition.'
+	'Document each part’s rendering contract; literal parts do not support base/as overrides.'
 ])}
 
 ## Import and naming guidelines - Export public APIs from {inlineCode('@ixirjs/ui')}. - Use

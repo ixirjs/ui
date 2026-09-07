@@ -14,7 +14,7 @@
 	let { contentType = 'html', ex }: DocContentProps = $props();
 
 	const apiSections: PropsSection[] = [
-		{ label: 'Accordion.Root', presetKey: 'accordion', props: accordionRootProps },
+		{ label: 'Accordion', presetKey: 'accordion', props: accordionRootProps },
 		{ label: 'AccordionItem.Root', presetKey: 'accordion.item', props: accordionItemRootProps },
 		{
 			label: 'AccordionItem.Header',

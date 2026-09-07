@@ -143,7 +143,7 @@ part's handler also returns early on `event.defaultPrevented`. ## Checklist
 	'Replace useRoot with: build props, share the Bond, bindCommit, Kernel.element.',
 	'Replace controlledProp with a $bindable prop written from bindCommit.',
 	'Replace definePart, defineLeaf and createAtomInstance with Kernel.element.',
-	'Spread el.attrs on a literal tag; keep Kernel.render only for motion, base or a polymorphic as.',
+	'Spread el.attrs on a literal tag; keep Kernel.render for enter/exit transitions, preset retagging, base or a polymorphic as; animate-only drivers use stable attachment keys in attrs.',
 	'Bind the leaf once in the script rather than rendering an inline Kernel.render call.',
 	'Replace registry lookups with derived ids and collections with a mount-ordered Map.',
 	'Write cross-part ARIA as a child writing its id into a $state field on the parent.',

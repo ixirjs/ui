@@ -6,9 +6,9 @@ export const metadata = {
 		'A Bond is a plain Svelte 5 state class shared through Kernel.context. Every part reads it and renders one element through Kernel.element.',
 	breadcrumbs: [{ label: 'Docs', href: '/docs' }, { label: 'Bonds' }],
 	overview:
-		'Bonds give a component family one place for shared state, derived values, mutation methods and element ids. There is no base class and no runtime registry: the root publishes the instance under a context key, and every part reads it.',
+		'Bonds give a component family one place for shared state, derived values, mutation methods and element ids. There is no capability host or node registry: the root publishes the instance under a context key, and every part reads it.',
 	keyFeatures: [
-		'Plain state classes — no base class, no registry',
+		'Shared state classes — independent families, modal OverlayBond, and canonical PopupBond',
 		'One context key per family, from Kernel.context',
 		'SSR-deterministic element ids from Kernel.id',
 		'One element seam: Kernel.element',
@@ -37,7 +37,7 @@ export const metadata = {
 				'Read the Bond from context (get or getOrThrow)',
 				'Declare its preset key, base classes and own attrs',
 				'Spread el.attrs on a literal tag',
-				'Bind one leaf with Kernel.render when it needs motion, base or a polymorphic tag'
+				'Bind one leaf with Kernel.render when it needs enter/exit transitions, base, a polymorphic tag or preset retagging'
 			]
 		},
 		{

@@ -18,18 +18,18 @@
 {metadata.pageDescription}
 
 ## About IXIR UI IXIR UI is built on the philosophy that great UI libraries should give you control
-without sacrificing accessibility, performance, or developer experience. - **Atomic Design**:
-Components are built as atoms (basic units) that combine into more complex interfaces - **Headless
+without sacrificing accessibility, performance, or developer experience. - **Composition**:
+Components combine focused parts, shared Bond state, behavior models and presets - **Headless
 Architecture**: Complete separation of logic and presentation — style any component your way -
-**Accessibility First**: WCAG 2.1 compliant, keyboard navigation, ARIA support out of the box -
-**Type Safe**: Full TypeScript support with comprehensive type definitions - **Svelte 5 Native**:
-Built with Svelte 5's runes and modern reactivity model - **Zero Runtime**: Tree-shakeable, small
-bundle size, and excellent performance ## Documentation Structure ### Getting Started Start here to
-understand the basics and get your first component running.
+**Accessibility First**: Keyboard navigation and ARIA support; application-level accessibility still
+needs testing - **Type Safe**: Full TypeScript support with comprehensive type definitions -
+**Svelte 5 Native**: Built with Svelte 5's runes and modern reactivity model - **Shared Runtime**:
+Tree-shakeable, small bundle size, and excellent performance ## Documentation Structure ### Getting
+Started Start here to understand the basics and get your first component running.
 
 {formatList(metadata.documentation.gettingStarted)}
 
-### Fundamentals Learn core concepts: atoms, bonds, and how everything fits together.
+### Fundamentals Learn core concepts: parts, Bonds, and how everything fits together.
 
 {formatList(metadata.documentation.fundamentals)}
 
@@ -66,34 +66,25 @@ components.
 
 {formatList(metadata.documentation.interactive)}
 
-### Core Components
-
-{formatList(metadata.documentation.core)}
-
 ## Key Features - **Complete Component Set** — 40+ production-ready components covering all common
-UI patterns - **Accessibility** — WCAG 2.1 AAA compliant with full keyboard navigation and screen
-reader support - **Flexible Styling** — Variants system + preset system for powerful theming at any
-level - **TypeScript** — Full type safety with exported component and event types - **Svelte 5** —
-Built with modern Svelte 5 reactivity, stores, and runes - **Copy-Paste Design** — Shadcn-style
-architecture — install components, own the code - **Storybook Integration** — Live component
-explorer with interactive examples - **Documentation** — Comprehensive guides, API docs, and best
-practices ## Getting Help - **GitHub Issues**: Report bugs and request features on
+UI patterns - **Accessibility** — Keyboard navigation and ARIA support, with application-level
+testing required - **Flexible Styling** — Variants system + preset system for powerful theming at
+any level - **TypeScript** — Full type safety with exported component and event types - **Svelte 5**
+— Built with modern Svelte 5 reactivity, stores, and runes - **Package Distribution** — import
+components and helpers from @ixirjs/ui - **Storybook Integration** — Live component explorer with
+interactive examples - **Documentation** — Comprehensive guides, API docs, and best practices ##
+Getting Help - **GitHub Issues**: Report bugs and request features on
 [GitHub](https://github.com/ixirjs/ui) - **Discussions**: Ask questions in [GitHub
 Discussions](https://github.com/ixirjs/ui/discussions) - **Documentation**: Full API docs, examples,
 and best practices in this guide ## Quick Start The fastest way to get started:
 
 {codeBlock(`npm install @ixirjs/ui`, 'bash')}
 
-Install a component:
-
-{codeBlock(`npx ixirjs install button`, 'bash')}
-
 Use it in your Svelte app:
 
 {codeBlock(
 	`<script>
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  import Button from '$lib/components/button/button.svelte';
+  import { Button } from '@ixirjs/ui';
 </script>
 
 <Button>Click me</Button>`,

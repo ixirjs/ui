@@ -72,7 +72,7 @@ const componentsSummary = [
 	{
 		name: 'Field.Root',
 		description:
-			'Container for a single form field. Manages the field bond (name, value, validation), and provides field context to all field atoms.'
+			'Container for a single form field. Manages the field bond (name, value, validation), and provides field context to all field parts.'
 	},
 	{
 		name: 'Field.Label',

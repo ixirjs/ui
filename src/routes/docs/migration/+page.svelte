@@ -338,9 +338,10 @@ attrs: () => ({
 
 	<p class="text-muted-foreground mt-4 mb-4 text-sm leading-relaxed">
 		The dispatch is no longer the default. A part keeps it only when it has a reason — real
-		transitions, an <code class="font-mono text-xs">animate</code> driver, a
+		enter/exit transitions, preset retagging, a
 		<code class="font-mono text-xs">base</code> renderer, or a polymorphic
-		<code class="font-mono text-xs">as</code> — and then binds its leaf once.
+		<code class="font-mono text-xs">as</code> — and then binds its leaf once. Animate-only drivers use
+		stable attachment keys in attrs, with cancellation on cleanup.
 	</p>
 
 	<div class="overflow-hidden rounded-lg">
@@ -414,8 +415,8 @@ attrs: () => ({
 			<li>Replace controlledProp with a $bindable prop written from bindCommit.</li>
 			<li>Replace definePart, defineLeaf and createAtomInstance with Kernel.element.</li>
 			<li>
-				Spread el.attrs on a literal tag; keep Kernel.render only for motion, base or a polymorphic
-				as.
+				Spread el.attrs on a literal tag; keep Kernel.render for enter/exit transitions, preset
+				retagging, base or a polymorphic as.
 			</li>
 			<li>Bind the leaf once in the script — never render an inline Kernel.render(el)(…) call.</li>
 			<li>Replace registry lookups with derived ids, and collections with a mount-ordered Map.</li>

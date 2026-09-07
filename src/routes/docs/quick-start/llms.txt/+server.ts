@@ -9,7 +9,7 @@ const frontmatter: Frontmatter = {
 	title: 'Quick Start Guide',
 	category: 'getting-started',
 	depth: 'beginner',
-	related: ['philosophy', 'atoms', 'imports']
+	related: ['philosophy', 'crafting', 'imports']
 };
 
 export function GET() {

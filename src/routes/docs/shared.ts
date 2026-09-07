@@ -17,7 +17,7 @@ export const metadata = {
 		},
 		{
 			title: 'Core Concepts',
-			description: 'Understand atoms, bonds, and the design philosophy behind the library.'
+			description: 'Understand parts, bonds, and the design philosophy behind the library.'
 		},
 		{
 			title: 'Styling & Theming',
@@ -38,7 +38,7 @@ export const metadata = {
 		gettingStarted: [
 			{
 				title: 'Overview',
-				href: '/docs/overview/llms.txt',
+				href: '/docs/llms.txt',
 				description: 'Library overview and introduction'
 			},
 			{
@@ -71,7 +71,7 @@ export const metadata = {
 			},
 			{
 				title: 'Naming Convention',
-				href: '/docs/naming-convention/llms.txt',
+				href: '/docs/crafting/llms.txt',
 				description: 'File and component naming'
 			},
 			{ title: 'Usage', href: '/docs/usage/llms.txt', description: 'Component usage patterns' },
@@ -87,7 +87,7 @@ export const metadata = {
 			{ title: 'Preset', href: '/docs/preset/llms.txt', description: 'Theme presets system' },
 			{
 				title: 'Preset-Variant Integration',
-				href: '/docs/preset-variant-integration/llms.txt',
+				href: '/docs/preset/llms.txt',
 				description: 'Combining presets and variants'
 			}
 		],
@@ -223,7 +223,11 @@ export const metadata = {
 				href: '/docs/components/tooltip/llms.txt',
 				description: 'Tooltip component'
 			},
-			{ title: 'Toast', href: '/docs/components/toast/llms.txt', description: 'Toast component' }
+			{
+				title: 'Context Menu',
+				href: '/docs/components/context-menu/llms.txt',
+				description: 'Context menu component'
+			}
 		],
 		interactive: [
 			{

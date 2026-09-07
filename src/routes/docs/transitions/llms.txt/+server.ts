@@ -9,7 +9,7 @@ const frontmatter: Frontmatter = {
 	category: 'advanced',
 	depth: 'intermediate',
 	prerequisites: ['motion'],
-	related: ['motion', 'atoms']
+	related: ['motion', 'crafting']
 };
 
 export function GET() {

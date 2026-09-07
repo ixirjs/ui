@@ -9,7 +9,7 @@ const frontmatter: Frontmatter = {
 	title: 'Bonds Concept',
 	category: 'fundamentals',
 	depth: 'beginner',
-	prerequisites: ['philosophy', 'atoms'],
+	prerequisites: ['philosophy', 'crafting'],
 	related: ['crafting', 'composition']
 };
 

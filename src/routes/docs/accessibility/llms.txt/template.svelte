@@ -49,22 +49,22 @@ navigation:
 
 {list(metadata.screenReaderSupport)}
 
-## Color Contrast The default theme meets WCAG AA requirements:
+## Color Contrast Verify your application theme against these WCAG AA requirements:
 
-{ist(metadata.colorContrast)}
+{list(metadata.colorContrast)}
 
 ## Reduced Motion Components respect the `prefers-reduced-motion` media query:
 
-{ist(metadata.reducedMotion)}
+{list(metadata.reducedMotion)}
 
 ## Testing for Accessibility When building with IXIR UI, follow these testing practices:
 
-{ist(metadata.testingPractices, true)}
+{list(metadata.testingPractices, true)}
 
 ## Best Practices
 
-{ist(metadata.bestPractices)}
+{list(metadata.bestPractices)}
 
 ## Resources
 
-{ist(metadata.resources)}
+{list(metadata.resources)}
