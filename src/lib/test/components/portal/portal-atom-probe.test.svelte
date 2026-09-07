@@ -12,7 +12,15 @@
 </script>
 
 <script lang="ts">
-	import { Portal, Portals } from '$ixirjs/ui/components/portal';
+	import { Portal, Portals, ActivePortal, PortalsBond } from '$ixirjs/ui/components/portal';
+
+	let {
+		id = 'probe',
+		captureRegistry = undefined
+	}: {
+		id?: string;
+		captureRegistry?: (registry: PortalsBond) => void;
+	} = $props();
 
 	function captureFactory(props: PortalBondProps): PortalBond {
 		capturedBond = PortalBond.create(props);
@@ -20,8 +28,18 @@
 	}
 </script>
 
-<Portals id="root">
-	<Portal.Outer id="probe" factory={captureFactory}>
-		<Portal.Inner />
-	</Portal.Outer>
+<Portals
+	id="root"
+	factory={(props) => {
+		const registry = PortalsBond.create(props);
+		captureRegistry?.(registry);
+		return registry;
+	}}
+>
+	{#snippet children()}
+		<Portal.Outer {id} factory={captureFactory}>
+			<Portal.Inner />
+		</Portal.Outer>
+		<ActivePortal portal={id}><span data-active-portal={id}></span></ActivePortal>
+	{/snippet}
 </Portals>

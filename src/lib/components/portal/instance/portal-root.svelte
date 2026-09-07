@@ -28,11 +28,19 @@
 	const build = untrack(() => factory);
 	const bond = PortalContext.share(build ? build(bondProps) : PortalBond.create(bondProps));
 
-	const unregister = portalsBond?.registerPortal(
-		untrack(() => id),
-		bond
-	);
-	$effect(() => unregister);
+	// Register during init too: SSR and sibling ActivePortal consumers need immediate lookup.
+	let registeredId = untrack(() => bond.id);
+	let unregister = portalsBond?.registerPortal(registeredId, bond);
+	$effect(() => {
+		const nextId = bond.id;
+		if (nextId === registeredId) return;
+		untrack(() => {
+			unregister?.();
+			registeredId = nextId;
+			unregister = portalsBond?.registerPortal(nextId, bond);
+		});
+	});
+	$effect(() => () => unregister?.());
 
 	export const getBond = () => bond;
 

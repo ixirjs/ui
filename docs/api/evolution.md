@@ -76,3 +76,27 @@ explicitly remaining coverage gaps.
 | Prop augmentation           | Interface merging and \*ExtendProps routes                                               | Keep canonical declarations and both routes; do not replace interfaces with aliases                  |
 | VirtualOptions/Virtualizer  | Stable keys, count/version tracking, three spreads, pinned item                          | New layout modes remain optional; preserve vertical default, SSR seed and active-descendant presence |
 | Peer/toolchain requirements | Current package peer ranges; installed Svelte/TypeScript rehearsal                       | Validate the claimed minimums before raising requirements or widening support claims                 |
+
+## Portal identity, absent targets, and band ordering
+
+- **Today:** `<Portal.Outer id={id}>` registers synchronously for SSR and sibling lookup.
+  Changing `id` now moves that same Bond's registry entry when effects settle, matching its
+  live DOM identity. Factory identity and identity-guarded teardown remain unchanged.
+- **Approved behavioral exception:** `port(node)` still moves to `document.body`;
+  `port(node, undefined)` now leaves the node in place and returns inert cleanup. Previously
+  explicit `undefined` also selected the body despite the documented no-target guard.
+  Teleport and PortalSurface pass potentially absent sinks; the `portal()` attachment still
+  defaults its target to body. Consumers intentionally passing undefined for body mounting
+  migrate to `port(node)` or `port(node, document.body)`. Rollback is restoring the old default
+  initializer; no exports or caller types change.
+- **Tomorrow / additive path:** dynamic hosts and disappearing sinks use the same API without
+  body escape or replacement Bond objects. Future mounting options must preserve these calls.
+- **Checks:** `portal-atom.svelte.spec.ts` covers repeated renames, target lookup and teardown;
+  `port.svelte.spec.ts` covers omitted, undefined and concrete targets. Existing composition
+  and SSR checks remain unchanged.
+- **Band decision (accepted requirement, not implemented):** within one portal, named bands
+  must strictly dominate open rank: modal stays above positioned regardless of overlay count.
+  Rank orders owners within their band; explicit z-index and anchor relations remain overrides.
+  Current `base + rank` arithmetic does **not** meet this requirement. A follow-up needs a
+  compatibility-reviewed additive ordering path, including custom bands, numeric layers,
+  exit-rank retention and existing ZLayer consumers; this fix does not change their values.
