@@ -150,7 +150,13 @@ export type OutsidePressOptions = DismissOptions & {
 
 /** A press outside `content` and `trigger` closes the overlay (`reason: 'outside-press'`). */
 export function outsidePress(o: Overlay, event: DismissPressEvent, options: DismissOptions = {}) {
-	if (isInside(o, event.target, options.inside ?? ['content', 'trigger'])) return;
+	const inside = options.inside ?? ['content', 'trigger'];
+	if (
+		isInside(o, event.target, inside) ||
+		(inside.includes('trigger') &&
+			isLabelFor(event.target, o.element('trigger'), o.partId('content')))
+	)
+		return;
 	dismiss(o, event, 'outside-press', options);
 }
 
@@ -190,8 +196,31 @@ function dismiss(
 }
 
 function isInside(o: Overlay, target: EventTarget | null, parts: readonly OverlayPart[]): boolean {
-	for (const part of parts) if (containsTarget(o.element(part), target)) return true;
+	for (const part of parts) {
+		if (containsTarget(o.element(part), target)) return true;
+		if (part === 'trigger' && isTriggerFor(target, o.partId('content'))) return true;
+	}
 	return false;
+}
+
+function isLabelFor(
+	target: EventTarget | null,
+	control: Element | null,
+	controlledById: string | undefined
+): boolean {
+	const label = target instanceof Element ? target.closest('label') : null;
+	if (!(label instanceof HTMLLabelElement)) return false;
+	const labeledControl = label.control;
+	return (
+		labeledControl === control ||
+		(!!controlledById && labeledControl?.getAttribute('aria-controls') === controlledById)
+	);
+}
+
+function isTriggerFor(target: EventTarget | null, contentId: string | undefined): boolean {
+	if (!contentId || !(target instanceof Element)) return false;
+	const trigger = target.closest('[aria-controls]');
+	return trigger?.getAttribute('aria-controls') === contentId;
 }
 
 // ---------------------------------------------------------------------------------------------
