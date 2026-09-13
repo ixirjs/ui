@@ -192,6 +192,8 @@ function dismiss(
 	options.onDismiss?.(event, o);
 	if (event.defaultPrevented) return;
 	o.stageOpenChange({ event, reason });
+	if (reason === 'outside-press' && event.target instanceof Element)
+		pressedAway.set(o, event.target);
 	o.close();
 }
 
@@ -228,6 +230,17 @@ function isTriggerFor(target: EventTarget | null, contentId: string | undefined)
 
 export type FocusOptions = Pick<OverlayKnobs, 'restoreFocus' | 'captureFocusOnOpen'>;
 
+// The element an outside press closed an overlay on. When it takes focus itself, restoring
+// focus to the trigger would steal it back from the element the user just pressed.
+const pressedAway = new WeakMap<Overlay, Element>();
+
+// The press target or an ancestor is focusable; `tabIndex` is the browser's own answer.
+function takesFocus(el: Element | null | undefined): boolean {
+	for (; el; el = el.parentElement)
+		if (el instanceof HTMLElement && el.tabIndex >= 0 && !el.matches(':disabled')) return true;
+	return false;
+}
+
 /** Snapshot `activeElement` on closed→open, restore it on open→closed. Init-time. */
 export function useFocusRestore(o: Overlay, options: FocusOptions = {}): void {
 	let previous: HTMLElement | null = null;
@@ -235,14 +248,20 @@ export function useFocusRestore(o: Overlay, options: FocusOptions = {}): void {
 
 	// Before the DOM updates for the open, ahead of the focus-on-open microtask.
 	$effect.pre(() => {
-		if (!o.isOpen || options.captureFocusOnOpen === false || !isBrowser()) return;
+		if (!o.isOpen) return;
+		pressedAway.delete(o);
+		if (options.captureFocusOnOpen === false || !isBrowser()) return;
 		previous = document.activeElement as HTMLElement | null;
 	});
 
 	// Open→closed edge only; `wasOpen` keeps the initial mount from stealing focus.
 	$effect(() => {
 		const open = o.isOpen;
-		if (!open && wasOpen) restoreFocusTo(o, options.restoreFocus ?? 'trigger', previous);
+		if (!open && wasOpen) {
+			const pressed = pressedAway.get(o);
+			pressedAway.delete(o);
+			if (!takesFocus(pressed)) restoreFocusTo(o, options.restoreFocus ?? 'trigger', previous);
+		}
 		wasOpen = open;
 	});
 }
