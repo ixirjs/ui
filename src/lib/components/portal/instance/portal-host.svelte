@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-	import type { Motion, PresetLike } from '$ixirjs/ui/preset';
+	import type { PresetLike } from '$ixirjs/ui/preset';
 	import { ActivePortal, Portal } from '$ixirjs/ui/components/portal';
 	const ID = $props.id();
 
@@ -25,12 +25,12 @@
 	const id = $derived(idProp ?? `portal-host.${ID}`);
 
 	// `presetLayer`/`defaults` arrive from a part that hands this host its props packet
-	// (Dialog.Content); they are the layer and the motion of that part's element.
+	// (Dialog.Content); they are the layer and the motion of that part's element. Kernel reads
+	// `motion` and `defaults` from the props itself, each at its own priority.
 	const el = Kernel.element(() => restProps, {
 		class: 'relative',
 		base: () => base,
 		layer: () => restProps.presetLayer as PresetLike | undefined,
-		motion: () => (restProps.motion ?? restProps.defaults) as Motion<never> | undefined,
 		attrs: () => (elementId ? { id: elementId, 'data-host-id': id } : { 'data-host-id': id })
 	});
 	const leaf = Kernel.render(el);

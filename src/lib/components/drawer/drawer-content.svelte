@@ -40,7 +40,8 @@
 			as: () => as,
 			base: () => base,
 			layer: () => bond.props.presets?.content,
-			motion: () => (motion as Motion<never> | undefined) ?? defaults,
+			motion: () => motion as Motion<never> | undefined,
+			defaultMotion: () => defaults,
 			attrs: () => ({
 				id,
 				role: 'document',

@@ -119,8 +119,9 @@
 		as: () => as,
 		base: () => base,
 		layer: () => presetLayer ?? bond.props.presets?.content,
-		// The `animate` driver; a consumer's own (or `null`) replaces it.
-		motion: () => ({ animate: animate === undefined ? enter : animate }),
+		// A consumer's `animate` (or `null`); otherwise a preset's; the built-in driver only when neither.
+		motion: () => (animate === undefined ? undefined : { animate }),
+		defaultMotion: () => ({ animate: enter }),
 		attrs: () => ({ id, ...contentStateAttrs(bond), style: sizeStyle, [mountKey]: mount })
 	});
 	// Bound once: an identifier callee in `{@render}` compiles to a direct call — no snippet block, no

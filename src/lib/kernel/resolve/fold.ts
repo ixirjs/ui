@@ -137,12 +137,16 @@ function foldMotion<E extends Element = Element>(
 		return EMPTY_RESOLVED_MOTION as ResolvedMotion<E>;
 	}
 
-	return resolveMotionLayers([
-		defaultsMotion,
-		presetMotion,
-		variantsMotion,
-		instanceMotion,
-		restMotion,
-		consumerMotion
-	]);
+	// `defaults` is a fallback, not a layer: it applies only when nothing else supplies motion.
+	const supplied =
+		presetMotion !== undefined ||
+		variantsMotion !== undefined ||
+		instanceMotion !== undefined ||
+		restMotion !== undefined ||
+		consumerMotion !== undefined;
+	return resolveMotionLayers(
+		supplied
+			? [presetMotion, variantsMotion, instanceMotion, restMotion, consumerMotion]
+			: [defaultsMotion]
+	);
 }

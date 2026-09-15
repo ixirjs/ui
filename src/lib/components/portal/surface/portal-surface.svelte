@@ -15,7 +15,7 @@
 	import { port } from '$ixirjs/ui/components/portal/mounting/port';
 	import type { PortalSurfaceProps } from '$ixirjs/ui/components/portal/types';
 	import type { Base, HtmlElementTagName } from '$ixirjs/ui/authoring';
-	import type { Motion, PresetLike } from '$ixirjs/ui/preset';
+	import type { PresetLike } from '$ixirjs/ui/preset';
 	import ActivePortal from '$ixirjs/ui/components/portal/mounting/active-portal.svelte';
 
 	let {
@@ -122,8 +122,7 @@
 			base: () => base,
 			// A root that hands its props here passes its `presets` slot as `presetLayer`, and its
 			// driver motion as `defaults` (Drawer.Root fades its surface) — the same two PortalHost forwards.
-			layer: () => restProps.presetLayer as PresetLike | undefined,
-			motion: () => (restProps.motion ?? restProps.defaults) as Motion<never> | undefined
+			layer: () => restProps.presetLayer as PresetLike | undefined
 		}
 	);
 	const leaf = Kernel.render(el);

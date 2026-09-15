@@ -79,8 +79,15 @@ describe('foldPresentation', () => {
 			{ motion: { animate }, 'data-kept': 'yes' }
 		);
 
-		expect(out.motion).toEqual({ initial, enter, exit, animate });
+		// `defaults` is a fallback: the preset, variants and consumer supply motion, so its `initial` is dropped.
+		expect(out.motion).toEqual({ enter, exit, animate });
 		expect(out.attrs).toEqual({ 'data-kept': 'yes' });
+	});
+
+	it('uses defaults motion only when no other layer supplies any', () => {
+		const initial = () => undefined;
+		const out = foldPresentation({ motion: { initial } }, undefined, undefined, {});
+		expect(out.motion).toEqual({ initial });
 	});
 
 	it('lets null disable a motion phase while undefined inherits it', () => {

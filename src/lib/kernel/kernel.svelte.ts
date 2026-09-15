@@ -63,6 +63,7 @@ import {
 import { mergeVariants, resolveLocalVariants } from './resolve/variants';
 import { resolveConsumedVariantKeys, resolvePresetLayer } from './resolve/resolvers';
 import { simpleRecord } from './resolve/default-record';
+import { extractMotion, resolveMotionLayers } from './resolve/motion';
 import { MOTION_SKIP, VARIANTS_SKIP } from './resolve/constants';
 import { renderMode, type RenderMode } from './render/render-mode';
 import { KERNEL_PROP_NAMES } from './render/kernel-props';
@@ -114,6 +115,8 @@ export type ElementSpec = {
 	base?: () => unknown;
 	/** Transitions or an `animate` driver; the part then renders through `Kernel.render`. */
 	motion?: () => Motion<never> | null | undefined;
+	/** The part's built-in motion: the lowest layer, replaced per phase by a preset or the consumer. */
+	defaultMotion?: () => Motion<never> | null | undefined;
 };
 
 export type KernelElement = {
@@ -282,15 +285,17 @@ type InitFlags = {
 	motionKey: boolean;
 	variantsProp: boolean;
 	livePreset: boolean;
+	defaultsProp: boolean;
 };
 
 function scanFlags(
 	oninit: boolean,
 	motionKey: boolean,
 	variantsProp: boolean,
-	livePreset: boolean
+	livePreset: boolean,
+	defaultsProp: boolean
 ) {
-	return { oninit, motionKey, variantsProp, livePreset };
+	return { oninit, motionKey, variantsProp, livePreset, defaultsProp };
 }
 
 /** Server: `props()` is a plain object (`rest_props` in `svelte/internal/server`), so a `for…in`
@@ -299,7 +304,8 @@ function scanInitKeysPlain(obj: Record<string, unknown>): InitFlags {
 	let oninit = false,
 		motionKey = false,
 		variantsProp = false,
-		livePreset = false;
+		livePreset = false,
+		defaultsProp = false;
 	for (const key in obj) {
 		if (key === 'oninit') oninit = true;
 		else if (
@@ -312,8 +318,9 @@ function scanInitKeysPlain(obj: Record<string, unknown>): InitFlags {
 			motionKey = true;
 		else if (key === 'variants') variantsProp = true;
 		else if (key === 'preset') livePreset = true;
+		else if (key === 'defaults') defaultsProp = true;
 	}
-	return scanFlags(oninit, motionKey, variantsProp, livePreset);
+	return scanFlags(oninit, motionKey, variantsProp, livePreset, defaultsProp);
 }
 
 /** Client: `props()` is a proxy, so ONE `Reflect.ownKeys` (strings and symbols in one pass, same
@@ -322,7 +329,8 @@ function scanInitKeysProxy(obj: Record<string | symbol, unknown>): InitFlags {
 	let oninit = false,
 		motionKey = false,
 		variantsProp = false,
-		livePreset = false;
+		livePreset = false,
+		defaultsProp = false;
 	for (const key of Reflect.ownKeys(obj)) {
 		if (key === 'oninit') oninit = true;
 		else if (
@@ -335,8 +343,9 @@ function scanInitKeysProxy(obj: Record<string | symbol, unknown>): InitFlags {
 			motionKey = true;
 		else if (key === 'variants') variantsProp = true;
 		else if (key === 'preset') livePreset = true;
+		else if (key === 'defaults') defaultsProp = true;
 	}
-	return scanFlags(oninit, motionKey, variantsProp, livePreset);
+	return scanFlags(oninit, motionKey, variantsProp, livePreset, defaultsProp);
 }
 
 /** 0 = no own attrs, 1 = constant object, 2 = thunk (reads Bond state). */
@@ -371,7 +380,14 @@ function element(props: () => Record<string, unknown>, spec: ElementSpec): Kerne
 	// A preset's `render` is structural — which tag, which renderer — and is read once, at init, the
 	// way the lane always was. It reaches the DOM only through `Kernel.render`: a part that spreads
 	// `el.attrs` on a literal tag cannot honour it, and DEV says so once per key.
-	const initialEntry = entryFor(installed, spec.preset);
+	// Same key `#resolve()` uses: the consumer's `preset` prop, otherwise the part's own.
+	const livePresetKey = flags.livePreset ? untrack(() => props().preset) : undefined;
+	const initialEntry = entryFor(
+		installed,
+		(typeof livePresetKey === 'string' ? livePresetKey : spec.preset) as
+			| PresetModuleName
+			| undefined
+	);
 	const staticRecordValue = staticRecordFor(spec.preset, initialEntry);
 	const prepared =
 		!staticRecordValue && typeof initialEntry === 'function'
@@ -456,18 +472,41 @@ function element(props: () => Record<string, unknown>, spec: ElementSpec): Kerne
 	// its own still owes it — that is how a themed button animates without every call site saying so.
 	// Structural, like `render`: read from the init record, not re-read per resolve.
 	const presetMotion = initialRecord?.motion;
-	// A part that writes `motion: () => motion ?? defaults` declares the thunk unconditionally, so
-	// "declared" is what the thunk YIELDS at init, not whether it exists — otherwise such a part
-	// would shadow the consumer's own motion and the preset's with its own `undefined`.
-	const declaredMotion =
-		spec.motion && untrack(() => spec.motion?.() != null) ? spec.motion : undefined;
+	// Motion, lowest first, merged per phase: the preset, the instance layer, the part's own, then
+	// the consumer's (`null` disables). Defaults — the consumer's `defaults`, then the part's built-in
+	// — are a FALLBACK, used only when none of those supplies motion (as `resolve/fold.ts` folds it).
+	// "Declared" is what the layers YIELD at init, not whether a thunk exists: a part that always
+	// passes a layer, or `defaults` holding only attributes, must not take the motion render path.
+	const motionLayers = (): (Motion<never> | null | undefined)[] => {
+		const layers = [
+			presetMotion as Motion<never> | undefined,
+			spec.layer
+				? (resolvePresetLayer(spec.layer(), state as never)?.motion as Motion<never> | undefined)
+				: undefined,
+			spec.motion?.(),
+			consumerMotion?.() as Motion<never> | null | undefined
+		];
+		if (layers.some((layer) => layer !== undefined)) return layers;
+		return [
+			spec.defaultMotion?.(),
+			flags.defaultsProp
+				? (extractMotion(props().defaults as Record<string, unknown> | undefined) as
+						| Motion<never>
+						| null
+						| undefined)
+				: undefined
+		];
+	};
 	const specMotion: ElementSpec['motion'] =
-		declaredMotion ??
-		(consumerMotion && untrack(() => consumerMotion() !== undefined)
-			? (consumerMotion as NonNullable<ElementSpec['motion']>)
-			: presetMotion
-				? ((() => presetMotion) as NonNullable<ElementSpec['motion']>)
-				: undefined);
+		(spec.defaultMotion ||
+			flags.defaultsProp ||
+			presetMotion ||
+			spec.layer ||
+			spec.motion ||
+			consumerMotion) &&
+		untrack(() => motionLayers().some((layer) => layer !== undefined))
+			? () => resolveMotionLayers<never>(motionLayers())
+			: undefined;
 	const effectiveSpec: ElementSpec =
 		specMotion === spec.motion ? spec : ({ ...spec, motion: specMotion } as ElementSpec);
 
