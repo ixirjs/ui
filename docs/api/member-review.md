@@ -155,3 +155,29 @@ aliases and asserts their Svelte versions agree. All declared direct runtime/opt
 versions other than Svelte match the installed development versions; transitive dependencies are
 freshly resolved. CI and prepublish run both installed and minimum consumers. This is a two-point
 Svelte check, not every peer version, TypeScript version, bundler, browser or duplicate-package topology.
+
+## Built-in motion fallback review (prepack)
+
+The reachable `ElementSpec` declaration adds only the optional `defaultMotion` thunk;
+no existing field or signature is removed. This records the change in `444791b9`, not
+an exception to the frozen baseline or a new runtime change.
+
+- **Today:** Popover.Content passes `defaultMotion: () => ({ animate: enter })` and
+  Drawer.Content passes its built-in defaults. Existing specs can omit the field.
+  Dialog.Content's preset motion replaces built-in defaults; consumer motion wins
+  per phase, while a consumer `initial` retains the preset `animate`.
+- **Invariant:** normal motion layers resolve preset < instance < part < consumer.
+  Only when all yield `undefined` do consumer defaults and built-in motion apply.
+  `null` disables rather than requesting a fallback. The existing render/lifecycle
+  owner remains responsible for cleanup; this field introduces no new owner.
+- **Tomorrow:** another part may need built-in transitions. Opt into the same optional
+  spec field without requiring changes to existing spec objects or implementers.
+  It is a config field, not a newly consumed flat component prop, so it does not
+  reserve a consumer/preset attribute name. Preserve existing `motion` signatures.
+- **Checks:** `fold.spec.ts` covers fallback, phase inheritance and null disabling;
+  `dialog-preset-motion.svelte.spec.ts` covers rendered preset/consumer priority;
+  `transition-leaf.svelte.spec.ts` covers exit and teardown. `check-consumer.mjs`
+  retains the unchanged baseline consumer cohort against the packed candidate.
+
+The motion priority above supersedes the initial `motion` row in this review: that
+row predates the preset-motion correction and is not the current precedence.

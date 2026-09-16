@@ -21,5 +21,18 @@
 			"src/lib/kernel/render/transition-leaf.svelte.spec.ts",
 			"src/lib/test/contracts/anchor-budget.spec.ts"
 		]
+	},
+	{
+		"key": "declarations:dist/kernel/kernel.svelte.d.ts",
+		"before": "ff9a4ed7256978e63e1cee84eef6389d3c14bfec17d32259993b36437dc22c98",
+		"after": "7b50653148b6a5a6f7a220220aeae6695cb6e40e7e61b690b1234e4d13ae6a54",
+		"reason": "Review of the optional ElementSpec.defaultMotion addition in 444791b9: existing spec objects remain assignable; no consumer prop is reserved or removed. Built-in motion is a fallback when preset, instance, part and consumer layers supply no motion. See the today/tomorrow card in member-review.md; preserve the frozen consumers and motion precedence regressions.",
+		"checks": [
+			"docs/api/member-review.md",
+			"src/lib/kernel/resolve/fold.spec.ts",
+			"src/lib/components/dialog/dialog-preset-motion.svelte.spec.ts",
+			"src/lib/kernel/render/transition-leaf.svelte.spec.ts",
+			"scripts/check-consumer.mjs"
+		]
 	}
 ]
