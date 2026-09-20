@@ -175,32 +175,6 @@ export function resolvePresentation<E extends Element = Element>(
 	};
 }
 
-/**
- * One tracked snapshot over a resolver the caller already owns.
- *
- * `createPresentation` takes eleven thunks so its `$derived` can re-read every axis; a caller that
- * already holds its config as ONE tracked value (`useKernelElement`'s `props` derived) has nothing
- * to gain from that shape — it paid eleven closures, `readValues`' eleven calls and a six-accessor
- * view object per rendered part to hand over values it had in hand. This is the same server/browser
- * split with the resolver inlined by the caller: one `$derived.by`, one thunk, no accessors.
- */
-export function createSnapshot<T>(compute: () => T): () => T {
-	if (!BROWSER) {
-		const once = compute();
-		return () => once;
-	}
-	const snapshot = $derived.by(compute);
-	return () => snapshot;
-}
-
-/**
- * The installed preset's registry, for callers that resolve presentation themselves rather than
- * through {@link createPresentation}. Initialization-scoped, exactly as it is there.
- */
-export function presentationRegistry(): PresetRegistry {
-	return presetRegistry(getPreset());
-}
-
 export function createPresentation<E extends Element = Element>(
 	options: PresentationOptions<E>
 ): PresentationSnapshot<E> {
