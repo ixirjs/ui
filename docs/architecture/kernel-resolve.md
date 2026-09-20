@@ -325,9 +325,8 @@ This was the plan's "preset-motion escalation" work item — verified closed: th
 pins a preset-declared transition at 3 anchors per unit, the leaf, where an `HtmlElement`
 escalation would cost 4 (`test/contracts/anchor-budget.spec.ts`, `arm: 'preset'`), and
 `motion-ownership.svelte.spec.ts` pins that the rune is constructed. The old
-`declaresTransition` gate (`resolve/motion.ts:47`) still carries the historical "KNOWN LIMIT"
-only because the vestigial `element.svelte.ts` path still calls it; that file's removal retires
-the gate with it.
+`declaresTransition` gate (`resolve/motion.ts`) survived only as the vestigial
+`element.svelte.ts` gate and was retired with that file.
 
 **Persistent elements:** a part that stays mounted for the component's lifetime (overlay
 surfaces) must not resolve an `exit` — Svelte runs an out-transition only when a node is

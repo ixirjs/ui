@@ -1,12 +1,13 @@
 /**
  * The kernel prop vocabulary, owned once.
  *
- * Three lists used to spell the same facts in three places: `KERNEL_PROP_NAMES` in
- * `kernel/element.svelte.ts` (which props are not element attributes), `hasRichProps` in
- * `kernel/index.svelte.ts` (which props force full presentation), and the motion tests spread
- * across `renderMode`/`declaresTransition`. They had to be edited together and nothing enforced
- * it: a name added to one list and missed in another silently changes which lane a part takes,
- * which is invisible in the rendered output and shows up only as a performance or resolution bug.
+ * Three lists used to spell the same facts in three places: `KERNEL_PROP_NAMES` in the deleted
+ * `kernel/element.svelte.ts` (which props are not element attributes), `hasRichProps` in the
+ * deleted `kernel/index.svelte.ts` (which props force full presentation), and the motion tests
+ * spread across `renderMode`/`declaresTransition` (the latter retired with the element vestige).
+ * They had to be edited together and nothing enforced it: a name added to one list and missed in
+ * another silently changes which lane a part takes, which is invisible in the rendered output and
+ * shows up only as a performance or resolution bug.
  *
  * This module is the single source. It is plain TypeScript with no Svelte or runtime imports so
  * every seam can reach it without a cycle.

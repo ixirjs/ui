@@ -47,9 +47,12 @@ const RENDER_MACHINERY = new Set([
  * file naming one of these does not compile — but a re-introduction would arrive as a NEW module
  * with the old shape, which compiles fine and quietly forks the authoring model in two. This is the
  * sensor for that; it is a list of names, not a ceiling, because the answer is zero forever.
+ *
+ * `useKernelElement` joined on 2026-09-20, when `kernel/element.svelte.ts` was deleted: the
+ * vestigial element seam, re-imported anywhere, would fork the authoring model just the same.
  */
 const DELETED_RUNTIME =
-	/\b(?:defineBond|definePart|defineLeaf|useRoot|createAtomInstance|createAtomInstanceOptions|bindBond|defineAtom|registerCapabilities)\s*\(|from '\$ixirjs\/ui\/bond'/;
+	/\b(?:defineBond|definePart|defineLeaf|useRoot|createAtomInstance|createAtomInstanceOptions|bindBond|defineAtom|registerCapabilities|useKernelElement)\s*\(|from '\$ixirjs\/ui\/bond'/;
 
 function componentFiles(directory: string): string[] {
 	const found: string[] = [];

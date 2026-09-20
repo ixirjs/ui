@@ -264,7 +264,8 @@ transition leaf is selected by `Kernel.render` (still during component initializ
 and custom component/snippet renderers continue receiving raw motion and owning their own lifecycle.
 No owner-passing prop, renderer protocol, public option or rendering boundary was added. Explicit
 native-leaf access through `motion()` also resolves the same owner once; it must happen during init.
-The unused legacy `useKernelElement` implementation was not changed.
+The unused legacy `useKernelElement` implementation was not changed (it has since been removed
+with the `element.svelte.ts` vestige).
 
 `kernel/render/motion-ownership.svelte.spec.ts` counts real runtime construction and verifies rendered
 outcomes. Animate-only div/dynamic elements fall from two runtimes to one; a custom Kernel wrapper

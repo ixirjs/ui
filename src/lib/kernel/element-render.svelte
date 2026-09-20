@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import type { Snippet } from 'svelte';
+	import type { Component, Snippet } from 'svelte';
 	import HtmlElement from '$ixirjs/ui/components/element/html-element.svelte';
 	import { componentBase, resolveRendererProps } from './render/render-target';
 	import {
@@ -17,7 +17,7 @@
 		type ElementBranch
 	} from './render/element-branches.svelte';
 	import type { RenderMode } from './render/render-mode';
-	import type { KernelElement } from './element.svelte';
+	import type { KernelElement } from './kernel.svelte';
 	import RendererAdapter from './renderer.svelte';
 
 	const HTML_ELEMENT_TARGET = componentBase(HtmlElement as never);
@@ -77,7 +77,7 @@
 {#snippet componentBranchLeaf(el: KernelElement, body: ElementBody | undefined, arg: unknown)}
 	{@const renderer = el.renderer()}
 	<RendererAdapter
-		component={renderer.component}
+		component={renderer.component as Component}
 		props={renderer.props}
 		{...body ? { children: body } : {}}
 		{...arg !== undefined ? { bodyArg: arg } : {}}
