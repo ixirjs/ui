@@ -61,6 +61,19 @@ export function mergeMotionConfig(
 	return result;
 }
 
+/**
+ * Whether a resolved motion layer carries any phase. Emptiness by early exit:
+ * `Object.keys(motion).length` allocates an array to answer yes/no.
+ *
+ * The one place the "does this motion actually do anything" question is answered — both
+ * `render-mode` (which leaf a resolved motion selects) and `render-target` (whether a renderer
+ * receives `motion`) ask it, and they must agree.
+ */
+export function hasMotion(motion: object): boolean {
+	for (const _ in motion) return true;
+	return false;
+}
+
 /** Resolves the cascade to renderer-ready phases: undefined inherits and null removes. */
 export const EMPTY_RESOLVED_MOTION: ResolvedMotion<Element> = Object.freeze({});
 

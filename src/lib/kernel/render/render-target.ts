@@ -1,5 +1,6 @@
 import type { Component, Snippet } from 'svelte';
 import type { ResolvedMotion } from '$ixirjs/ui/preset';
+import { hasMotion } from '../resolve/motion';
 
 export type ComponentBaseValue = Component;
 export type SnippetBaseValue = Snippet;
@@ -64,12 +65,6 @@ export function resolveRendererComponent(
 	snippetAdapter: ComponentBaseValue
 ): ComponentBaseValue {
 	return target.kind === 'snippet' ? snippetAdapter : target.component;
-}
-
-/** Emptiness by early exit: `Object.keys(motion).length` allocates an array to answer yes/no. */
-function hasMotion(motion: object): boolean {
-	for (const _ in motion) return true;
-	return false;
 }
 
 export function resolveRendererProps<E extends Element = Element>(

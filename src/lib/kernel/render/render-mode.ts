@@ -1,4 +1,5 @@
 import type { ResolvedMotion } from '$ixirjs/ui/preset';
+import { hasMotion } from '../resolve/motion';
 
 /**
  * Which branch renders an element. One predicate, one place.
@@ -57,12 +58,6 @@ function hasLifecycleAttrs(attrs: Record<string | symbol, unknown>): boolean {
 		// `global` is meaningful when explicitly false, so presence is the right test here.
 		'global' in attrs
 	);
-}
-
-/** Emptiness by early exit: `Object.keys(motion).length` allocates an array to answer yes/no. */
-function hasMotion(motion: object): boolean {
-	for (const _ in motion) return true;
-	return false;
 }
 
 export type RenderModeInput = {
