@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { createRawSnippet } from 'svelte';
 import KernelElement from '$ixirjs/ui/test/components/atom/kernel-element.test.svelte';
+import PresetTransitionProbe from '$ixirjs/ui/test/components/atom/preset-transition-probe.test.svelte';
 import HtmlElement from '$ixirjs/ui/components/element/html-element.svelte';
 import { componentBase } from './render-target';
 import { useElementMotion } from '$ixirjs/ui/components/element/use-element-motion.svelte';
@@ -50,6 +51,17 @@ describe('rendered-node motion ownership', () => {
 		});
 		expect(useElementMotion).toHaveBeenCalledTimes(1);
 		expect(initial).toHaveBeenCalledTimes(1);
+		app.unmount();
+	});
+
+	// The PRESET record declares the transition and the part's spec says nothing about motion. The
+	// redesigned Kernel still constructs the rune: it reads the record's `motion` at init
+	// (`presetMotion`), so a preset-supplied transition reaches the same leaf as a consumer one
+	// instead of the old `declaresTransition` escalation. The anchor budget pins the leaf shape.
+	it('constructs one owner for an enter/exit the preset declares', () => {
+		const app = render(PresetTransitionProbe, {});
+		expect(app.container.querySelector('[data-testid="preset-motion"]')).not.toBeNull();
+		expect(useElementMotion).toHaveBeenCalledTimes(1);
 		app.unmount();
 	});
 

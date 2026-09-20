@@ -39,10 +39,14 @@ const hasTransition = (source: TransitionSource) => source?.enter != null || sou
  * Deliberately not `extractMotion(props)`: this form allocates nothing, where `extractMotion`
  * returns a fresh object per part.
  *
- * KNOWN LIMIT: a transition declared by a PRESET rather than by the consumer escalates instead of
- * reaching a leaf, because detecting it needs the resolve this deliberately avoids. No preset in the
- * library ships motion today, so nothing regresses — but a preset that grows one will quietly take
- * the slower path until this gate learns to see it.
+ * This is NOT the gate the redesigned Kernel uses, and its old KNOWN LIMIT — a preset-declared
+ * transition escalating instead of reaching a leaf — no longer applies. Kernel reads the preset
+ * record's `motion` at init (`presetMotion`, kernel.svelte.ts:482) and pre-builds the motion
+ * options, so a preset-supplied `enter`/`exit` constructs the rune and lands on the same
+ * transition leaf as a consumer-supplied one. Pinned by `test/contracts/anchor-budget.spec.ts`
+ * (preset-declared transition: 3 anchors — the leaf; an `HtmlElement` escalation would be 4) and
+ * `render/motion-ownership.svelte.spec.ts` (one rune constructed). This function survives only
+ * as the vestigial `element.svelte.ts` gate; its last usage dies with that file.
  */
 export function declaresTransition(props: MotionDeclaration): boolean {
 	return (

@@ -104,6 +104,19 @@ describe('hydration-anchor budget (comments per rendered unit)', () => {
 		expect(marginalComments(TransitionAnchors, (n) => ({ n, arm: 'kernel' }))).toBe(3);
 	});
 
+	/**
+	 * A transition the PRESET record declares, with no consumer motion — the one way a transition
+	 * could reach the render decision without the part's own spec mentioning motion.
+	 *
+	 * The redesigned Kernel reads the preset record's `motion` at init (`presetMotion`,
+	 * kernel.svelte.ts) and pre-builds the motion options, so a preset-supplied transition lands on
+	 * the same global leaf as a consumer-supplied one (3, not the 4 an `HtmlElement` escalation
+	 * would cost). This row is the regression guard that keeps the escalation from creeping back.
+	 */
+	it('preset-declared transition via Kernel', () => {
+		expect(marginalComments(TransitionAnchors, (n) => ({ n, arm: 'preset' }))).toBe(3);
+	});
+
 	it('transitioning element via <HtmlElement>', () => {
 		expect(marginalComments(TransitionAnchors, (n) => ({ n, arm: 'element' }))).toBe(4);
 	});
