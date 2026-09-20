@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import PresentationProbe from '$ixirjs/ui/test/components/atom/presentation-probe.test.svelte';
 import StaticFastPathProbe from '$ixirjs/ui/test/components/atom/static-fast-path-probe.test.svelte';
+import ViewProbe from '$ixirjs/ui/test/components/atom/presentation-view.test.svelte';
 import { CardHeader, CardContext } from '$ixirjs/ui/components/card';
 
 describe('presentation adapters', () => {
@@ -87,5 +88,44 @@ describe('L4: lazy context handle resolution in spec.state', () => {
 		// resolved (the call happened), not what it resolved to.
 		expect(received).toBeUndefined();
 		spy.mockRestore();
+	});
+});
+
+/**
+ * The browser half of the presentation dual shape. On the client the same fold runs inside one
+ * `$derived.by` behind six accessors: nothing evaluates until a getter is first read, the whole
+ * fold evaluates once per flush (every axis is read inside that single tracked evaluation), and a
+ * written signal read by an axis is re-observed on the next read. Pinned here because the eval
+ * count and the tracked boundary are exactly what `resolve-count` and the SSR spec deliberately
+ * do not cover.
+ */
+describe('createPresentation — browser view', () => {
+	it('evaluates the whole fold once per flush, not once per axis or getter', () => {
+		let foldRuns = 0;
+		render(ViewProbe, { theme: 'dark', onfold: () => (foldRuns += 1) });
+		const node = document.querySelector<HTMLElement>('[data-testid="view"]');
+		expect(node).not.toBeNull();
+		expect(node?.className).toContain('dark');
+		expect(node?.dataset.tracked).toBe('dark');
+		// The mount flush read `class` and spread `attrs` — two getters served by the
+		// SAME evaluation. A per-getter or per-axis re-run would have counted twice.
+		expect(foldRuns).toBe(1);
+	});
+
+	it('re-observes a written source through the view', async () => {
+		let foldRuns = 0;
+		const { rerender } = render(ViewProbe, {
+			theme: 'dark',
+			onfold: () => (foldRuns += 1)
+		});
+		let node = document.querySelector<HTMLElement>('[data-testid="view"]');
+		expect(node?.className).toContain('dark');
+
+		await rerender({ theme: 'light' });
+		node = document.querySelector<HTMLElement>('[data-testid="view"]');
+		expect(node?.className).toContain('light');
+		expect(node?.dataset.tracked).toBe('light');
+		// The view is tracked, not a snapshot: the write re-ran the fold exactly once.
+		expect(foldRuns).toBe(2);
 	});
 });
