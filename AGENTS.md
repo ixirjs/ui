@@ -14,6 +14,7 @@ A Svelte 5 + TypeScript component library. Every family is a plain state class p
 | `INDEX.md`                                     | Repository map — where anything lives.                         |
 | `docs/adr/0008-*.md`                           | Public contract, package layers, authoring seams.              |
 | `docs/research/whiteboard-migration-recipe.md` | What a family looks like, and its gates.                       |
+| `docs/architecture/kernel-resolve.md`          | How a part resolves: lanes, memo rules, merge, motion, costs.  |
 | `src/lib/*/README.md`                          | Per-layer decisions: capability, kernel, preset.               |
 | `.github/svelte.txt`                           | Svelte 5 + SvelteKit reference. Use it when generating Svelte. |
 

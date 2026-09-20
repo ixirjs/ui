@@ -27,6 +27,11 @@ Do not inline `Kernel.render(el)` as the render-tag callee: the identifier form 
 snippet block and its hydration anchor. Do not dispatch solely for an animate-only attachment.
 See [AGENTS.md](../../../AGENTS.md) for the complete rules and canonical examples.
 
+How a part resolves internally — the init/read split, the static L1/L2/L4/L6 lanes, the class
+memo rules, the attribute merge table, the motion cascade and the measured costs behind each
+decision — is the single source of truth in
+[docs/architecture/kernel-resolve.md](../../../docs/architecture/kernel-resolve.md).
+
 ## Layout
 
 | Path                               | Owns                                                                   |
