@@ -19,8 +19,94 @@ function effectivePropValue(
 	return undefined;
 }
 
-// Resolve on every tracked read. Variant maps and callbacks may themselves read reactive state;
-// reference-keyed result caches would bypass those reads and return stale presentation.
+// ------------------------------------------------------------- memoized variant commits
+// A commit is a pure function of the definition's contents plus the effective selector values, so a
+// Bondless, compound-free commit can be served from a cache — PROVIDED the cache never trusts its
+// key alone. The class memo (`classes.ts`) is the precedent, one level up: entries keyed by a
+// stable reference, then VERIFIED element-wise on every probe, and never storing anything that could
+// hide a live read. This memo mirrors all three: keyed on the definition object (which
+// `getOrBuildPresetDef` rebuilds exactly when its sibling fields change), re-running the commit's
+// reads on every probe (values, then each selected slot by reference, then an object slot's own
+// props in order — so an in-place mutation of a stable definition still misses), and refusing any
+// slot that is not a string or a plain scalar object (a function or nested object could read
+// reactive state). Besides skipping the commit's materialization, the frozen packet it serves BY
+// REFERENCE lets `#resolve()`'s downstream class merge (`classes.ts`) see a reference-stable variant
+// array and settle on the first pointer `===` — the two memos compound instead of both building per
+// part.
+type VariantMemoEntry = {
+	keys: readonly string[];
+	values: readonly unknown[];
+	slots: readonly unknown[];
+	propKeys: ReadonlyArray<readonly string[] | undefined>;
+	propVals: ReadonlyArray<readonly unknown[] | undefined>;
+	packet: ResolvedProps;
+};
+
+// Keyed on the definition object: `presetDefCache` hands one shared definition per shipped family,
+// and a consumer's freshly-built definition simply never collides. Weak — entries die with the
+// definition, so no key cap is needed; only the per-definition bucket is capped.
+const variantMemo = new WeakMap<object, VariantMemoEntry[]>();
+const VARIANT_BUCKET_LIMIT = 8;
+
+function scalarLike(value: unknown): boolean {
+	return (
+		value === null ||
+		value === undefined ||
+		typeof value === 'string' ||
+		typeof value === 'number' ||
+		typeof value === 'boolean'
+	);
+}
+
+/** Storable: a string, or a plain object whose own props are scalars (a flat string `class` allowed). */
+function storableVariantSlot(value: unknown): value is string | Record<string, unknown> {
+	if (typeof value === 'string') return true;
+	if (!value || typeof value !== 'object') return false;
+	for (const key in value) {
+		const entry = (value as Record<string, unknown>)[key];
+		if (key === 'class') {
+			if (entry === undefined) continue;
+			if (Array.isArray(entry)) {
+				for (const item of entry) if (item && typeof item !== 'string') return false;
+				continue;
+			}
+			if (typeof entry !== 'string') return false;
+			continue;
+		}
+		if (!scalarLike(entry)) return false;
+	}
+	return true;
+}
+
+/** Element-wise, allocation-free: an object slot's own props, in order, against a stored snapshot. */
+function sameSlotContents(
+	slot: unknown,
+	keys: readonly string[],
+	values: readonly unknown[]
+): boolean {
+	const obj = slot as Record<string, unknown>;
+	let index = 0;
+	for (const key in obj) {
+		if (!Object.hasOwn(obj, key)) continue;
+		if (index >= keys.length || key !== keys[index]) return false;
+		const stored = values[index] as unknown;
+		const current = obj[key];
+		// A flat string `class` array is storable; verify it element-wise, not by reference, so an
+		// in-place edit of a shared array misses (mirrors `sameClass` in `classes.ts`).
+		if (Array.isArray(stored) && stored !== current) {
+			if (!Array.isArray(current) || stored.length !== current.length) return false;
+			for (let i = 0; i < stored.length; i++) if (stored[i] !== current[i]) return false;
+		} else if (current !== stored) {
+			return false;
+		}
+		index++;
+	}
+	return index === keys.length;
+}
+
+// Resolve on every tracked read (a probe re-runs the commit's reads and compares; it never trusts
+// the key alone). Variant maps and callbacks may themselves read reactive state, so function-valued
+// slots and everything under a live Bond is committed afresh every call.
 export function resolveVariants(
 	def: AnyVariantDefinition,
 	bond: Bond | null | undefined,
@@ -30,6 +116,43 @@ export function resolveVariants(
 
 	const effectiveDefaults = defaults as Record<string, unknown> | undefined;
 	const variantKeys = Object.keys(variantMap ?? {});
+
+	// The memoized commit: Bondless, no compounds, and every slot it selects must be storable. Probe
+	// before materializing — a hit allocates nothing here, and a miss falls through cheaply.
+	if (variantMap && !compounds?.length && (bond === null || bond === undefined)) {
+		const bucket = variantMemo.get(def);
+		if (bucket) {
+			for (const hit of bucket) {
+				if (hit.keys.length !== variantKeys.length) continue;
+				let matched = true;
+				for (let i = 0; matched && i < variantKeys.length; i++) {
+					// `variantKeys` comes from `Object.keys` above, so an index inside the bound is
+					// never undefined — asserted once, reused for all three readers.
+					const key = variantKeys[i] as string;
+					if (
+						hit.keys[i] !== key ||
+						effectivePropValue(props, effectiveDefaults, key) !== hit.values[i]
+					) {
+						matched = false;
+						break;
+					}
+					// eslint-disable-next-line @typescript-eslint/no-explicit-any
+					const slot = (variantMap as any)[key]?.[hit.values[i] as string];
+					if (slot !== hit.slots[i]) {
+						matched = false;
+						break;
+					}
+					const propKeys = hit.propKeys[i];
+					const propVals = hit.propVals[i];
+					if (propKeys && propVals && !sameSlotContents(slot, propKeys, propVals)) {
+						matched = false;
+						break;
+					}
+				}
+				if (matched) return hit.packet;
+			}
+		}
+	}
 
 	const classes: ClassValue[] = [];
 	const attributes: Record<string, unknown> = {};
@@ -89,11 +212,76 @@ export function resolveVariants(
 		}
 	}
 
-	return {
+	const packet: ResolvedProps = {
 		class: classes,
 		...(motion !== undefined ? { motion } : {}),
 		...attributes
 	};
+
+	if (variantMap && !compounds?.length && (bond === null || bond === undefined)) {
+		// Snapshot the reads that decide the packet, one axis at a time — INCLUDING inactive axes,
+		// which must still probe so a later activation misses instead of inheriting a packet that
+		// never included them. A non-storable slot disqualifies the whole entry: a packet is never
+		// partially memoized.
+		let storable = true;
+		const values: unknown[] = [];
+		const slots: unknown[] = [];
+		const propKeys: (string[] | undefined)[] = [];
+		const propVals: (unknown[] | undefined)[] = [];
+		for (const key of variantKeys) {
+			const value = effectivePropValue(props, effectiveDefaults, key);
+			values.push(value);
+			if (value === undefined) {
+				slots.push(undefined);
+				propKeys.push(undefined);
+				propVals.push(undefined);
+				continue;
+			}
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
+			const slot = (variantMap as any)[key]?.[value as string];
+			slots.push(slot);
+			if (slot === undefined || !storableVariantSlot(slot)) {
+				storable = false;
+				break;
+			}
+			if (typeof slot === 'object') {
+				const keys: string[] = [];
+				const vals: unknown[] = [];
+				for (const prop in slot) {
+					if (!Object.hasOwn(slot, prop)) continue;
+					keys.push(prop);
+					vals.push((slot as Record<string, unknown>)[prop]);
+				}
+				propKeys.push(keys);
+				propVals.push(vals);
+			} else {
+				propKeys.push(undefined);
+				propVals.push(undefined);
+			}
+		}
+		if (storable) {
+			const bucket = variantMemo.get(def);
+			if (bucket === undefined || bucket.length < VARIANT_BUCKET_LIMIT) {
+				// One freeze at store time, then served by reference: identical bytes per call, and
+				// the downstream class merge can pointer-compare the `class` array instead of
+				// re-walking it. Every consumer reads the packet; none mutate it.
+				Object.freeze(packet);
+				Object.freeze(classes);
+				const entry: VariantMemoEntry = {
+					keys: variantKeys,
+					values,
+					slots,
+					propKeys,
+					propVals,
+					packet
+				};
+				if (bucket === undefined) variantMemo.set(def, [entry]);
+				else bucket.push(entry);
+			}
+		}
+	}
+
+	return packet;
 }
 
 type SelectorKeyCacheEntry = {
