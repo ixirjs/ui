@@ -2,7 +2,8 @@
 
 Draft review entries for the deferred plan items (Steps 3, 8 and the Step 9 lifecycle
 decision), so they can be merged into `reviews.json` in one pass once the other workstream's
-`reviews.json`/`member-review.md` edits land.
+`reviews.json`/`member-review.md` edits land. Step 8 and Step 10 are closed as records here —
+neither produced baseline diffs, so neither adds review entries.
 
 Format and validation follow `scripts/api-contract.mjs` exactly: `unreviewed()` accepts an entry
 only when `before === fingerprint(baseline[section][name])` and
@@ -322,6 +323,39 @@ no review entries are needed. Verification receipts:
 Conclusion: the regime split is already correct; zero baseline diff, so there are no keys to review
 and `reviews.json` needs no Step 8 entries. Step closed without any edit to the API surface
 (`bun run check:api` unaffected).
+
+## 4. Step 10 — packaging: dist hygiene + pack gate — **closed (verified 2026-09-21)**
+
+Investigated under the plan's own framing ("audit package.json exports/dist/tarball and propose a
+concrete packaging scope with gates") and signed off as scope A + B. No review entries: the change
+is packaging machinery only and the api-contract diff stayed zero. Audit findings and execution
+receipts:
+
+- **Published tarball was already clean.** `npm pack --dry-run` (prepack runs) lists 1,184
+  entries, **0** spec/test/stories/screenshots entries, only `dist/` + LICENSE/README/package.json;
+  publint "All good!"; api-contract runs green inside prepack. The pack-time `files` negation list
+  was the only thing keeping test artifacts out.
+- **dist on disk was polluted by the build.** The installed `@sveltejs/package@2.5.7` `walk()` has
+  no filter hook — it emits every file under `src/lib`, including colocated `*.spec.*` (369 files),
+  `*.test.*` (388), `stories/*` (110), `__screenshots__/**` (PNG trees) and the whole
+  `src/lib/test` tree (2.7 MB), leaving a 9.9 MB dist of which roughly half was build-only.
+- **Scope A — pack gate.** New `scripts/check-pack.mjs` + `bun run check:pack`, wired into
+  `prepack` after api-contract. Runs `npm pack --dry-run --json --ignore-scripts` (so prepack does
+  not recurse) and asserts: zero forbidden artifact entries; entry count ≤ 1250, packed ≤ 450 KB,
+  unpacked ≤ 1.9 MB (ratcheted from the measured 1,184 / 385 KB / 1.5 MB); every exports-map target
+  resolves into the tarball — the `./components/*` wildcard exercised against the actual built
+  `dist/public/components` surface, not guessed family names; no unexpected non-dist entries.
+- **Scope B — dist hygiene.** New `scripts/prune-dist.mjs` wired into `package:build` after
+  svelte-package: removes test/spec/story/screenshot artifacts (pattern set kept in lockstep with
+  the `files` list) plus empty dirs. Measured: 362 artifacts, dist 3,230 KiB → 1,497 KiB of real
+  file bytes. The `files` negations stay as belt-and-suspenders.
+- **Gates at the terminal state:** `check:api` 57 entries / 536 reachable declaration files, exit 0
+  (pruned files are unreachable — zero baseline diff); `check` 0/0; `lint` clean; `test:unit`
+  187 files / 950 tests; end-to-end `npm pack --dry-run` (prepack chain incl. `check-pack`) exits 0
+  at 1,184 entries — no recursion, same filtered file set as before the prune.
+
+Since the reachable declaration set and every published surface are unchanged, `reviews.json` needs
+no Step 10 entries.
 
 ## Merge recipe
 
