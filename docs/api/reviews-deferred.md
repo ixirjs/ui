@@ -289,13 +289,39 @@ receipts: `bun run check` 0 errors, `bun run lint` clean, `bun run test:unit -- 
 workstream's `authoring/index.d.ts`, `components/overlay/popup/types.d.ts` and
 `components/popover/types.d.ts` deltas are theirs and already covered by their entries).
 
-## 3. Step 8 — overlay regimes/test runtimes — **no entries yet**
+## 3. Step 8 — overlay regimes/test runtimes — **closed: no-op (verified 2026-09-20)**
 
-Nothing is scoped or changed, so there is nothing to review. When the cleanup is designed, compute
-the diff with the same pipeline and add entries only for keys the baseline actually contains.
-Present evidence says every overlay-family spec already runs in chromium and none imports
-`esm-env` — if the cleanup stays test-side, it may produce **zero** baseline diff and need no
-entries at all.
+Investigated read-only under the investigate-then-propose gate and signed off as a no-op: the
+overlay-family test regimes are already correct, so no code or test-runtime change is warranted and
+no review entries are needed. Verification receipts:
+
+- The regime machine (`vitest.config.ts`) splits tests into two projects: **client** runs
+  `src/**/*.svelte.{test,spec}.{js,ts}` in browser/chromium; **server** runs everything else
+  (`*.{test,spec}.{js,ts}` non-svelte, `scripts/**/*.spec.mjs`) in node.
+- **Every overlay-family spec runs in chromium.** All 48 spec files across popover,
+  dropdown-menu, tooltip, context-menu, select, combobox, date-picker, dialog, popover-dialog,
+  drawer and `overlay/popup` end in `.svelte.spec.ts`, which lands them all in the client
+  project — atoms, callbacks, focus, interactions, screenshots and
+  `overlay/popup/defaults.svelte.spec.ts` alike.
+- **No spec imports `esm-env`, and there are no environment annotations.** `grep -rl esm-env src/`
+  hits only production components and the kernel layer (`kernel/presentation-ssr.spec.ts` is a
+  kernel-layer, not an overlay, spec); zero `@vitest-environment` doc-comments and zero
+  `vi.mock('esm-env')` anywhere in `src/`.
+- **The only node-run specs that touch overlays are deliberate SSR-fidelity gates**: the menu
+  wrapper ratchet `test/contracts/menu-ssr.spec.ts`, the per-family snapshots
+  `test/contracts/family-ssr.spec.ts` (popover, calendar, scrollable), and the canonical popup
+  identities in `test/prototypes/popup/popup.spec.ts`. All three render with `svelte/server` and
+  assert server-emitted HTML — they belong in node by construction; moving them to chromium would
+  be wrong.
+- **The production `esm-env` imports are server-safe branches, not regime leaks.** The popover and
+  dropdown-menu triggers gate a client-only device probe behind `BROWSER && …`;
+  `popover/strategies/floating.svelte`, the portal `bond`/`teleport` and `accordion-root` gate
+  warnings and microtask scheduling behind `DEV`/`BROWSER`. Each resolves correctly per regime:
+  chromium specs exercise the client path, node SSR gates assert the emitted HTML.
+
+Conclusion: the regime split is already correct; zero baseline diff, so there are no keys to review
+and `reviews.json` needs no Step 8 entries. Step closed without any edit to the API surface
+(`bun run check:api` unaffected).
 
 ## Merge recipe
 
