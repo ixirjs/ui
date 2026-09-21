@@ -1,0 +1,32 @@
+{
+	"machine": "AMD Ryzen 9 PRO 8945HS w/ Radeon 780M Graphics ×16",
+	"node": "v24.13.1",
+	"recorded": "2026-09-21",
+	"layers": {
+		"button": {
+			"micros": 1.55,
+			"bytesPerUnit": 484,
+			"sha": "044b602681c1"
+		},
+		"button-explicit": {
+			"micros": 1.8,
+			"bytesPerUnit": 499,
+			"sha": "4f0f6faa1dfc"
+		},
+		"badge": {
+			"micros": 1.26,
+			"bytesPerUnit": 206,
+			"sha": "18be0aaec424"
+		},
+		"alert": {
+			"micros": 8.72,
+			"bytesPerUnit": 568,
+			"sha": "b8f43bebd0b3"
+		},
+		"toast": {
+			"micros": 6,
+			"bytesPerUnit": 428,
+			"sha": "7900c7527531"
+		}
+	}
+}

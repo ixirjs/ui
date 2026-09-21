@@ -37,6 +37,8 @@
 		"bench:ssr": "vite build -c scripts/bench.vite.config.ts && node .bench-out/ssr-bench.js",
 		"bench:ceiling": "BENCH_ENTRY=test/perf/ceiling/ceiling-bench.ts BENCH_OUT=.bench-out/ceiling vite build -c scripts/bench.vite.config.ts && node --expose-gc .bench-out/ceiling/ceiling-bench.js",
 		"bench:row": "BENCH_ENTRY=test/perf/row/row-bench.ts BENCH_OUT=.bench-out/row vite build -c scripts/bench.vite.config.ts && node --expose-gc .bench-out/row/row-bench.js",
+		"bench:variant": "BENCH_ENTRY=test/perf/variant-bench.ts BENCH_OUT=.bench-out/variant vite build -c scripts/bench.vite.config.ts && node .bench-out/variant/variant-bench.js",
+		"bench:variant:lane": "BENCH_ENTRY=test/perf/variant-lane-bench.ts BENCH_OUT=.bench-out/variant-lane vite build -c scripts/bench.vite.config.ts && node --expose-gc .bench-out/variant-lane/variant-lane-bench.js",
 		"bench:nesting": "BENCH_ENTRY=test/perf/nesting/nesting-bench.ts BENCH_OUT=.bench-out/nesting vite build -c scripts/bench.vite.config.ts && node --expose-gc .bench-out/nesting/nesting-bench.js",
 		"bench:nesting:client": "BENCH_ENTRY=test/perf/nesting/ssr-entry.ts BENCH_OUT=.bench-out/nesting-ssr vite build -c scripts/bench.vite.config.ts && vite build -c scripts/bench-client.vite.config.ts && node scripts/bench-nesting-client.mjs",
 		"profile:ssr": "BENCH_ENTRY=test/perf/profile-entry.ts BENCH_OUT=.bench-out/profile vite build -c scripts/bench.vite.config.ts && rm -f .bench-out/profile/*.cpuprofile && node --cpu-prof --cpu-prof-dir=.bench-out/profile .bench-out/profile/profile-entry.js ${LAYER:-card} && node scripts/cpuprof-report.mjs .bench-out/profile",
