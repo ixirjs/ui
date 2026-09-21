@@ -91,7 +91,10 @@ interface DateMembers {
 	closeMonthsPicker(): void;
 	toggleMonthsPicker(): void;
 }
-export interface PopoverBond extends PositionedPopup<PopoverBondProps> {}
+export interface PopoverBond extends PositionedPopup<PopoverBondProps> {
+	/** Anchor for `<Popover.Root reference>`: positions against a rect, not the trigger. Absent means trigger-anchored. */
+	virtualElement?: VirtualElement | undefined;
+}
 export interface DropdownMenuBond extends PositionedPopup<DropdownMenuBondProps>, MenuMembers {}
 export interface SelectBond
 	extends PositionedPopup<SelectStateProps>, MenuMembers, SelectionMembers {}

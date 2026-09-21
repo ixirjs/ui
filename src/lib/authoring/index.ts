@@ -34,7 +34,8 @@ export type {
 	ElementType,
 	HtmlElementTagName,
 	BondPresetLayers,
-	BondStateProps
+	BondStateProps,
+	BondVirtualElement
 } from '$ixirjs/ui/kernel/types';
 export { componentBase, type ExplicitBase } from '$ixirjs/ui/kernel/render/render-target';
 

@@ -19,6 +19,7 @@
 		position = 'absolute',
 		portal = undefined,
 		presets = undefined,
+		reference = undefined,
 		onopenchange = undefined,
 		children = undefined
 	}: PopoverRootProps = $props();
@@ -61,6 +62,16 @@
 		open = next;
 		onopenchange?.(next, context);
 	});
+	// An explicit anchor replaces the trigger as the positioning reference, so content can follow a
+	// caret, a text range or any other rect no element occupies. A bare function is read as
+	// `getBoundingClientRect`; re-reading it here keeps a changing anchor live.
+	$effect(() => {
+		bond.virtualElement =
+			typeof reference === 'function'
+				? { getBoundingClientRect: () => reference() }
+				: (reference ?? undefined);
+	});
+
 	usePositioned(bond);
 	useOutsidePress(bond, {
 		event: 'click',

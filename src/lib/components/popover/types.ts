@@ -4,7 +4,12 @@ import type { StateChangeCallback } from '$ixirjs/ui/types';
 import type { PopoverBond } from './bond.svelte';
 import type { PresetLike } from '$ixirjs/ui/preset';
 import type { BondPresetLayers } from '$ixirjs/ui/authoring';
-import type { Base, HtmlElementTagName, RenderProps } from '$ixirjs/ui/authoring';
+import type {
+	Base,
+	BondVirtualElement,
+	HtmlElementTagName,
+	RenderProps
+} from '$ixirjs/ui/authoring';
 import type {
 	LayerInput,
 	LayerRelation,
@@ -51,6 +56,12 @@ export interface PopoverRootProps {
 	portal?: string | PortalBond;
 	/** Per-instance presentation overrides for bonded Popover parts. */
 	presets?: PopoverPresets | undefined;
+	/**
+	 * Position against this anchor instead of the trigger — a `DOMRect` getter, or anything with
+	 * `getBoundingClientRect`. For content that follows something no element occupies, such as a
+	 * text caret or a selection range. A trigger, where there is one, still opens and closes it.
+	 */
+	reference?: BondVirtualElement | (() => DOMRect) | undefined;
 	/** Extend */
 	extend?: Record<string, unknown>;
 	/** Called after a real open-state transition commits; dismissal events and reasons are included when available. */

@@ -291,9 +291,10 @@ export class PopupBond<F extends PopupFamily = PopupFamily> {
 		return this.tracking ?? this.isOpen;
 	}
 	get reference(): Element | VirtualElement | null {
-		return this.profile.pointerAnchor
-			? (this.virtualElement ?? this.element('trigger'))
-			: this.element('trigger');
+		// A virtual anchor wins wherever one is set: pointer-anchored families set it from the
+		// gesture, and any family may be given one explicitly (`<Popover.Root reference>`) to anchor
+		// to a caret or a rect no element occupies. Families that never set one are unaffected.
+		return this.virtualElement ?? this.element('trigger');
 	}
 	onEscape(event: KeyboardEvent) {
 		const props = this.props as unknown as SelectStateProps;
