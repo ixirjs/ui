@@ -303,6 +303,9 @@ entries at all.
    Step 3 array and the lifecycle entry exactly as written.
 2. For lifecycle: execute the trio deletion per its receipts. For Step 3: the source is already
    executed and staged — no further work.
-3. `bun run check:api` must print `57 entries, 534 reachable declaration files` and exit 0;
-   `bun run check`, `bun run lint` and `bun run test:unit` must stay green (baseline
-   188 files / 958 tests as of 2026-09-20).
+3. `bun run check:api` must print `57 entries, 536 reachable declaration files` and exit 0
+   (the earlier prediction of 534 was under-counted: the move nets −5 `components/element`
+   declarations — the five moved files, with `index` staying as the facade — and +7 under
+   `kernel/element`, where `motion-host.d.ts` becomes newly reachable via the facade's
+   `stopMotion`); `bun run check`, `bun run lint` and `bun run test:unit` must stay green
+   (188 files / 958 tests before the lifecycle trio deletion; 187 files / 950 tests after).
