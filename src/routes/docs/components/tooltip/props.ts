@@ -90,6 +90,13 @@ export const tooltipRootProps: PropDefinition[] = [
 		type: 'PopoverPresets | undefined',
 		default: 'undefined',
 		description: 'Per-instance presentation overrides for this family’s compound slots.'
+	},
+	{
+		name: 'reference',
+		type: 'BondVirtualElement | (() => DOMRect) | undefined',
+		default: 'undefined',
+		description:
+			'Position against this anchor instead of the trigger — a `DOMRect` getter, or anything with `getBoundingClientRect`. For content that follows something no element occupies, such as a text caret or a selection range. A trigger, where there is one, still opens and closes it.'
 	}
 ];
 

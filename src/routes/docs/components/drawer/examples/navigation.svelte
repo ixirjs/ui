@@ -31,7 +31,8 @@
 	<Button variant="outline" onclick={() => (bottomOpen = true)}>Delete Item</Button>
 
 	<Drawer.Root bind:open={leftOpen} side="left">
-		<Drawer.Content class="w-72 flex flex-col">
+		<Drawer.Backdrop />
+		<Drawer.Content class="absolute top-0 left-0 h-full w-72 flex flex-col">
 			<Drawer.Header class="border-b border-border px-6 py-4">
 				<Drawer.Title>Navigation</Drawer.Title>
 			</Drawer.Header>
@@ -75,7 +76,8 @@
 	</Drawer.Root>
 
 	<Drawer.Root bind:open={bottomOpen} side="bottom">
-		<Drawer.Content class="mx-auto max-w-lg rounded-t-2xl">
+		<Drawer.Backdrop />
+		<Drawer.Content class="absolute inset-x-0 bottom-0 mx-auto w-full max-w-lg rounded-t-2xl">
 			<Drawer.Header class="border-b border-border px-6 pt-6 pb-4">
 				<div>
 					<Drawer.Title class="text-lg font-semibold">Delete this item?</Drawer.Title>

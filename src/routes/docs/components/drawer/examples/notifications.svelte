@@ -14,7 +14,8 @@
 <div class="flex flex-wrap gap-3">
 	<Button onclick={() => (open = true)}>Open Notifications</Button>
 	<Drawer.Root bind:open>
-		<Drawer.Content class="w-80 flex flex-col">
+		<Drawer.Backdrop />
+		<Drawer.Content class="absolute top-0 right-0 h-full w-80 flex flex-col">
 			<Drawer.Header class="border-b border-border px-6 py-4">
 				<div class="flex items-center justify-between">
 					<div>

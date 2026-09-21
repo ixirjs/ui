@@ -1,6 +1,7 @@
 <script lang="ts">
-	// The Preview / Code panel. Tabs are a segmented control in the toolbar; the preview sits on the
-	// subtle ground and the code tab on the code ground, exactly as the design lays them out.
+	// The Preview / Code panel. The segmented control picks Preview, Split or Code; the preview pane
+	// stays mounted in every mode so switching views never discards the example's interaction state
+	// (a Split/Code restore keeps the dialog you had open). Reset remounts it deliberately.
 	import type { Snippet } from 'svelte';
 	import type { ExampleLoader } from '$docs/utils/example-loader';
 	import CodeBlock from './code-block.svelte';
@@ -19,11 +20,17 @@
 
 	let { title, description, code, component, children }: Props = $props();
 
-	let activeTab = $state<'preview' | 'code'>('preview');
+	type View = 'preview' | 'split' | 'code';
+	let view = $state<View>('preview');
 	// Presets install at init, so switching one remounts the scope — see `PresetScope`.
 	let presetKey = $state(demoPresets[0]!.key);
+	// Bumping remounts the example, discarding any interaction state.
+	let resetKey = $state(0);
 	const activePreset = $derived(demoPresets.find((p) => p.key === presetKey) ?? demoPresets[0]!);
 	const copier = createCopier();
+
+	const hasCode = $derived(Boolean(code));
+	const isSplit = $derived(view === 'split' && hasCode);
 
 	const TAB =
 		'cursor-pointer rounded-[5px] border-0 bg-transparent px-[11px] py-1 text-xs font-medium transition-colors';
@@ -38,33 +45,73 @@
 	</div>
 
 	<div class="border-border bg-surface overflow-hidden rounded-[11px] border">
-		<div class="border-border flex flex-wrap items-center gap-2.5 border-b px-2.5 py-2">
-			<div class="border-border flex gap-0.5 rounded-[7px] border p-0.5">
+		<div class="border-border flex flex-wrap items-center gap-x-2.5 gap-y-2 border-b px-2.5 py-2">
+			<div
+				class="border-border flex items-center gap-0.5 rounded-[7px] border p-0.5"
+				role="group"
+				aria-label="Example view"
+			>
 				<button
 					type="button"
+					aria-pressed={view === 'preview'}
 					class={[
 						TAB,
-						activeTab === 'preview'
+						view === 'preview'
 							? 'bg-surface-2 text-foreground'
 							: 'text-muted-foreground hover:text-foreground'
 					]}
-					onclick={() => (activeTab = 'preview')}>Preview</button
+					onclick={() => (view = 'preview')}>Preview</button
 				>
-				{#if code}
+				{#if hasCode}
 					<button
 						type="button"
+						aria-pressed={isSplit}
 						class={[
 							TAB,
-							activeTab === 'code'
+							isSplit
 								? 'bg-surface-2 text-foreground'
 								: 'text-muted-foreground hover:text-foreground'
 						]}
-						onclick={() => (activeTab = 'code')}>Code</button
+						onclick={() => (view = 'split')}>Split</button
+					>
+					<button
+						type="button"
+						aria-pressed={view === 'code'}
+						class={[
+							TAB,
+							view === 'code'
+								? 'bg-surface-2 text-foreground'
+								: 'text-muted-foreground hover:text-foreground'
+						]}
+						onclick={() => (view = 'code')}>Code</button
 					>
 				{/if}
 			</div>
 
-			<div class="ml-1 flex items-center gap-1.5">
+			<div class="ml-auto flex items-center gap-1.5">
+				<button
+					type="button"
+					onclick={() => resetKey++}
+					aria-label="Reset example"
+					title="Reset example"
+					class="border-border text-muted-foreground hover:text-foreground hover:border-border-strong flex cursor-pointer items-center gap-1 rounded-md border bg-transparent px-2 py-[3px] text-[11px] transition-colors"
+				>
+					<svg
+						width="11"
+						height="11"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.5"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+						<path d="M3 3v5h5" />
+					</svg>
+					Reset
+				</button>
 				<span class="text-fg-faint text-[11px]">preset</span>
 				{#each demoPresets as option (option.key)}
 					<button
@@ -82,7 +129,7 @@
 			</div>
 		</div>
 
-		{#if activeTab === 'preview'}
+		<div class={['flex flex-col', isSplit ? 'min-[900px]:flex-row' : '']}>
 			<!--
 				`data-example-preview` is a stable hook for e2e: the docs shell's own chrome (the sidebar
 				tree, the mode toggles) uses the same roles and ARIA attributes as the components being
@@ -92,9 +139,13 @@
 			-->
 			<div
 				data-example-preview
-				class="bg-bg-subtle flex min-h-[220px] items-center justify-center overflow-hidden p-8"
+				class={[
+					'bg-bg-subtle flex min-h-[220px] items-center justify-center overflow-hidden p-8',
+					isSplit ? 'min-[900px]:w-1/2' : '',
+					view === 'code' ? 'hidden' : ''
+				]}
 			>
-				{#key presetKey}
+				{#key `${presetKey}:${resetKey}`}
 					<PresetScope preset={activePreset.preset}>
 						{#if component}
 							{#await component()}
@@ -109,19 +160,31 @@
 					</PresetScope>
 				{/key}
 			</div>
-		{:else if code}
-			<div class="bg-code-bg">
-				<div class="border-border flex items-center justify-between border-b px-3 py-2">
-					<span class="text-muted-foreground font-mono text-[11px]">svelte</span>
-					<button
-						type="button"
-						onclick={() => copier.run(code)}
-						class="border-border bg-surface text-muted-foreground hover:text-foreground cursor-pointer rounded-md border px-2 py-[3px] text-[11px] transition-colors"
-						>{copier.label()}</button
-					>
+
+			{#if hasCode}
+				<div
+					class={[
+						'bg-code-bg min-w-0',
+						isSplit
+							? 'min-[900px]:w-1/2 min-[900px]:border-l border-t min-[900px]:border-t-0'
+							: 'border-t',
+						view === 'preview' ? 'hidden' : ''
+					]}
+				>
+					{#if code}
+						<div class="border-border flex items-center justify-between border-b px-3 py-2">
+							<span class="text-muted-foreground font-mono text-[11px]">svelte</span>
+							<button
+								type="button"
+								onclick={() => copier.run(code)}
+								class="border-border bg-surface text-muted-foreground hover:text-foreground cursor-pointer rounded-md border px-2 py-[3px] text-[11px] transition-colors"
+								>{copier.label()}</button
+							>
+						</div>
+						<CodeBlock lang="svelte" {code} showLeftBorder={false} />
+					{/if}
 				</div>
-				<CodeBlock lang="svelte" {code} showLeftBorder={false} />
-			</div>
-		{/if}
+			{/if}
+		</div>
 	</div>
 </div>

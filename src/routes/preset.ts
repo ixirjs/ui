@@ -118,9 +118,16 @@ export const preset: Partial<Preset> = {
 	'dialog.body': () => ({
 		class: 'px-6 py-4'
 	}),
-	'drawer.content': () => ({ class: 'z-20' }),
+	// The panel: the part's own static classes give `bg-card border-border absolute` (colour only,
+	// no width) — the rest comes from this entry. Side placement (e.g. `top-0 right-0 h-full`) is
+	// the consumer's, matching the family's stories.
+	'drawer.content': () => ({
+		class: 'z-20 bg-card rounded-lg border border-border shadow-xl'
+	}),
+	// The portal surface stays pointer-events-none; the scrim opts back in so a press outside the
+	// panel really closes the drawer (`reason: 'backdrop-press'`).
 	'drawer.backdrop': () => ({
-		class: 'z-20'
+		class: 'z-20 pointer-events-auto'
 	}),
 	drawer: () => ({
 		class: 'z-20'
@@ -234,6 +241,38 @@ export const preset: Partial<Preset> = {
 	'select.trigger': () => ({
 		render: { base: Input.Root },
 		class: ''
+	}),
+	// Combobox renders through the same popup runtime but the docs theme shipped no entries for the
+	// family, so its trigger, popup and items rendered bare. The trigger mirrors Select's: an Input
+	// bound to `combobox.trigger` via `render.base` (the trigger part's own `h-8 w-40` statics stay
+	// for standalone-button usage; `w-full!` wins deterministically inside an Input).
+	'combobox.trigger': () => ({
+		render: { base: Input.Root },
+		class: 'relative flex h-auto! min-h-10 w-full! flex-wrap items-center'
+	}),
+	'combobox.content': () => ({
+		class:
+			'border-border bg-background z-10 mt-1 max-h-72 overflow-y-auto rounded-lg border p-1 shadow-lg'
+	}),
+	'combobox.item': () => ({
+		class:
+			'cursor-default rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-accent hover:text-accent-foreground'
+	}),
+	'combobox.control': () => ({
+		class: 'min-w-0! flex-1 bg-transparent px-0 text-sm outline-none'
+	}),
+	'combobox.placeholder': () => ({
+		class: 'text-muted-foreground'
+	}),
+	'combobox.value': () => ({
+		class: 'bg-muted text-muted-foreground border-border'
+	}),
+	'dropdown-menu.content': () => ({
+		class: 'border-border bg-background min-w-40 rounded-lg border p-1 shadow-lg'
+	}),
+	'dropdown-menu.item': () => ({
+		// Overrides the shared `list.item` padding (`px-4 py-1`) with a tighter menu feel via `!`.
+		class: 'px-2! py-1.5! items-center text-sm'
 	}),
 	toast: () => ({
 		class:

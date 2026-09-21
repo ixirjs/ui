@@ -1,7 +1,7 @@
 <script lang="ts">
 	import DocCodeBlock from '$docs/components/doc-code-block.svelte';
 	import { Button } from '$lib/components/button';
-	import { layoutCode, appCssCode, presetCode, firstComponentCode } from './codes';
+	import { layoutCode, appCssCode, firstComponentCode, dialogCode } from './codes';
 	import { Section, DocCallout } from '$docs/components';
 
 	let packageManager: 'npm' | 'pnpm' | 'yarn' | 'bun' = $state('npm');
@@ -34,10 +34,15 @@
 		},
 		{
 			name: 'Node.js 18+',
-			detail: 'Modern runtime',
+			detail: 'for SvelteKit apps',
 			icon: 'node'
 		}
 	];
+
+	// The live styling demo — the same counter the code above describes; `reset` gives it a
+	// round-trip beat without unsetting the count.
+	let demoCount = $state(0);
+	let demoKey = $state(0);
 
 	const nextSteps = [
 		{
@@ -47,20 +52,20 @@
 			icon: 'grid'
 		},
 		{
-			title: 'Learn the Philosophy',
-			description: 'Understand the Part → Bond → Preset architecture.',
-			href: '/docs/philosophy',
-			icon: 'book'
-		},
-		{
-			title: 'Styling Guide',
-			description: 'Own every pixel via the Preset system and CSS variables.',
-			href: '/docs/styling',
+			title: 'Theming with presets',
+			description: 'Where every class name lives — extend defaultPreset or replace it.',
+			href: '/docs/preset',
 			icon: 'palette'
 		},
 		{
+			title: 'Styling Guide',
+			description: 'Own every pixel: tokens, Tailwind utilities and the cn() helper.',
+			href: '/docs/styling',
+			icon: 'book'
+		},
+		{
 			title: 'Accessibility',
-			description: 'Built-in keyboard navigation, ARIA roles, and focus management.',
+			description: 'Keyboard navigation, ARIA roles, and focus management — built in.',
 			href: '/docs/accessibility',
 			icon: 'shield'
 		}
@@ -71,7 +76,7 @@
 	<title>Quick Start — IXIR UI</title>
 	<meta
 		name="description"
-		content="Install and configure IXIR UI in minutes. Step-by-step guide covering installation, Tailwind setup, presets, and your first component."
+		content="Install @ixirjs/ui, wire two files, and render your first component in minutes — no preset authoring required."
 	/>
 </svelte:head>
 
@@ -134,34 +139,12 @@
 		Quick Start
 	</p>
 	<h1 class="font-display text-foreground m-0 mb-3 text-[32px] font-bold tracking-[-0.025em]">
-		Up and running in minutes.
+		Your first component in five minutes.
 	</h1>
 	<p class="text-muted-foreground m-0 mb-6 max-w-[640px] text-[17px] leading-[1.65]">
-		Install, configure, and ship your first component — this guide covers everything from package
-		installation to a working preset.
+		Install the package, wire two files, render a Button — then see the compound pattern with a
+		Dialog. Styling is preset-driven but starts working before you write any presentation at all.
 	</p>
-	<div class="flex flex-wrap gap-3">
-		<Button href="/docs/components/button" as="a" variant="primary" class="gap-2 px-5">
-			Browse components
-			<svg
-				xmlns="http://www.w3.org/2000/svg"
-				width="14"
-				height="14"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				aria-hidden="true"
-			>
-				<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
-			</svg>
-		</Button>
-		<Button href="/docs/philosophy" as="a" variant="outline" class="px-5"
-			>Read the philosophy</Button
-		>
-	</div>
 </div>
 
 <!-- Requirements -->
@@ -169,7 +152,7 @@
 	<Section.Header>
 		<Section.Title>Requirements</Section.Title>
 		<Section.Subtitle
-			>Make sure your project meets these prerequisites before installing.</Section.Subtitle
+			>Application prerequisites — working on the library itself is a different setup.</Section.Subtitle
 		>
 	</Section.Header>
 
@@ -215,6 +198,12 @@
 				</svg>
 			</div>
 		{/each}
+	</div>
+	<div class="mt-3">
+		<DocCallout variant="note" title="Using vs building the library">
+			Contributing to <code class="font-mono text-xs">@ixirjs/ui</code> itself needs Node 20.19+ or 22.12+
+			and Bun 1.3.9 — see the repository README. Apps only need Node 18+.
+		</DocCallout>
 	</div>
 </Section.Root>
 
@@ -295,12 +284,12 @@
 	</div>
 </Section.Root>
 
-<!-- Configuration -->
+<!-- Style setup -->
 <Section.Root>
 	<Section.Header>
-		<Section.Title>Configuration</Section.Title>
+		<Section.Title>Set up styles</Section.Title>
 		<Section.Subtitle
-			>Three quick steps to wire up foundation styles, Tailwind, and component defaults.</Section.Subtitle
+			>Two files — the root layout and app.css. The token palette ships with the package.</Section.Subtitle
 		>
 	</Section.Header>
 
@@ -315,16 +304,19 @@
 			<div class="bg-border mt-2 w-px flex-1"></div>
 		</div>
 		<div class="pb-10 pt-0.5">
-			<p class="text-foreground mb-1 text-sm font-semibold">Import foundation styles</p>
+			<p class="text-foreground mb-1 text-sm font-semibold">Wire the root layout</p>
 			<p class="text-muted-foreground mb-4 text-sm">
-				Add the public foundation stylesheet to your root layout so the library’s design tokens load
-				on every page.
+				Import the package's stylesheet and install the starter theme. That's one call —
+				<code class="font-mono text-xs">setPreset(defaultPreset)</code> gives every component a working
+				presentation.
 			</p>
 			<DocCodeBlock filepath="src/routes/+layout.svelte" language="Svelte" code={layoutCode} />
 			<div class="mt-3">
-				<DocCallout variant="warning" title="Order matters">
-					Import component styles before <code class="font-mono text-xs">app.css</code> to ensure correct
-					cascade order.
+				<DocCallout variant="note" title="Scope, and where themes live">
+					<code class="font-mono text-xs">setPreset</code> in a layout scopes a theme to that
+					subtree. <code class="font-mono text-xs">installPreset</code> installs a shared
+					module-level theme. See
+					<a href="/docs/preset" class="text-primary underline">Theming with presets</a>.
 				</DocCallout>
 			</div>
 		</div>
@@ -340,41 +332,14 @@
 			</div>
 			<div class="bg-border mt-2 w-px flex-1"></div>
 		</div>
-		<div class="pb-10 pt-0.5">
-			<p class="text-foreground mb-1 text-sm font-semibold">Set up Tailwind CSS</p>
+		<div class="pt-0.5">
+			<p class="text-foreground mb-1 text-sm font-semibold">Point Tailwind at the library</p>
 			<p class="text-muted-foreground mb-4 text-sm">
-				Add the Tailwind import and CSS design tokens to your <code class="font-mono text-xs"
-					>app.css</code
-				>. These variables power light/dark theming.
+				The <code class="font-mono text-xs">@source</code> directive lets Tailwind scan the utility
+				classes the library ships with its presets. The design tokens themselves are already loaded
+				by <code class="font-mono text-xs">root.css</code> — override any of them here.
 			</p>
 			<DocCodeBlock filepath="src/app.css" language="CSS" code={appCssCode} />
-			<div class="mt-3">
-				<DocCallout variant="note" title="Source scanning">
-					Use <code class="font-mono text-xs"
-						>@source './../node_modules/@ixirjs/ui/**/*.{'{'}js,ts,svelte{'}'}';</code
-					>
-					so Tailwind detects library utility classes.
-				</DocCallout>
-			</div>
-		</div>
-	</div>
-
-	<!-- Step 3 -->
-	<div class="relative pl-11">
-		<div class="absolute left-0 top-0 flex flex-col items-center">
-			<div
-				class="bg-primary text-primary-foreground z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold"
-			>
-				3
-			</div>
-		</div>
-		<div class="pt-0.5">
-			<p class="text-foreground mb-1 text-sm font-semibold">Configure the component preset</p>
-			<p class="text-muted-foreground mb-4 text-sm">
-				Define your design system once — variants, default classes, and slot overrides — with a
-				single <code class="font-mono text-xs">setPreset()</code> call.
-			</p>
-			<DocCodeBlock filepath="src/preset.ts" language="TypeScript" code={presetCode} />
 		</div>
 	</div>
 </Section.Root>
@@ -383,15 +348,55 @@
 <Section.Root>
 	<Section.Header>
 		<Section.Title>Your first component</Section.Title>
-		<Section.Subtitle>With everything configured, import and render a Button.</Section.Subtitle>
+		<Section.Subtitle>Import a Button, render it — the preset does the rest.</Section.Subtitle>
 	</Section.Header>
 
 	<DocCodeBlock filepath="src/routes/+page.svelte" language="Svelte" code={firstComponentCode} />
+	<div class="mt-3">
+		<DocCallout variant="success" title="Works out of the box">
+			No preset authoring needed: the default preset resolves <code class="font-mono text-xs"
+				>variant="primary"</code
+			>, <code class="font-mono text-xs">outline</code>, sizes and focus rings. Customize later, per
+			component or globally.
+		</DocCallout>
+	</div>
+
+	<!-- The live version of the snippet above — state is per demo, so both buttons stay interesting. -->
+	<div
+		class="border-border bg-bg-subtle mt-5 flex min-h-[170px] items-center justify-center rounded-[11px] border p-6"
+	>
+		{#key demoKey}
+			<div class="flex items-center gap-4">
+				<Button onclick={() => demoCount++}
+					>Clicked {demoCount} {demoCount === 1 ? 'time' : 'times'}</Button
+				>
+				<Button variant="outline" onclick={() => demoCount++}>Also counts</Button>
+				<Button variant="outline" onclick={() => (demoCount = 0)}>Reset</Button>
+			</div>
+		{/key}
+	</div>
+	<p class="text-fg-faint mt-2 text-xs">
+		Live preview — run the same code in your app and it renders identically.
+	</p>
+</Section.Root>
+
+<!-- Compound component -->
+<Section.Root>
+	<Section.Header>
+		<Section.Title>A compound component</Section.Title>
+		<Section.Subtitle
+			>The same rules, one level up: parts share a Bond through the snippet.</Section.Subtitle
+		>
+	</Section.Header>
+
+	<DocCodeBlock filepath="src/routes/+page.svelte" language="Svelte" code={dialogCode} />
 
 	<div class="mt-3">
-		<DocCallout variant="success" title="You're ready">
-			Button includes a built-in presentation baseline. Add preset entries or classes as you use
-			more components.
+		<DocCallout variant="note" title="The three patterns to notice">
+			<code class="font-mono text-xs">bind:open</code> is the controlled prop — Dialog stays driven
+			by your state. <code class="font-mono text-xs">{'{'} dialog {'}'}</code> is the root's
+			interface, shared to every part. <code class="font-mono text-xs">dialog.close()</code> is the Bond
+			method — parts never write your state directly.
 		</DocCallout>
 	</div>
 </Section.Root>
@@ -400,7 +405,7 @@
 <Section.Root>
 	<Section.Header>
 		<Section.Title>Next steps</Section.Title>
-		<Section.Subtitle>Go deeper with components, architecture, and styling.</Section.Subtitle>
+		<Section.Subtitle>From a working component to your own design system.</Section.Subtitle>
 	</Section.Header>
 
 	<!-- eslint-disable svelte/no-navigation-without-resolve -->

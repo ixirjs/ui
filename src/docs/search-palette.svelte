@@ -20,16 +20,57 @@
 		.flatMap((group) => allNavItems.filter((item) => item.group === group.title).slice(0, 2))
 		.slice(0, 8);
 
+	// Ranked matches: an exact title wins, then a title prefix, then title/summary text, and only
+	// then a keyword (part name, synonym, import path) hit. Blocks stay contiguous by group — the
+	// group headers the palette renders would otherwise repeat for every interleaved row — while
+	// a group's best score decides how high its block sits.
 	const results = $derived.by(() => {
 		const q = query.trim().toLowerCase();
 		if (!q) return suggested;
-		return allNavItems
-			.filter((item) => `${item.label} ${item.summary ?? ''}`.toLowerCase().includes(q))
+
+		const rank = (item: Result): number => {
+			const label = item.label.toLowerCase();
+			const text = `${label} ${item.summary ?? ''}`.toLowerCase();
+			if (label === q) return 0;
+			if (label.startsWith(q)) return 1;
+			if (text.includes(q)) return 2;
+			const keywords = item.keywords ?? [];
+			return keywords.some((k) => k.toLowerCase().includes(q)) ? 3 : -1;
+		};
+
+		const byGroup = new Map<string, { item: Result; rank: number }[]>();
+		for (const item of allNavItems) {
+			const entryRank = rank(item);
+			if (entryRank < 0) continue;
+			const group = byGroup.get(item.group) ?? [];
+			group.push({ item, rank: entryRank });
+			byGroup.set(item.group, group);
+		}
+
+		return [...byGroup.entries()]
+			.sort(([, a], [, b]) => Math.min(...a.map((e) => e.rank)) - Math.min(...b.map((e) => e.rank)))
+			.flatMap(([, items]) => items.map((entry) => entry.item))
 			.slice(0, 9);
 	});
 
+	const totalMatches = $derived.by(() => {
+		const q = query.trim().toLowerCase();
+		if (!q) return 0;
+		return allNavItems.filter((item) => {
+			const haystack =
+				`${item.label} ${item.summary ?? ''} ${(item.keywords ?? []).join(' ')}`.toLowerCase();
+			return haystack.includes(q);
+		}).length;
+	});
+
 	const countLabel = $derived(
-		query.trim() ? (results.length === 1 ? '1 match' : `${results.length} matches`) : 'Suggested'
+		query.trim()
+			? totalMatches === 1
+				? '1 match'
+				: totalMatches > results.length
+					? `Showing ${results.length} of ${totalMatches} matches`
+					: `${totalMatches} matches`
+			: 'Suggested'
 	);
 
 	// Split a label around the matched run so the middle can be <mark>ed.
@@ -165,7 +206,8 @@
 					<div class="px-5 py-7 text-center">
 						<p class="text-foreground m-0 mb-1.5 text-sm">Nothing matches “{query}”</p>
 						<p class="text-muted-foreground m-0 text-[13px]">
-							Search covers page titles, component names and summaries.
+							Search covers page titles, part names (e.g. “Dialog.Content”), and everyday synonyms
+							like “modal”.
 						</p>
 					</div>
 				{/if}

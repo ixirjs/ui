@@ -21,6 +21,8 @@ export interface ComponentEntry {
 	href: string;
 	/** The page's own import line — what the home gallery's copy button yields. */
 	importCode: string;
+	/** Part names (`Select.Root`, `Dialog.Content`, …) — the search palette's member-level keywords. */
+	parts: string[];
 }
 
 // Absolute glob, as in `src/routes/api/docs.ts` — this file lives under `src/docs`, but the pages
@@ -42,7 +44,8 @@ export const components: ComponentEntry[] = Object.entries(metas)
 			category: meta.category,
 			status: meta.status,
 			href: `/docs/components/${slug}`,
-			importCode: meta.importCode
+			importCode: meta.importCode,
+			parts: (meta.componentsSummary ?? []).map((part) => part.name)
 		};
 	})
 	.sort((a, b) => a.title.localeCompare(b.title));

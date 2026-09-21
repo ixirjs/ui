@@ -56,5 +56,11 @@
 			description="Disabled buttons are non-interactive."
 			{...ex('./examples/disabled.svelte')}
 		/>
+
+		<DocExample
+			title="As a link"
+			description="Same component, a real anchor — href and target still work."
+			{...ex('./examples/as-link.svelte')}
+		/>
 	{/snippet}
 </DocComponentPage>

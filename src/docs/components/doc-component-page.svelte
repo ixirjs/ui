@@ -12,7 +12,11 @@
 	import { breadcrumbsFor, relatedTo, siblingsOf, slugFor } from '$docs/registry';
 	import DocAnatomy from './doc-anatomy.svelte';
 	import DocPropsTabs from './doc-props-tabs.svelte';
+	import { createCopier } from '$docs/utils';
 	import type { ComponentDocMeta, PropsSection } from '$docs/types';
+
+	// The compact import line under the page header.
+	const copier = createCopier();
 
 	let {
 		contentType = 'html',
@@ -34,7 +38,7 @@
 		preset,
 		// Content of the Examples section — wrap each example in <DocExample>.
 		examples,
-		// Arbitrary sections inserted between Examples and API Reference — wrap in <DocSection>.
+		// Arbitrary sections after the examples — usage recipes, controlled state, portals.
 		extra,
 		// Content of the API Reference section — compose with <DocPropsSection> and <DocProps>.
 		apiReference,
@@ -119,23 +123,31 @@
 			</DocOnly>
 		{/if}
 
-		<DocSection title="Installation">
-			<DocInstallation packageName={metadata.packageName} importCode={metadata.importCode} />
-			{@render installationNote?.()}
-		</DocSection>
-
-		{#if showPreset}
-			<DocSection title="Preset Configuration" subtitle="Customize the appearance using presets">
-				{#if preset}
-					{@render preset()}
-				{:else if metadata.presetCode}
-					<DocCode code={metadata.presetCode} lang="typescript" filepath="src/lib/preset.ts" />
-				{/if}
-			</DocSection>
-		{/if}
+		<!-- The one line a reader needs to try the example first; the full install stays below. -->
+		<DocOnly for="html">
+			<div
+				class="border-border bg-surface mb-6 flex flex-wrap items-center gap-2.5 rounded-[9px] border px-3.5 py-2.5"
+			>
+				<code
+					class="text-primary min-w-0 flex-1 overflow-x-auto font-mono text-[13px] whitespace-pre"
+					>{metadata.importCode}</code
+				>
+				<button
+					type="button"
+					onclick={() => copier.run(metadata.importCode, 'import')}
+					class="border-border bg-bg-subtle text-muted-foreground hover:text-foreground shrink-0 cursor-pointer rounded-md border px-2 py-[3px] text-[11px] transition-colors"
+					>{copier.label('import')}</button
+				>
+				<a
+					href="/docs/quick-start#installation"
+					class="text-muted-foreground hover:text-foreground shrink-0 text-[12.5px] font-medium transition-colors"
+					>Full install →</a
+				>
+			</div>
+		</DocOnly>
 
 		{#if examples}
-			<DocSection title="Examples" subtitle="Explore different variations and use cases">
+			<DocSection title="Examples" subtitle="Working code — start here, then read the API below.">
 				{@render examples()}
 			</DocSection>
 		{/if}
@@ -148,6 +160,21 @@
 					{parts}
 					intro="{parts.length} parts, coordinated by one {metadata.componentTitle} Bond."
 				/>
+			</DocSection>
+		{/if}
+
+		<DocSection title="Installation">
+			<DocInstallation packageName={metadata.packageName} importCode={metadata.importCode} />
+			{@render installationNote?.()}
+		</DocSection>
+
+		{#if showPreset}
+			<DocSection title="Preset Configuration" subtitle="Customize the appearance using presets">
+				{#if preset}
+					{@render preset()}
+				{:else if metadata.presetCode}
+					<DocCode code={metadata.presetCode} lang="typescript" filepath="src/lib/preset.ts" />
+				{/if}
 			</DocSection>
 		{/if}
 

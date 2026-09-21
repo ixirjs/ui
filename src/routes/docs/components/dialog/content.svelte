@@ -41,6 +41,12 @@
 			description="Confirmation dialog for irreversible actions."
 			{...ex('./examples/destructive.svelte')}
 		/>
+
+		<DocExample
+			title="Controlled state"
+			description="bind:open plus onopenchange — the readout reports every close reason."
+			{...ex('./examples/controlled.svelte')}
+		/>
 	{/snippet}
 
 	{#snippet extra()}
