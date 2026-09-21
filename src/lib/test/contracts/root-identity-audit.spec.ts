@@ -54,10 +54,8 @@ const NON_BINDING_EXPORTS = [
 	'mergePresetProps',
 	'componentBase',
 	'createLifecycleKey',
-	'isLifecycleKey',
 	'lifecycleType',
 	'getLifecycleProps',
-	'runLifecycle',
 	'getElementId',
 	// Type-level only: re-introduces a generic parameter `typeof` erases. Returns its argument.
 	'specializeDefinition',

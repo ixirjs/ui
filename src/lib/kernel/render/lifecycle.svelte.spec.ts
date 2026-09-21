@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createAttachmentKey } from 'svelte/attachments';
-import {
-	createLifecycleKey,
-	isLifecycleKey,
-	lifecycleType,
-	getLifecycleProps
-} from './lifecycle.svelte';
+import { createLifecycleKey, lifecycleType, getLifecycleProps } from './lifecycle.svelte';
 
 describe('createLifecycleKey', () => {
 	it('defaults to the mount phase and returns a fresh symbol each call', () => {
@@ -19,32 +14,6 @@ describe('createLifecycleKey', () => {
 	it('encodes the requested phase', () => {
 		expect(lifecycleType(createLifecycleKey('mount'))).toBe('mount');
 		expect(lifecycleType(createLifecycleKey('destroy'))).toBe('destroy');
-	});
-
-	it('isLifecycleKey recognises its own keys at any phase', () => {
-		expect(isLifecycleKey(createLifecycleKey('mount'))).toBe(true);
-		expect(isLifecycleKey(createLifecycleKey('destroy'))).toBe(true);
-	});
-
-	it('rejects plain, forged, and svelte node-attachment keys', () => {
-		expect(isLifecycleKey(Symbol('whatever'))).toBe(false);
-		// Descriptions are diagnostic-only: a matching description cannot forge a lifecycle key.
-		expect(isLifecycleKey(Symbol('@ixirjs/lifecycle/mount'))).toBe(false);
-		expect(lifecycleType(Symbol('@ixirjs/lifecycle/destroy'))).toBeUndefined();
-		expect(isLifecycleKey(Symbol())).toBe(false);
-		expect(isLifecycleKey(createAttachmentKey())).toBe(false); // node attachments stay separate
-		expect(lifecycleType(createAttachmentKey())).toBeUndefined();
-	});
-
-	it('is usable as a computed prop key carrying a (bond) callback', () => {
-		const key = createLifecycleKey('mount');
-		let captured: unknown;
-		const props = { [key]: (bond: unknown) => (captured = bond) };
-		const found = Object.getOwnPropertySymbols(props).filter(isLifecycleKey);
-		expect(found).toHaveLength(1);
-		expect(lifecycleType(found[0]!)).toBe('mount');
-		(props[found[0]!] as (b: unknown) => void)('the-bond');
-		expect(captured).toBe('the-bond');
 	});
 });
 

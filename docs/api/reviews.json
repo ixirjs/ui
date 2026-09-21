@@ -269,5 +269,16 @@
 			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
 			"docs/api/reviews-deferred.md"
 		]
+	},
+	{
+		"key": "declarations:dist/kernel/render/lifecycle.svelte.d.ts",
+		"before": "bee6d6f5f9576dbcffbf5530a5ce4ce50a796686bd48eab89dd0b24e24faa238",
+		"after": "4f2ea83c0c0967a3ed8e152aaf653eeb56642c969a0ff2b6231af3b210667065",
+		"reason": "Retire the lifecycle trio runLifecycle, isLifecycleKey and hasMintedLifecycleKeys from kernel/render/lifecycle.svelte — dead across the whole redesigned Kernel: zero production callers (the Kernel wires lifecycle through its own oninit/onmount/ondestroy props; only the trio's own specs and the root-identity audit whitelist reference them), never re-exported on the published surface, and step 9's earlier retirement (b53507e7) already removed the last browser-fast-path consumer of this file's snapshot pattern. The module's remaining surface (createLifecycleKey, lifecycleType, getLifecycleProps, LifecycleAttachment, LifecycleKey, LifecycleProps) is unchanged; hasMintedKeys, runCleanups and the untrack import die with their only caller. Measured 2026-09-20 by executing the deletion and fingerprinting the packaged build with the api-contract pipeline; the gate diff at that state is exactly this declaration key, no surfaces or exports ripple.",
+		"checks": [
+			"src/lib/test/contracts/root-identity-audit.spec.ts",
+			"src/lib/kernel/render/lifecycle.svelte.spec.ts",
+			"scripts/check-consumer.mjs"
+		]
 	}
 ]

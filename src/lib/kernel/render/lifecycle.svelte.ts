@@ -1,4 +1,3 @@
-import { untrack } from 'svelte';
 import type { BondLike as Bond } from '$ixirjs/ui/kernel/types';
 
 // Lifecycle key prefix is retained for diagnostics only. Lifecycle identity is held in a
@@ -65,15 +64,6 @@ function bumpMintedCount() {
 	GLOBAL[MINTED_COUNT] = (GLOBAL[MINTED_COUNT] ?? 0) + 1;
 }
 
-/**
- * While false, no props object can carry a lifecycle key — classification skips the symbol scan.
- *
- * Exported as `hasMintedLifecycleKeys` so a caller can skip *reaching* {@link runLifecycle} rather
- * than allocating its three thunks only for the early exit to discard them. The two must stay in
- * step: this is the same question the early exit asks.
- */
-export { hasMintedKeys as hasMintedLifecycleKeys };
-
 function hasMintedKeys(): boolean {
 	return (GLOBAL[MINTED_COUNT] ?? 0) > 0;
 }
@@ -81,11 +71,6 @@ function hasMintedKeys(): boolean {
 // The phase a lifecycle key fires at, or `undefined` if it wasn't minted by this protocol.
 export function lifecycleType(key: symbol): LifecycleType | undefined {
 	return lifecycleMeta().get(key);
-}
-
-// Whether a prop symbol is a lifecycle key (created by createLifecycleKey).
-export function isLifecycleKey(key: symbol): boolean {
-	return lifecycleType(key) !== undefined;
 }
 
 // All lifecycle callbacks of a props object, grouped by phase.
@@ -123,61 +108,4 @@ export function getLifecycleProps<B extends Bond = Bond>(
 	// Symbols present but none are lifecycle callbacks (e.g. node attachments).
 	if (!found) return NO_LIFECYCLE as LifecycleProps<B>;
 	return phases;
-}
-
-// Bond-level counterpart of `svelte/attachments`. Fires the bond lifecycle callbacks by phase.
-// Lifecycle keys are symbol-keyed (description ≠ '@attach'), so Svelte ignores them on a DOM
-// spread and SSR drops them entirely. Kernel is the sole caller.
-export function runLifecycle<P extends Record<PropertyKey, unknown>, B extends Bond = Bond>(
-	getProps: () => P,
-	getBond: () => B | undefined,
-	getOninit?: () => LifecycleAttachment<B> | undefined
-): void {
-	// Classify once — lifecycle keys are fixed at init, so this never re-runs per prop change.
-	// The minted-key check comes first: `getProps()` may materialize and merge an Atom spread.
-	// Calling it before this guard
-	// paid for a full merge per part only to discard it when no lifecycle key exists at all.
-	const { mount, destroy } = hasMintedKeys()
-		? getLifecycleProps<B>(getProps())
-		: (NO_LIFECYCLE as LifecycleProps<B>);
-
-	// `oninit` is the sole init hook (the symbol `init` phase was dropped). A plain string-keyed
-	// prop, so it survives Svelte's server rest_props (which copies Object.keys() only) and fires
-	// synchronously before mount on the server AND again on the client during hydration. The
-	// callback must be idempotent; its returned cleanup is honored only on the client (no server
-	// teardown). One-shot read — no reactive tracking.
-	const oninit = getOninit?.();
-
-	// Nothing to fire (the vast majority of atoms): skip the bond read and effect registration.
-	if (!oninit && mount.length === 0 && destroy.length === 0) return;
-
-	// `oninit` — fires once, synchronously, before mount; bond read untracked. Keep returned cleanup.
-	const initialBond = untrack(getBond);
-	const initCleanup = oninit?.(initialBond);
-	const initCleanups = typeof initCleanup === 'function' ? [initCleanup] : [];
-
-	// `mount` — just before the element is committed to the DOM. Callbacks run untracked so
-	// state they read can't re-fire the hooks; only the bond read is tracked.
-	if (mount.length > 0) {
-		$effect.pre(() => {
-			const bond = getBond();
-			const cleanups = untrack(() => mount.map((fn) => fn(bond)));
-			return () => runCleanups(cleanups);
-		});
-	}
-
-	// teardown — run the init cleanups, then the `destroy` hooks.
-	if (initCleanups.length > 0 || destroy.length > 0) {
-		$effect(() => {
-			return () => {
-				for (const cleanup of initCleanups) cleanup();
-				for (const fn of destroy) fn();
-			};
-		});
-	}
-}
-
-// Run the cleanups a phase's callbacks returned (each may return one, or nothing).
-function runCleanups(cleanups: Array<void | (() => void)>) {
-	for (const cleanup of cleanups) if (typeof cleanup === 'function') cleanup();
 }
