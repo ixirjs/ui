@@ -398,6 +398,26 @@ export function useModal(
 		() => options.root?.() ?? o.element('root'),
 		() => (options.root?.() ?? o.element('root'))?.parentElement
 	);
+	useDialogElement(o, () => options.root?.() ?? o.element('root'));
+}
+
+/**
+ * Shows the `<dialog>` surface a modal root renders as, once it opens.
+ *
+ * A bare `<dialog>` is `display: none`, so nothing inside it can be seen or measured until it is
+ * shown. This lived in `animateDialogContent` until a preset motion — which REPLACES a part's
+ * built-in motion — took the driver away with it and left the surface hidden for the page's
+ * lifetime. Visibility is the root's job; motion is swappable and must not own it.
+ *
+ * It only ever shows. Calling `.close()` would set `display: none` the instant `open` flipped and
+ * eat the exit animation, which runs on a node that stays mounted.
+ */
+function useDialogElement(o: Overlay, root: () => HTMLElement | null | undefined): void {
+	$effect(() => {
+		if (!o.isOpen) return;
+		const element = root();
+		if (element instanceof HTMLDialogElement && !element.open) element.show();
+	});
 }
 
 /** Everything a positioned overlay root does besides its element: focus-on-open, restore to trigger, stack. Init-time. */

@@ -18,13 +18,6 @@ export function animateDialogContent(params: AnimateDialogContentParams = {}) {
 
 		const isOpen = bond?.props.open ?? false;
 
-		if (isOpen) {
-			const rootElement = bond?.element('root');
-			if (rootElement instanceof HTMLDialogElement) {
-				rootElement.show();
-			}
-		}
-
 		const triggerElement = bond?.element('trigger');
 
 		if (triggerElement) {

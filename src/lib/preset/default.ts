@@ -223,6 +223,9 @@ const styledEntries = {
 	'list.title': entry(text.title),
 	'popover.content': entry(surface.floating, 'p-4'),
 	'popover-dialog': entry(surface.floating, 'w-full max-w-lg'),
+	// `Dialog.Content` resolves `<bond.name>.content`, and under the fused bond that is this key —
+	// not `dialog.content`. Without it the card rendered with no preset classes at all.
+	'popover-dialog.content': entry(surface.floating, 'w-full max-w-lg'),
 	'popover-dialog.header': entry('border-b border-border px-6 py-4'),
 	'popover-dialog.body': entry('px-6 py-4'),
 	'popover-dialog.footer': entry(layout.cluster, 'justify-end border-t border-border px-6 py-4'),

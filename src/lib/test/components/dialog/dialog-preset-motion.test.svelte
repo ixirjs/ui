@@ -3,10 +3,8 @@
 	import { Dialog } from '$ixirjs/ui/components/dialog';
 	import { setPreset, type Motion } from '$ixirjs/ui/preset';
 
-	let {
-		preset,
-		consumer = undefined
-	}: { preset: Motion<Element>; consumer?: Motion<Element> } = $props();
+	let { preset, consumer = undefined }: { preset: Motion<Element>; consumer?: Motion<Element> } =
+		$props();
 
 	setPreset({
 		'dialog.content': () => ({ motion: preset })

@@ -31,7 +31,10 @@
 		class: 'relative',
 		base: () => base,
 		layer: () => restProps.presetLayer as PresetLike | undefined,
-		attrs: () => (elementId ? { id: elementId, 'data-host-id': id } : { 'data-host-id': id })
+		attrs: () => (elementId ? { id: elementId, 'data-host-id': id } : { 'data-host-id': id }),
+		// A hosted surface hides by attribute rather than unmounting, so an `exit` resolved onto it
+		// would never fire. DEV warns instead of letting it look like a broken close animation.
+		persistent: true
 	});
 	const leaf = Kernel.render(el);
 </script>

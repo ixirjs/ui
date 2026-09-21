@@ -117,6 +117,14 @@ export type ElementSpec = {
 	motion?: () => Motion<never> | null | undefined;
 	/** The part's built-in motion: the lowest layer, replaced per phase by a preset or the consumer. */
 	defaultMotion?: () => Motion<never> | null | undefined;
+	/**
+	 * This part's element stays mounted for the component's lifetime.
+	 *
+	 * Overlay surfaces are the shape: they hide by attribute, never by `{#if}`. Svelte runs an
+	 * out-transition only when a node is REMOVED, so an `exit` resolved onto such an element is dead
+	 * — it reaches a transition leaf and then never fires. DEV says so; nothing else reads this.
+	 */
+	persistent?: boolean;
 };
 
 export type KernelElement = {
@@ -833,15 +841,21 @@ class Handle implements KernelElement {
 	mode() {
 		const fixed = this.#tag as string;
 		if (this.#mode === undefined) {
+			const resolvedMotion = this.#spec.motion?.() ?? NO_MOTION;
+			const canLeafTransition = this.#motion !== undefined;
+			// A never-unmounted element reaches a transition leaf and then never fires its `exit`, which
+			// reads as "the close animation is broken". Say so instead.
+			if (DEV && this.#spec.persistent && hasResolvedTransition(resolvedMotion))
+				warnUnreachableTransition(this.#spec.preset ?? fixed);
 			this.#mode = renderMode({
 				isDiv: fixed === 'div',
 				isHeading: fixed === 'h3',
 				isButton: fixed === 'button',
 				plain: false,
-				motion: this.#spec.motion?.() ?? NO_MOTION,
+				motion: resolvedMotion,
 				attrs: this.#attrsFn(),
 				base: this.#base(),
-				canLeafTransition: this.#motion !== undefined
+				canLeafTransition
 			});
 			// Kernel.render chooses its leaf during component init. Only native transition leaves
 			// need this owner; HtmlElement and custom renderers construct their own, from raw motion.
@@ -868,6 +882,20 @@ class Handle implements KernelElement {
 		);
 		return { component: resolveRendererComponent(target, SnippetAdapter), props: rendererProps };
 	}
+}
+
+function hasResolvedTransition(motion: object): boolean {
+	const phases = motion as { enter?: unknown; exit?: unknown };
+	return phases.enter != null || phases.exit != null;
+}
+
+const warnedUnreachableTransition = new Set<string>();
+function warnUnreachableTransition(key: string): void {
+	if (warnedUnreachableTransition.has(key)) return;
+	warnedUnreachableTransition.add(key);
+	console.warn(
+		`[ixirjs] "${key}" resolves an \`enter\`/\`exit\` transition, but this element stays mounted — Svelte runs an out-transition only when a node is removed, so \`exit\` never plays. Express the motion as an \`animate\` driver that reads the open state, the way the built-in overlay motion does.`
+	);
 }
 
 const warnedLiteralRender = new Set<string>();
