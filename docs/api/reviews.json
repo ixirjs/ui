@@ -2,12 +2,13 @@
 	{
 		"key": "declarations:dist/components/overlay/popup/types.d.ts",
 		"before": "c6cd0cfcd8f627f77abc447b75063c1f73e96798ef52593016c4ae3e226bba1e",
-		"after": "9d7d604bf1443906c49c7f63d760d1da9ad32616ccc1d9c26a2f8e03ba7984d9",
-		"reason": "T3: replace implementation-derived Pick member groups with independent, equivalent interfaces. Keep every exposed member and runtime object. Authorized in the API compatibility plan.",
+		"after": "da8f2e3cabb4820b8b50dd2daf4c628b62af0a5db9e364536b849129bd633035",
+		"reason": "T3: replace implementation-derived Pick member groups with independent, equivalent interfaces; keep every exposed member and runtime object (see menu/select-parity type assertions). Additionally, PopoverBond gains one additive optional member, `virtualElement?: VirtualElement | undefined`, written by `<Popover.Root reference>` from a rect getter so content can follow a caret or selection range no element occupies. Every PopupBond instance carries the field (`$state`, present but `undefined` unless anchored), so the shared snippet contract keeps sibling families assignable: an absent anchor resolves `reference` to the trigger. Tracked in the member review card.",
 		"checks": [
 			"src/lib/test/types/popup-contract.type-test.ts",
 			"src/lib/test/compatibility/consumer.test.svelte",
-			"scripts/check-consumer.mjs"
+			"scripts/check-consumer.mjs",
+			"src/lib/components/popover/popover-reference.svelte.spec.ts"
 		]
 	},
 	{
@@ -25,13 +26,37 @@
 	{
 		"key": "declarations:dist/kernel/kernel.svelte.d.ts",
 		"before": "ff9a4ed7256978e63e1cee84eef6389d3c14bfec17d32259993b36437dc22c98",
-		"after": "7b50653148b6a5a6f7a220220aeae6695cb6e40e7e61b690b1234e4d13ae6a54",
-		"reason": "Review of the optional ElementSpec.defaultMotion addition in 444791b9: existing spec objects remain assignable; no consumer prop is reserved or removed. Built-in motion is a fallback when preset, instance, part and consumer layers supply no motion. See the today/tomorrow card in member-review.md; preserve the frozen consumers and motion precedence regressions.",
+		"after": "cf19aa7d57f5abf0121f70ea1dacbea90e629b07053ba5051c9e2f166f223536",
+		"reason": "Review of two optional ElementSpec additions: `defaultMotion` in 444791b9, and `persistent`, a DEV-only advisory flag a never-unmounted element sets so a resolved `enter`/`exit` it can never play is reported instead of looking like a broken close animation. Existing spec objects remain assignable; neither field reserves a consumer or preset prop name, and `persistent` selects no branch and changes no rendered output. Built-in motion remains a fallback used only when preset, instance, part and consumer layers supply no motion. See the today/tomorrow cards in member-review.md; preserve the frozen consumers and motion precedence regressions.",
 		"checks": [
 			"docs/api/member-review.md",
-			"src/lib/kernel/resolve/fold.spec.ts",
+			"scripts/check-consumer.mjs",
 			"src/lib/components/dialog/dialog-preset-motion.svelte.spec.ts",
+			"src/lib/components/popover-dialog/popover-dialog-preset-motion.svelte.spec.ts",
 			"src/lib/kernel/render/transition-leaf.svelte.spec.ts",
+			"src/lib/kernel/resolve/fold.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/popover/types.d.ts",
+		"before": "03dfae258af605da9b3116f69123fd1bda4d00496102baf09bd2c0c206541595",
+		"after": "cde02b22921ed2abc59c36ff8dec5bd0ecafa4405eccca6e42b79ef4a9aa82e4",
+		"reason": "Additive optional `reference` prop on Popover.Root: `BondVirtualElement | (() => DOMRect) | undefined`, consumed only by the root effect that sets `bond.virtualElement`. No existing prop, signature or default changes; absent reference keeps trigger positioning. Collision review: `reference` is a new flat root prop name not consumed by presets or renderers; it widens nothing. The declaration difference additionally carries doc comments and a representation-only re-layout from the added import.",
+		"checks": [
+			"src/lib/components/popover/popover-reference.svelte.spec.ts",
+			"src/lib/test/types/popup-contract.type-test.ts",
+			"src/lib/test/compatibility/consumer.test.svelte",
+			"scripts/check-consumer.mjs"
+		]
+	},
+	{
+		"key": "declarations:dist/authoring/index.d.ts",
+		"before": "83ddaba3ff3e4cfe06a9cc8d9819a7a68d239b8f3eba65ebb665f7b70f0adeca",
+		"after": "a068a1a435f38152babb9bdfc6bdddaf971a6f0caafecc9a7ecd346805b4761a",
+		"reason": "Additive named re-export of the existing `BondVirtualElement` type from kernel/types, in the named-reexport-only form the root-identity audit enforces; no value, constructor or removal involved. It is the type the new Popover.Root `reference` prop consumes.",
+		"checks": [
+			"src/lib/test/contracts/root-identity-audit.spec.ts",
+			"src/lib/components/popover/popover-reference.svelte.spec.ts",
 			"scripts/check-consumer.mjs"
 		]
 	}

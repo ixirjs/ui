@@ -181,3 +181,54 @@ an exception to the frozen baseline or a new runtime change.
 
 The motion priority above supersedes the initial `motion` row in this review: that
 row predates the preset-motion correction and is not the current precedence.
+
+## Persistent-element DEV warning review (prepack)
+
+The reachable `ElementSpec` declaration adds only the optional `persistent` boolean;
+no existing field or signature is removed, and nothing reads it outside a DEV warning.
+
+- **Today:** `PortalHost` passes `persistent: true`. Every other spec object omits the
+  field and resolves exactly as before. In DEV, an element whose resolved motion carries
+  `enter`/`exit` now logs once per preset key that the transition cannot play; production
+  builds log nothing and no rendered output changes in either build.
+- **Invariant:** advisory only. It selects no branch, changes no render mode, no attribute
+  and no motion precedence. A hosted surface hides by attribute rather than unmounting, so
+  Svelte never runs its out-transition — the warning states that fact rather than altering it.
+- **Tomorrow:** another never-unmounted part (a drawer surface, a toast region) may want the
+  same advice. It opts into the same optional field without changes to existing spec objects
+  or implementers. It is a config field, not a consumed flat component prop, so it reserves
+  no consumer or preset attribute name.
+- **Checks:** `popover-dialog-preset-motion.svelte.spec.ts` covers both the warning and the
+  surface visibility it accompanies; `transition-leaf.svelte.spec.ts` keeps the leaf path
+  unchanged. `check-consumer.mjs` retains the unchanged baseline consumer cohort.
+
+## Popover reference-anchor review (prepack)
+
+The Popover surface gains one additive optional prop and one additive Bond member; no existing
+prop, member, signature or default is removed or re-signatured.
+
+- **Today:** `Popover.Root` accepts `reference?: BondVirtualElement | (() => DOMRect) | undefined`.
+  Absent, positioning is unchanged — content floats against the trigger. A bare function is read
+  as `getBoundingClientRect`; an object must shape `{ getBoundingClientRect() }`, the same
+  `DOMRect`-shaped slot Floating UI already accepts. The root effect writes the anchor to
+  `bond.virtualElement` (readonly in the public type) on every change, so a moving boundary stays
+  live; `bond.reference` returns the virtual anchor when one is set, else the trigger, so the
+  pointer-anchored families keep their gesture anchor from the same shared field.
+- **Invariant:** the declared absent state (`undefined`) never replaces the trigger. The writing
+  effect belongs to the root; state owned outside a root keeps its own `virtualElement`. The member
+  is optional in the `PopoverBond` façade — every `PopupBond` instance carries the field at runtime,
+  `undefined` unless anchored — so the sibling family bonds (dropdown, select, combobox, tooltip,
+  date-picker, context-menu) stay assignable to the shared `{ popover }` snippet contract. No new
+  state class or owner.
+- **Tomorrow:** another overlay family may want a virtual anchor. It reuses the same
+  `BondVirtualElement` type and the same gesture/follow update path already reviewed for popup
+  families; a future position provider still receives the same positioned-reference slot.
+- **Evolution:** `BondVirtualElement` is a named re-export of the existing kernel type through the
+  authoring barrel (the named-only form `root-identity-audit.spec.ts` enforces), so `reference`
+  triggers no new package file or union growth. `reference` is a new flat prop name: presets and
+  custom renderers already consume flat consumer-defined names, and the collision review found no
+  preset layer, renderer key or existing Popover prop with that name.
+- **Checks:** `popover-reference.svelte.spec.ts` pins trigger fallback, rect anchoring and live
+  anchor following; `popup-contract.type-test.ts` keeps menu/select/combobox/date member parity;
+  `consumer.test.svelte` and `check-consumer.mjs` rehearse the frozen consumer cohort against the
+  packed candidate.
