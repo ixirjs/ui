@@ -1,6 +1,6 @@
 <script module lang="ts">
 	import type { Component, Snippet } from 'svelte';
-	import HtmlElement from '$ixirjs/ui/components/element/html-element.svelte';
+	import HtmlElement from '$ixirjs/ui/kernel/element/html-element.svelte';
 	import { componentBase, resolveRendererProps } from './render/render-target';
 	import {
 		divPlain,

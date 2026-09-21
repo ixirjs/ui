@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { animate as runAnimation } from '$ixirjs/ui/authoring';
-	import { stopMotion } from '$ixirjs/ui/components/element/motion-host';
+	import { stopMotion } from '$ixirjs/ui/components/element';
 	import { Icon } from '$ixirjs/ui/components/icon';
 	import IconArrowDown from '$ixirjs/ui/icons/icon-arrow-down.svelte';
 	import { createAttachmentKey } from 'svelte/attachments';

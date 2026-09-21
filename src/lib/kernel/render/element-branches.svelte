@@ -16,7 +16,7 @@
 	// transition still falls to the dynamic pair, exactly as `h3` does. HtmlElement shares the
 	// transition axis.
 	import type { Snippet } from 'svelte';
-	import type { ElementMotion } from '$ixirjs/ui/components/element/use-element-motion.svelte';
+	import type { ElementMotion } from '$ixirjs/ui/kernel/element/use-element-motion.svelte';
 
 	// Widened so argless children and arg-taking part bodies fit one parameter, exactly as
 	// `Kernel.render`'s own body does.

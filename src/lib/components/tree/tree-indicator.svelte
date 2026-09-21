@@ -2,7 +2,7 @@
 	import { animate } from '$ixirjs/ui/authoring';
 	import { createAttachmentKey } from 'svelte/attachments';
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-	import { stopMotion } from '$ixirjs/ui/components/element/motion-host';
+	import { stopMotion } from '$ixirjs/ui/components/element';
 	import { TreeContext } from './bond.svelte';
 	import type { TreeIndicatorProps } from './types';
 

@@ -1,6 +1,6 @@
 import type { Component, Snippet } from 'svelte';
-import type { HtmlElementTagName } from '$ixirjs/ui/components/element';
-import type { HtmlElementProps, ElementType } from '$ixirjs/ui/components/element/types';
+import type { HtmlElementTagName } from '$ixirjs/ui/kernel/element';
+import type { HtmlElementProps, ElementType } from '$ixirjs/ui/kernel/element/types';
 import type { PresetKey, PresetLike } from '$ixirjs/ui/preset';
 
 type Bond = BondLike;
@@ -163,8 +163,9 @@ export interface PlainPartProps<
 // Re-exported because every part's props interface and every component's `generics` attribute
 // constrains its element generic on it. 237 of them wrote the raw `keyof HTMLElementTagNameMap`
 // instead — the same type, 27 characters wide, which pushed a one-line props interface over
-// printWidth and made prettier wrap it into four. The alias has existed in `components/element` all
-// along; it just was not reachable from the barrel every part already imports `Base` from.
+// printWidth and made prettier wrap it into four. The alias lived in `components/element` until the
+// Step 3 facade re-home moved the element machinery (its host through `kernel/element`) beneath the
+// kernel; it just was not reachable from the barrel every part already imports `Base` from.
 export type { ElementType, HtmlElementTagName };
 
 /**

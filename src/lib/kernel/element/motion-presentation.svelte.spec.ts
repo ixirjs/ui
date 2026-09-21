@@ -4,7 +4,7 @@ import { render } from 'vitest-browser-svelte';
 import MotionPresentationProbe, {
 	motionPresentationCount,
 	resetMotionPresentationProbe
-} from '$ixirjs/ui/test/components/element/motion-presentation-probe.test.svelte';
+} from '$ixirjs/ui/test/kernel/element/motion-presentation-probe.test.svelte';
 
 describe('motion presentation adapters', () => {
 	beforeEach(resetMotionPresentationProbe);

@@ -1,6 +1,6 @@
 <script module>
 	import { defineMeta } from '@storybook/addon-svelte-csf';
-	import HtmlElement from '$ixirjs/ui/components/element/html-element.svelte';
+	import HtmlElement from '$ixirjs/ui/kernel/element/html-element.svelte';
 	import { Button } from '$ixirjs/ui/components/button';
 	import { fade, fly, scale } from 'svelte/transition';
 

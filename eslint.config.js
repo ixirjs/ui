@@ -123,9 +123,8 @@ export default ts.config(
 		files: ['src/lib/components/**/*'],
 		ignores: [
 			// Render machinery that happens to live under components/. See the same list, and the
-			// reasoning, in `src/lib/test/contracts/kernel-authoring-audit.spec.ts`.
-			'src/lib/components/element/html-element.svelte',
-			'src/lib/components/element/svg-element.svelte',
+			// reasoning, in `src/lib/test/contracts/kernel-authoring-audit.spec.ts`. The element
+			// leaves moved to `kernel/element` in the Step 3 re-home; only the facade barrel stays.
 			'src/lib/components/input/shared.ts',
 			'src/lib/components/popover/bond.svelte.ts',
 			'src/lib/components/slider/slider.svelte',

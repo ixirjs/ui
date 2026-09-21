@@ -7,7 +7,9 @@ decision), so they can be merged into `reviews.json` in one pass once the other 
 Format and validation follow `scripts/api-contract.mjs` exactly: `unreviewed()` accepts an entry
 only when `before === fingerprint(baseline[section][name])` and
 `after === fingerprint(candidate[section][name])` — both hashes must match a **real build**, so an
-`after` hash is meaningless until the change it describes has been executed and packaged.
+`after` hash is meaningless until the change it describes has been executed and packaged. Every hash
+below was measured from the actual packaged build (`svelte-kit sync && svelte-package`) with the
+described change applied, via the api-contract pipeline.
 
 ## 1. Lifecycle trio retirement — **merge-ready (measured)**
 
@@ -44,56 +46,248 @@ Execution receipts for the real pass (the measurement above applied these edits,
 - `root-identity-audit.spec.ts` — prune `isLifecycleKey` and `runLifecycle` from the
   `NON_BINDING_EXPORTS` whitelist.
 
-Optional cleanliness: `docs/api/reviews.json` entries 1-2 cover a Svelte 5.46.4 fix in the same
-file (`element-branches.svelte.d.ts`); they are unrelated and stay.
+## 2. Step 3 — element re-home behind a facade — **merge-ready (measured, source executed)**
 
-## 2. Step 3 — element re-home behind a facade — **pending after-hashes**
+`src/lib/components/element/*` moved to `src/lib/kernel/element/*`, with
+`src/lib/components/element/index.ts` kept as a facade (`export * from '$ixirjs/ui/kernel/element'`)
+so the published subpath `@ixirjs/ui/components/element` — and the families that consume
+`stopMotion` through it — stay put. The diff is declaration **provenance**: the moved files vanish
+from `dist/components/element/` and reappear byte-identical in `dist/kernel/element/` (their d.ts
+hashes are unchanged; `a4d0f0eb…` is `fingerprint('<absent>')`, the hash the gate computes for a
+key missing from the baseline). The six vanished keys take `after = '<absent>'`; the seven new
+kernel keys take `before = '<absent>'`. `motion-host.d.ts` becomes a new REACHABLE declaration
+because the facade index re-exports `stopMotion`.
 
-Moving `src/lib/components/element` → `src/lib/kernel/element` behind a facade preserves the
-published subpath `@ixirjs/ui/components/element` (package exports `./components/*` →
-`dist/public/components/*`), so the diff is declaration **provenance**, not surface shape. The
-`before` hashes below are final (frozen baseline). Each `after` hash must be re-measured from the
-move's actual build — the move's design (shim `index.d.ts` re-export vs. direct barrel) decides
-which keys actually change and which new `dist/kernel/element/*` keys appear. Only reachable files
-are fingerprinted: unreachable implementation files (`class.d.ts`, `motion-host.d.ts`) move for
-free and take no entries.
+Measured 2026-09-20 from the executed move. Append verbatim to `docs/api/reviews.json`:
 
-Expected keys and their frozen before-hashes:
-
-| Key                                                                   | before                                                             |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `surfaces:./components/element`                                       | `8e24cf73d42f43746e7862137880d2dd841d5fc7c43040647f757ba5adb6bc3e` |
-| `declarations:dist/components/element/html-element.svelte.d.ts`       | `27866c2fa169a904ece7af27e0857ed47cca205104edc347b9740402295dcb20` |
-| `declarations:dist/components/element/index.d.ts`                     | `123b7958a71e3c68dc55adbd5c0bb5c7afd4a3c3ba0e31620462f9a75bf6ba37` |
-| `declarations:dist/components/element/motion.svelte.d.ts`             | `fd0bcee1fcc529f1f48c40a7303b3818d12e85b4bdaef5ccc1aa49f6f672edc2` |
-| `declarations:dist/components/element/svg-element.svelte.d.ts`        | `8ef35d6e2298484ff1954e63d360f0907b4a388f90427a84b34e2a0588e6be01` |
-| `declarations:dist/components/element/types.d.ts`                     | `77198912e878e424ec4df1cc8950018ae11ec680d27910ef058ada672c0f0c05` |
-| `declarations:dist/components/element/use-element-motion.svelte.d.ts` | `92422838b326f29b2e4af4e247d85926438e50746f8df812c7434d3f083eba4c` |
-| `declarations:dist/public/components/element.d.ts`                    | `887ef0fc3b9d94001f6f23c460ed1df813df710f0d59ada9f0b96d4c9792166f` |
-
-New reachable files (e.g. `dist/kernel/element/*.d.ts`) use
-`a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da` as `before` — that is
-`fingerprint('<absent>')`, the hash the gate computes for a key missing from the baseline.
-
-After-hash measurement recipe (per key, after executing the move and `bun run package:build`):
-
-```sh
-node --input-type=module -e "
-import { readFileSync } from 'node:fs';
-const m = await import('./scripts/api-contract.mjs');
-const baseline = JSON.parse(readFileSync('./docs/api/current-baseline.json', 'utf8'));
-const candidate = m.inspectPackage();
-const k = 'dist/…';  // the key under review
-console.log('before', m.fingerprint(baseline.declarations[k]));
-console.log('after ', m.fingerprint(candidate.declarations[k]));
-"
+```json
+[
+	{
+		"key": "surfaces:.",
+		"before": "9bbca20f4ec4152e1406eb803207c8ce5075877567133c78c095a70706e9c74f",
+		"after": "a7565b7f21e0cb59df2fa05fd144a8e862e9bf7a8921ba6aada7c7006d64e9d2",
+		"reason": "Step 3 element re-home: all 15 element type provenances on the root surface move from dist/components/element/* to dist/kernel/element/*. Names, arity and compatibility are unchanged — pure provenance.",
+		"checks": [
+			"scripts/check-consumer.mjs",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
+			"docs/api/reviews-deferred.md"
+		]
+	},
+	{
+		"key": "surfaces:./components/element",
+		"before": "8e24cf73d42f43746e7862137880d2dd841d5fc7c43040647f757ba5adb6bc3e",
+		"after": "3dabdbfbd44231eb054fb957b924e858b3ffb236741b54c19698c041a0b10e01",
+		"reason": "Step 3 element re-home: export provenance of the 19-file `@ixirjs/ui/components/element` surface moves to kernel/element declarations. The facade keeps the same name set; the published barrel stays hand-curated (HtmlElement, SvgElement, scaleFade, ScaleFadeParams, the type set).",
+		"checks": [
+			"scripts/check-consumer.mjs",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
+			"docs/api/reviews-deferred.md"
+		]
+	},
+	{
+		"key": "declarations:dist/components/element/html-element.svelte.d.ts",
+		"before": "27866c2fa169a904ece7af27e0857ed47cca205104edc347b9740402295dcb20",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Step 3 element re-home: file moved intact to dist/kernel/element/html-element.svelte.d.ts (same content hash there). This key is the deletion side.",
+		"checks": [
+			"scripts/check-consumer.mjs",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
+			"docs/api/reviews-deferred.md"
+		]
+	},
+	{
+		"key": "declarations:dist/components/element/motion.svelte.d.ts",
+		"before": "fd0bcee1fcc529f1f48c40a7303b3818d12e85b4bdaef5ccc1aa49f6f672edc2",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Step 3 element re-home: deletion side — reappears byte-identical in kernel/element.",
+		"checks": [
+			"scripts/check-consumer.mjs",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
+			"docs/api/reviews-deferred.md"
+		]
+	},
+	{
+		"key": "declarations:dist/components/element/svg-element.svelte.d.ts",
+		"before": "8ef35d6e2298484ff1954e63d360f0907b4a388f90427a84b34e2a0588e6be01",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Step 3 element re-home: deletion side — reappears byte-identical in kernel/element.",
+		"checks": [
+			"scripts/check-consumer.mjs",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
+			"docs/api/reviews-deferred.md"
+		]
+	},
+	{
+		"key": "declarations:dist/components/element/types.d.ts",
+		"before": "77198912e878e424ec4df1cc8950018ae11ec680d27910ef058ada672c0f0c05",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Step 3 element re-home: deletion side — reappears byte-identical in kernel/element.",
+		"checks": [
+			"scripts/check-consumer.mjs",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
+			"docs/api/reviews-deferred.md"
+		]
+	},
+	{
+		"key": "declarations:dist/components/element/use-element-motion.svelte.d.ts",
+		"before": "92422838b326f29b2e4af4e247d85926438e50746f8df812c7434d3f083eba4c",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Step 3 element re-home: deletion side — reappears byte-identical in kernel/element.",
+		"checks": [
+			"scripts/check-consumer.mjs",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
+			"docs/api/reviews-deferred.md"
+		]
+	},
+	{
+		"key": "declarations:dist/components/element/index.d.ts",
+		"before": "123b7958a71e3c68dc55adbd5c0bb5c7afd4a3c3ba0e31620462f9a75bf6ba37",
+		"after": "40119b4c0b2af68c2406757ee253ebfc78abc864a7a397d258bcc9165e379d1a",
+		"reason": "Step 3 element re-home: the components/element barrel is now a one-line facade re-exporting dist/kernel/element; its declaration content changes to the kernel path (and gains stopMotion). Public surface unchanged.",
+		"checks": [
+			"scripts/check-consumer.mjs",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
+			"docs/api/reviews-deferred.md"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/element/html-element.svelte.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "27866c2fa169a904ece7af27e0857ed47cca205104edc347b9740402295dcb20",
+		"reason": "Step 3 element re-home: new reachable declaration — the moved HtmlElement, byte-identical to its pre-move content (same hash as the old components/element file).",
+		"checks": [
+			"scripts/check-consumer.mjs",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
+			"docs/api/reviews-deferred.md"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/element/index.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "9ef3e5cb31e65c2b821e278afc796cdd93ae3b63fa57b75da0d0c8af9944a63e",
+		"reason": "Step 3 element re-home: the new kernel/element barrel (HtmlElement, SvgElement, types, scaleFade, stopMotion).",
+		"checks": [
+			"scripts/check-consumer.mjs",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
+			"docs/api/reviews-deferred.md"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/element/motion-host.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "d60f4f0b976f439f8d4f34f90c99c3f8c72c2c1eba413c7a28c58b2ed5e92c33",
+		"reason": "Step 3 element re-home: stopMotion's module becomes reachable for the first time (the facade re-exports it). Unreachable at its old location, so there is no deletion side to mirror.",
+		"checks": [
+			"scripts/check-consumer.mjs",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
+			"docs/api/reviews-deferred.md"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/element/motion.svelte.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "fd0bcee1fcc529f1f48c40a7303b3818d12e85b4bdaef5ccc1aa49f6f672edc2",
+		"reason": "Step 3 element re-home: scaleFade's module, byte-identical to its pre-move content.",
+		"checks": [
+			"scripts/check-consumer.mjs",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
+			"docs/api/reviews-deferred.md"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/element/svg-element.svelte.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "8ef35d6e2298484ff1954e63d360f0907b4a388f90427a84b34e2a0588e6be01",
+		"reason": "Step 3 element re-home: the moved SvgElement, byte-identical.",
+		"checks": [
+			"scripts/check-consumer.mjs",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
+			"docs/api/reviews-deferred.md"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/element/types.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "77198912e878e424ec4df1cc8950018ae11ec680d27910ef058ada672c0f0c05",
+		"reason": "Step 3 element re-home: the moved element prop types, byte-identical.",
+		"checks": [
+			"scripts/check-consumer.mjs",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
+			"docs/api/reviews-deferred.md"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/element/use-element-motion.svelte.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "92422838b326f29b2e4af4e247d85926438e50746f8df812c7434d3f083eba4c",
+		"reason": "Step 3 element re-home: the moved useElementMotion, byte-identical.",
+		"checks": [
+			"scripts/check-consumer.mjs",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
+			"docs/api/reviews-deferred.md"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/kernel.svelte.d.ts",
+		"before": "ff9a4ed7256978e63e1cee84eef6389d3c14bfec17d32259993b36437dc22c98",
+		"after": "743e17b6c1c1339a203261d7104ee6a17049baa964f52f55f68826f9d3363239",
+		"reason": "Step 3 element re-home: the Kernel's HtmlElement/useElementMotion imports re-point at kernel/element. Composite key — the same candidate also carries the overlay workstream's `persistent` ElementSpec addition, so this terminal entry absorbs both deltas against the frozen baseline.",
+		"checks": [
+			"docs/api/member-review.md",
+			"scripts/check-consumer.mjs",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
+			"docs/api/reviews-deferred.md"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/render/element-branches.svelte.d.ts",
+		"before": "6bc6e1bcc851f2569b588bfb59ff7068f6dee111a17e1302c1ddd9bfd1f03998",
+		"after": "cfb70be3f20f2653e3745cc3e48c2ac3793c354db61902689983038544c1450d",
+		"reason": "Step 3 element re-home: element-branches' ElementMotion type import re-points at kernel/element. This is the terminal state of a chained key — the earlier review (before 6bc6e1bc, after 1496df1a, the Svelte 5.46.4 alias fix) describes the pre-re-home candidate; this entry absorbs both changes and becomes the matching one.",
+		"checks": [
+			"scripts/check-consumer.mjs",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
+			"docs/api/reviews-deferred.md"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/types.d.ts",
+		"before": "3746381f4a00ff2ee0f9f185c161c640ca44b8d24e3d8cef14c4b416957b52c7",
+		"after": "58d50f45b84869b12568ba9647cf223dfb65a3bf606b6bda22604d9e6718d8aa",
+		"reason": "Step 3 element re-home: kernel/types re-exports HtmlElementTagName/ElementType from kernel/element instead of the components/element facade.",
+		"checks": [
+			"scripts/check-consumer.mjs",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
+			"docs/api/reviews-deferred.md"
+		]
+	},
+	{
+		"key": "declarations:dist/public/components/element.d.ts",
+		"before": "887ef0fc3b9d94001f6f23c460ed1df813df710f0d59ada9f0b96d4c9792166f",
+		"after": "548b027fae161a12765554c123d985a399c3fae684b556db6cfcd9efde5b1efd",
+		"reason": "Step 3 element re-home: the published barrel's `export type *` re-points at kernel/element/types. Published name set unchanged.",
+		"checks": [
+			"scripts/check-consumer.mjs",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
+			"docs/api/reviews-deferred.md"
+		]
+	}
+]
 ```
 
-Evidence (`checks`) for each entry: the facade's compatibility spec (`scripts/check-consumer.mjs`,
-`src/lib/test/compatibility/consumer.test.svelte`) plus the element-renderer specs
-(`src/lib/test/contracts/anchor-budget.spec.ts`, the element SSR/render specs exercised by the
-suite). The facade must keep `HtmlElement`, `SvgElement`, `scaleFade` and the exported prop types
-assignable with identical rendering.
+Kernel-side execution receipts (applied, staged, verified): `git mv` of the ten source files, the
+specs and the story into `src/lib/kernel/element/`; new `kernel/element/index.ts` barrel; the
+`components/element/index.ts` facade; the four family consumers (collapsible ×2, tree ×2) and the
+`public/components/element.ts` type re-export re-pointed; `kernel/kernel.svelte.ts`,
+`kernel/element-render.svelte`, `kernel/render/element-branches.svelte`, `kernel/types.ts`
+re-pointed; the two colocated specs, the motion-ownership spec and the popup prototype spec
+re-pointed; the probe fixture moved to `src/lib/test/kernel/element/`; the audit
+`kernel-authoring-audit.spec.ts` `RENDER_MACHINERY` now names `element/index.ts` (the other five
+controls unchanged) and the eslint render-machinery `ignores` lost the two moved leaves. Gate
+receipts: `bun run check` 0 errors, `bun run lint` clean, `bun run test:unit -- --run` 188 files /
+958 tests (baseline count), and the api-contract diff is exactly the 19 keys above (the overlay
+workstream's `authoring/index.d.ts`, `components/overlay/popup/types.d.ts` and
+`components/popover/types.d.ts` deltas are theirs and already covered by their entries).
 
 ## 3. Step 8 — overlay regimes/test runtimes — **no entries yet**
 
@@ -105,10 +299,10 @@ entries at all.
 
 ## Merge recipe
 
-1. Wait for the other workstream's `reviews.json`/`member-review.md` edits to land (committed),
-   then append entry 1 exactly as written.
-2. Execute the trio deletion per the receipts above.
-3. For Step 3, execute the move, measure every `after` hash, fill the template entries, append.
-4. `bun run check:api` must print `57 entries, 534 reachable declaration files` and exit 0;
-   `bun run check`, `bun run test:unit` and `bun run lint` must stay green (baseline
+1. When the other workstream's `reviews.json`/`member-review.md` edits land (committed), append the
+   Step 3 array and the lifecycle entry exactly as written.
+2. For lifecycle: execute the trio deletion per its receipts. For Step 3: the source is already
+   executed and staged — no further work.
+3. `bun run check:api` must print `57 entries, 534 reachable declaration files` and exit 0;
+   `bun run check`, `bun run lint` and `bun run test:unit` must stay green (baseline
    188 files / 958 tests as of 2026-09-20).

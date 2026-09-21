@@ -42,12 +42,12 @@ import type {
 	PresetRender
 } from '$ixirjs/ui/preset';
 import { getPreset } from '$ixirjs/ui/preset/context.svelte';
-import { HtmlElement } from '$ixirjs/ui/components/element';
+import { HtmlElement } from '$ixirjs/ui/kernel/element';
 import {
 	useElementMotion,
 	type ElementMotion,
 	type ElementMotionOptions
-} from '$ixirjs/ui/components/element/use-element-motion.svelte';
+} from '$ixirjs/ui/kernel/element/use-element-motion.svelte';
 import { mergeSpreadProps, composeHandlers, EMPTY as EMPTY_SHARED } from '$ixirjs/ui/kernel/merge';
 import {
 	mergeClassesWithPreset,

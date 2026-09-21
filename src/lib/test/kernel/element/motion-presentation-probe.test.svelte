@@ -17,7 +17,7 @@
 
 <script lang="ts">
 	import KernelElement from '$ixirjs/ui/test/components/atom/kernel-element.test.svelte';
-	import { HtmlElement, SvgElement } from '$ixirjs/ui/components/element';
+	import { HtmlElement, SvgElement } from '$ixirjs/ui/kernel/element';
 	import { setPreset } from '$ixirjs/ui/preset';
 
 	let tick = $state(0);

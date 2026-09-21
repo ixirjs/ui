@@ -1,6 +1,6 @@
 import { animate, DURATION, type Easing } from '$ixirjs/ui/authoring';
 import { TreeContext } from './bond.svelte';
-import { stopMotion } from '$ixirjs/ui/components/element/motion-host';
+import { stopMotion } from '$ixirjs/ui/components/element';
 
 export type AnimateTreeBodyParams = {
 	duration?: number;

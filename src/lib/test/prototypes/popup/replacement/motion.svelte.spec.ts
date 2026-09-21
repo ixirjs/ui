@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import Fixture from '$ixirjs/ui/test/prototypes/popup/replacement/motion.test.svelte';
-import HtmlElement from '$ixirjs/ui/components/element/html-element.svelte';
+import HtmlElement from '$ixirjs/ui/kernel/element/html-element.svelte';
 import { componentBase } from '$ixirjs/ui/kernel/render/render-target';
 
 describe('shared popup motion', () => {

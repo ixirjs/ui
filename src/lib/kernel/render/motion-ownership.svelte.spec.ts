@@ -3,11 +3,11 @@ import { render } from 'vitest-browser-svelte';
 import { createRawSnippet } from 'svelte';
 import KernelElement from '$ixirjs/ui/test/components/atom/kernel-element.test.svelte';
 import PresetTransitionProbe from '$ixirjs/ui/test/components/atom/preset-transition-probe.test.svelte';
-import HtmlElement from '$ixirjs/ui/components/element/html-element.svelte';
+import HtmlElement from '$ixirjs/ui/kernel/element/html-element.svelte';
 import { componentBase } from './render-target';
-import { useElementMotion } from '$ixirjs/ui/components/element/use-element-motion.svelte';
+import { useElementMotion } from '$ixirjs/ui/kernel/element/use-element-motion.svelte';
 
-vi.mock('$ixirjs/ui/components/element/use-element-motion.svelte', { spy: true });
+vi.mock('$ixirjs/ui/kernel/element/use-element-motion.svelte', { spy: true });
 
 beforeEach(() => {
 	vi.mocked(useElementMotion).mockClear();
