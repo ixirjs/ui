@@ -135,7 +135,10 @@ Modal dialog for important user interactions that captures focus.
 	const agentFacts = [
 		{ k: 'llms.txt', v: 'one curated index of every page, as Markdown links' },
 		{ k: '1 fetch', v: 'no JS, no auth, no rate limit on any surface' },
-		{ k: '3 tools', v: 'list docs, fetch a page, look up a component over MCP' }
+		{
+			k: '5 tools',
+			v: 'list, read, search docs, look up components, and get crafting guidance over MCP'
+		}
 	];
 
 	const PM_TAB =

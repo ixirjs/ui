@@ -12,6 +12,7 @@
 import type { Component } from 'svelte';
 import { renderLlmContent } from '$docs/utils/render-llm';
 import { loadExamples } from '$docs/utils/examples';
+import { createDocStore, readDocResponse } from './doc-store';
 
 type LlmsRoute = { GET: () => Response | Promise<Response> };
 type ContentModule = { default: Component };
@@ -34,7 +35,7 @@ const docLoaders = new Map<string, () => Promise<string>>();
 for (const [path, load] of Object.entries(llmsRoutes)) {
 	// The dynamic routes are not docs themselves — their docs come from the content globs below.
 	if (path.includes('/[')) continue;
-	docLoaders.set(slugOf(path), async () => (await (await load()).GET()).text());
+	docLoaders.set(slugOf(path), async () => readDocResponse(await (await load()).GET()));
 }
 
 // `extra` is the per-page props beyond the mode — for components, the example loader its
@@ -72,22 +73,12 @@ export const componentSlugs = docSlugs
 
 // Rendering a doc means rendering a Svelte component to string. Docs are static per deploy,
 // so cache for the process lifetime.
-const docCache = new Map<string, string>();
+export const readDocResult = createDocStore(docLoaders, (slug, error) => {
+	console.error(`[MCP Error] Failed to render doc: ${slug}`, error);
+});
 
 /** Rendered markdown for `slug`, or null when the slug is unknown or its route threw. */
 export async function readDoc(slug: string): Promise<string | null> {
-	const cached = docCache.get(slug);
-	if (cached !== undefined) return cached;
-
-	const load = docLoaders.get(slug);
-	if (!load) return null;
-
-	try {
-		const text = await load();
-		docCache.set(slug, text);
-		return text;
-	} catch (error) {
-		console.error(`[MCP Error] Failed to render doc: ${slug}`, error);
-		return null;
-	}
+	const result = await readDocResult(slug);
+	return result.status === 'found' ? result.content : null;
 }
