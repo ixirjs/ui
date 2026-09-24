@@ -10,17 +10,22 @@
  * This emits the 70% in the canonical shape, so "copy the nearest sibling and edit" stops being
  * the only template. It deliberately does NOT introduce a shared runtime `<Part>` wrapper: a
  * component boundary between the family part and Kernel costs ~1 µs per part (about +9% on Card).
- * `definePart` is the answer instead — a function call inside the part's own init, no second
- * component boundary — which is why a generated part is now ~14 lines rather than ~30.
+ * `Kernel.element` is the answer instead — a function call inside the part's own init, no second
+ * component boundary — which is why a generated part is ~20 lines rather than ~30.
  *
  * Usage:
  *   node scripts/scaffold.mjs <name> --slots root,header:trigger,body:content,indicator
  *   node scripts/scaffold.mjs <name> --slots root,item --static
  *   node scripts/scaffold.mjs <name> --slots root,header --out /tmp/preview --dry
  *
- * A slot is `name` or `name:role`. `role` is the relationship role a capability responds to
- * (`trigger`, `content`, `item`, …) and is passed straight through to `defineBond`'s atom map.
- * `root` is implied and always emitted first.
+ * A slot is `name` or `name:role`. `role` documents the part's relationship role (`trigger`,
+ * `content`, `item`, …); the generated code does not use it — the ARIA it implies is yours to write
+ * in the part's `attrs`. `root` is implied and always emitted first.
+ *
+ * Besides the family directory it writes `src/lib/public/components/<name>.ts` (the published
+ * barrel) and registers the preset keys in `src/lib/preset/manifest.ts`. Every generated part reads
+ * its root's `presets?.<slot>` layer, which puts it on the kernel's generic lane — the
+ * `lane-triage.ts` entries that `family-lane-audit.spec.ts` requires are printed, not written.
  *
  * A docs page under `src/routes/docs/components/<name>/` is emitted too — `--no-docs` skips it,
  * `--category` picks its catalog group (default `Display`). The sidebar entry, catalog card,
@@ -28,12 +33,14 @@
  * so the directory is the whole registration.
  */
 import { writeFileSync, readFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const COMPONENTS_DIR = join(ROOT, 'src/lib/components');
+const PUBLIC_DIR = join(ROOT, 'src/lib/public/components');
 
 // ─── naming ────────────────────────────────────────────────────────────────────
 
@@ -89,13 +96,39 @@ function atomsFile(n, slots) {
 	);
 }
 
-function indexFile(n) {
+function indexFile(n, slots) {
+	const direct = slots
+		.map(
+			(s) =>
+				`export { default as ${n.Pascal}${pascal(s.slot)} } from './${n.kebab}-${s.slot}.svelte';`
+		)
+		.join('\n');
 	return `export * as ${n.Pascal} from './atoms';
 
 // Bond/state — part of the extension contract (extend/fuse).
 export * from './bond.svelte';
 
 export * from './types';
+
+// The same parts, named directly. \`<${n.Pascal}.Root>\` is a member expression, so the compiler
+// treats it as a DYNAMIC component with a fragment boundary per part. Reach for these where one
+// part renders many times — a long list, a grid cell, a table row.
+${direct}
+`;
+}
+
+/** The published barrel — `src/lib/public/components/<name>.ts`, the shape the others have. */
+function publicFile(n, slots, isStatic) {
+	const head = `export { ${n.Pascal} } from '$ixirjs/ui/components/${n.kebab}';
+export type * from '$ixirjs/ui/components/${n.kebab}/types';
+`;
+	if (isStatic) return head;
+	const parts = slots.map((s) => `\t${n.Pascal}${pascal(s.slot)}`).join(',\n');
+	return `${head}
+// The parts by name, beside the namespace. Use these where one part renders many times.
+export {
+${parts}
+} from '$ixirjs/ui/components/${n.kebab}';
 `;
 }
 
@@ -104,9 +137,6 @@ function typesFile(n, slots) {
 		.map((s) => `export interface ${n.Pascal}${pascal(s.slot)}ExtendProps {}`)
 		.join('\n\n');
 
-	// Emitted already Prettier-clean: a root's extra members push the intersection onto its own
-	// line, a bare part's does not. Generating output that `bun run lint` immediately rewrites
-	// makes every scaffold start with a spurious diff.
 	// `PlainPartProps`, not `RenderProps`: a scaffolded part IS its element (`<div {...el.attrs}>`),
 	// which types `as`, `base`, motion and the renderer lifecycle attributes `never` so a consumer
 	// learns at the call site. A part that grows a reason to dispatch — a transition, a `base`, a
@@ -120,16 +150,26 @@ function typesFile(n, slots) {
 	${n.Pascal}RootExtendProps & {
 		disabled?: boolean;
 		factory?: Factory<${n.Pascal}Bond>;
+		/** Per-instance presentation layers, one per part. */
+		presets?: ${n.Pascal}Presets | undefined;
 	};`;
 	};
 
+	const layers = slots.map((s) => `\t${camel(s.slot)}?: PresetLike;`).join('\n');
+
 	return `import type { Snippet } from 'svelte';
-import type { PlainPartProps, SnippetProps } from '$ixirjs/ui/authoring';
+import type { BondPresetLayers, PlainPartProps, SnippetProps } from '$ixirjs/ui/authoring';
+import type { PresetLike } from '$ixirjs/ui/preset';
 import type { Factory } from '$ixirjs/ui/types';
 import type { ${n.Pascal}Bond } from './bond.svelte';
 
 // Extension points: merge custom props into ${n.kebab} parts by augmenting these interfaces.
 ${extend}
+
+/** Per-instance presentation layers the root hands each part (\`presets.<slot>\`). */
+export interface ${n.Pascal}Presets extends BondPresetLayers {
+${layers}
+}
 
 // Snippet props
 export interface ${n.Pascal}SnippetProps extends SnippetProps {
@@ -213,6 +253,7 @@ function rootFile(n) {
 	let {
 		disabled = false,
 		factory = undefined,
+		presets = undefined,
 		children = undefined,
 		...restProps
 	}: ${n.Pascal}RootProps = $props();
@@ -224,6 +265,9 @@ function rootFile(n) {
 		},
 		get disabled() {
 			return disabled;
+		},
+		get presets() {
+			return presets;
 		}
 	};
 	// \`factory\` is read once, at init, by design.
@@ -237,6 +281,7 @@ function rootFile(n) {
 		preset: '${n.kebab}',
 		class: '${n.kebab}',
 		state: ${n.camel},
+		layer: () => presets?.root,
 		variantProps: () => ({ disabled }),
 		attrs: () => ({ id: ${n.camel}.rootId })
 	});
@@ -261,6 +306,7 @@ function partFile(n, slot) {
 		preset: '${n.kebab}.${slot}',
 		class: '${n.kebab}-${slot}',
 		state: ${n.camel},
+		layer: () => ${n.camel}.props.presets?.${camel(slot)},
 		attrs: () => ({ id: ${n.camel}.${camel(slot)}Id })
 	});
 </script>
@@ -286,12 +332,13 @@ function staticFile(n) {
 
 function staticTypesFile(n) {
 	return `import type { Snippet } from 'svelte';
-import type { RenderProps, Base, HtmlElementTagName } from '$ixirjs/ui/authoring';
+import type { PlainPartProps } from '$ixirjs/ui/authoring';
 
 // Extension point: merge custom props by augmenting this interface.
 export interface ${n.Pascal}ExtendProps {}
 
-export type ${n.Pascal}Props = RenderProps<'div', Base, Snippet> & ${n.Pascal}ExtendProps;
+// The module IS its \`<div>\`: no \`as\`/\`base\`/motion until it has a reason to dispatch.
+export type ${n.Pascal}Props = PlainPartProps<'div', Snippet> & ${n.Pascal}ExtendProps;
 `;
 }
 
@@ -323,12 +370,17 @@ export function planFamily(name, slotInput, { static: isStatic = false } = {}) {
 		'bond.svelte.ts': bondFile(n, slots),
 		'types.ts': typesFile(n, slots),
 		'atoms.ts': atomsFile(n, slots),
-		'index.ts': indexFile(n)
+		'index.ts': indexFile(n, slots)
 	};
 	for (const { slot } of slots) {
 		files[`${n.kebab}-${slot}.svelte`] = slot === 'root' ? rootFile(n) : partFile(n, slot);
 	}
 	return files;
+}
+
+/** The published barrel's source, for the planned family. */
+export function planPublic(name, slotInput, { static: isStatic = false } = {}) {
+	return publicFile(names(name), isStatic ? [] : parseSlots(slotInput), isStatic);
 }
 
 // ─── docs page ─────────────────────────────────────────────────────────────────
@@ -410,7 +462,7 @@ const preset = setPreset({
 });\`;
 
 export const metadata = {
-	title: '${n.Pascal} - Svelte Atoms',
+	title: '${n.Pascal} - IXIR UI',
 	description: '${TODO} — one sentence, used as the page <meta description>.',
 	componentTitle: '${n.Pascal}',
 	componentDescription: '${TODO} — the page subtitle, a sentence or two.',
@@ -490,8 +542,8 @@ const MANIFEST_PATH = join(ROOT, 'src/lib/preset/manifest.ts');
 /**
  * The preset keys a generated family declares.
  *
- * `Atom.preset` resolves to the Bond's namespace for the root slot and `<namespace>.<slot>` for
- * every other, so those are exactly the keys the family will look up at runtime.
+ * The root part names `<name>` and every other part `<name>.<slot>` as its literal `preset`, so
+ * those are exactly the keys the family looks up at runtime.
  */
 export function presetKeysFor(name, slotInput, { static: isStatic = false } = {}) {
 	const n = names(name);
@@ -519,6 +571,27 @@ export function withPresetKeys(source, keys) {
 		source: source.replace(match[0], `export const BUILT_IN_PRESET_KEYS = [\n${body}\n] as const;`),
 		added: merged.filter((key) => !existing.includes(key))
 	};
+}
+
+// ─── lane triage ───────────────────────────────────────────────────────────────
+
+/**
+ * The `LANE_TRIAGE` entries a generated family needs. Every bonded part reads its root's
+ * `presets?.<slot>` layer (the family preset-layer cascade), which takes it off the static lane;
+ * `family-lane-audit.spec.ts` fails until each is named. Printed rather than written: the triage
+ * is a reviewed verdict table, and an entry is a claim a human should make. A static module declares
+ * no layer and stays on the static lane, so it needs none.
+ */
+export function laneTriageFor(name, slotInput, { static: isStatic = false } = {}) {
+	if (isStatic) return [];
+	const n = names(name);
+	return parseSlots(slotInput).map(({ slot }) => ({
+		part: `${n.kebab}/${n.kebab}-${slot}.svelte`,
+		preset: slot === 'root' ? n.kebab : `${n.kebab}.${slot}`,
+		verdict: 'justified',
+		ref: 'docs/architecture/kernel-resolve.md#3',
+		note: `family preset-layer slot (presets?.${camel(slot)}) — layer reads the Bond`
+	}));
 }
 
 // ─── cli ───────────────────────────────────────────────────────────────────────
@@ -573,6 +646,13 @@ function main() {
 	const docsTarget = options.out
 		? join(options.out, options.name, 'docs')
 		: join(DOCS_DIR, options.name);
+	// The published barrel. A preview keeps it beside the family, like the docs page.
+	const publicSource = options.docsOnly
+		? undefined
+		: planPublic(options.name, options.slots, { static: options.static });
+	const publicTarget = options.out
+		? join(options.out, options.name, 'public.ts')
+		: join(PUBLIC_DIR, `${options.name}.ts`);
 
 	if (options.dry) {
 		for (const [file, content] of Object.entries(files)) {
@@ -583,6 +663,11 @@ function main() {
 			console.log(`\n─── ${join(docsTarget, file)} ${'─'.repeat(Math.max(0, 60 - file.length))}`);
 			console.log(content);
 		}
+		if (publicSource) {
+			console.log(`\n─── ${publicTarget} ${'─'.repeat(40)}`);
+			console.log(publicSource);
+		}
+		printLaneTriage(options);
 		return;
 	}
 
@@ -593,6 +678,9 @@ function main() {
 	}
 	if (existsSync(docsTarget) && readdirSync(docsTarget).length > 0) {
 		throw new Error(`${docsTarget} already exists and is not empty`);
+	}
+	if (publicSource && existsSync(publicTarget)) {
+		throw new Error(`${publicTarget} already exists`);
 	}
 	if (Object.keys(files).length > 0) {
 		mkdirSync(target, { recursive: true });
@@ -605,6 +693,27 @@ function main() {
 		mkdirSync(dirname(path), { recursive: true });
 		writeFileSync(path, content);
 	}
+	if (publicSource) {
+		mkdirSync(dirname(publicTarget), { recursive: true });
+		writeFileSync(publicTarget, publicSource);
+		console.log(`wrote the published barrel → ${publicTarget}\n`);
+	}
+
+	// Line breaks depend on name length, so the templates cannot be Prettier-clean for every name.
+	// Formatting what was written keeps the first `bun run lint` from failing on a fresh scaffold.
+	const written = [
+		Object.keys(files).length > 0 && target,
+		Object.keys(docs).length > 0 && docsTarget,
+		publicSource && publicTarget
+	].filter(Boolean);
+	execFileSync(
+		join(ROOT, 'node_modules/.bin/prettier'),
+		['--write', '--log-level', 'warn', ...written],
+		{
+			cwd: ROOT,
+			stdio: 'inherit'
+		}
+	);
 
 	if (Object.keys(files).length > 0) {
 		console.log(`scaffolded ${Object.keys(files).length} files → ${target}\n`);
@@ -634,7 +743,8 @@ function main() {
 		: [
 				`fill the ${TODO}s in bond.svelte.ts — capabilities, state methods, predicates`,
 				'add default styling for the new preset keys in src/lib/preset/default.ts',
-				'add the family to src/lib/index.ts and src/lib/public/ if it is public',
+				'paste the lane-triage entries above into src/lib/test/contracts/lane-triage.ts',
+				'add the family to src/lib/index.ts if it belongs on the root barrel',
 				'bun run check && bun run lint && bun run test:unit -- --run'
 			];
 	// First, not last: `content.svelte` imports the prop tables, and nothing generates them until
@@ -648,9 +758,26 @@ function main() {
 	if (!options.presets || options.out) {
 		steps.unshift('register this family’s preset keys in src/lib/preset/manifest.ts');
 	}
+	printLaneTriage(options);
 	console.log('\nNext:');
 	steps.forEach((step, index) => console.log(`  ${index + 1}. ${step}`));
 	console.log('');
+}
+
+function printLaneTriage(options) {
+	if (options.docsOnly) return;
+	const entries = laneTriageFor(options.name, options.slots, { static: options.static });
+	if (entries.length === 0) return;
+	console.log('\nlane-triage entries (src/lib/test/contracts/lane-triage.ts, LANE_TRIAGE):');
+	for (const entry of entries) {
+		console.log(`\t{
+\t\tpart: '${entry.part}',
+\t\tpreset: '${entry.preset}',
+\t\tverdict: 'justified',
+\t\tref: CASCADE,
+\t\tnote: '${entry.note}'
+\t},`);
+	}
 }
 
 // Only run as a CLI; importing this module (the spec does) must have no side effects.

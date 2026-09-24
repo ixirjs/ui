@@ -1,7 +1,13 @@
 export type StateDefiner<T extends object> = (base: T) => T;
 
-// Build a bond's props object from per-field accessor cells. Each definer installs a live getter/setter.
-// `base` is spread once — fields become frozen snapshots; reactive props must use defineProperty instead.
+/**
+ * Build a bond's props object from per-field accessor cells. Each definer installs a live
+ * getter/setter. `base` is spread once — fields become frozen snapshots; reactive props must use
+ * `defineProperty` instead.
+ *
+ * @deprecated Unused by the library since the Kernel redesign: a root builds its live props as a
+ * plain object of getters. Kept for compatibility (ADR 0011); no removal is scheduled.
+ */
 export function defineState<T extends object>(
 	definers: StateDefiner<Partial<T>>[],
 	base?: () => Partial<T>
@@ -15,6 +21,12 @@ export function defineState<T extends object>(
 	return outcome as T;
 }
 
+/**
+ * A `defineState` definer installing one live getter (and optional setter) on the props object.
+ *
+ * @deprecated Unused by the library since the Kernel redesign: a root builds its live props as a
+ * plain object of getters. Kept for compatibility (ADR 0011); no removal is scheduled.
+ */
 export function defineProperty<T extends Record<string, unknown>, R>(
 	property: keyof T | (string & {}),
 	get: () => R,

@@ -8,6 +8,8 @@ import {
 	planDocs,
 	presetKeysFor,
 	withPresetKeys,
+	laneTriageFor,
+	planPublic,
 	pascal
 } from './scaffold.mjs';
 
@@ -177,6 +179,89 @@ describe('scaffold — bonded family', () => {
 			expect(file).not.toContain("from '@ixirjs/ui");
 		}
 	});
+
+	it('publishes every part by name beside the namespace, as the card barrel does', () => {
+		const index = files['index.ts'];
+		expect(index).toContain("export * as DatePicker from './atoms';");
+		for (const slot of ['root', 'header', 'body']) {
+			expect(index).toContain(
+				`export { default as DatePicker${pascal(slot)} } from './date-picker-${slot}.svelte';`
+			);
+		}
+	});
+
+	it('threads a per-part presets layer from the root to every part', () => {
+		const types = files['types.ts'];
+		expect(types).toContain('export interface DatePickerPresets extends BondPresetLayers {');
+		expect(types).toContain('presets?: DatePickerPresets | undefined;');
+		for (const slot of ['root', 'header', 'body'])
+			expect(types).toContain(`\t${slot}?: PresetLike;`);
+
+		const root = files['date-picker-root.svelte'];
+		expect(root).toContain('presets = undefined');
+		expect(root).toContain('get presets() {');
+		expect(root).toContain('layer: () => presets?.root');
+		expect(files['date-picker-header.svelte']).toContain(
+			'layer: () => datePicker.props.presets?.header'
+		);
+	});
+
+	it('names no API the Bond/Atom runtime deletion removed', () => {
+		for (const file of Object.values(files)) {
+			for (const gone of ['definePart', 'defineBond', 'useRoot', 'defineLeaf', 'Atom.preset']) {
+				expect(file).not.toContain(gone);
+			}
+		}
+		const source = readFileSync(join(ROOT, 'scripts/scaffold.mjs'), 'utf8');
+		for (const gone of ['definePart', 'defineBond', 'Atom.preset', 'Svelte Atoms']) {
+			expect(source).not.toContain(gone);
+		}
+	});
+});
+
+describe('scaffold — published barrel', () => {
+	it('re-exports the namespace, the types and each part by name', () => {
+		const barrel = planPublic('date-picker', 'root,header,body');
+		expect(barrel).toContain("export { DatePicker } from '$ixirjs/ui/components/date-picker';");
+		expect(barrel).toContain("export type * from '$ixirjs/ui/components/date-picker/types';");
+		for (const part of ['DatePickerRoot', 'DatePickerHeader', 'DatePickerBody']) {
+			expect(barrel).toContain(`\t${part}`);
+		}
+	});
+
+	it('gives a static module the namespace and types only', () => {
+		const barrel = planPublic('badge-lite', 'root', { static: true });
+		expect(barrel).toContain("export { BadgeLite } from '$ixirjs/ui/components/badge-lite';");
+		expect(barrel).not.toContain('BadgeLiteRoot');
+	});
+});
+
+describe('scaffold — lane triage', () => {
+	it('names one justified cascade entry per bonded part, keyed as the audit keys it', () => {
+		expect(laneTriageFor('date-picker', 'root,sub-title')).toEqual([
+			{
+				part: 'date-picker/date-picker-root.svelte',
+				preset: 'date-picker',
+				verdict: 'justified',
+				ref: 'docs/architecture/kernel-resolve.md#3',
+				note: 'family preset-layer slot (presets?.root) — layer reads the Bond'
+			},
+			{
+				part: 'date-picker/date-picker-sub-title.svelte',
+				preset: 'date-picker.sub-title',
+				verdict: 'justified',
+				ref: 'docs/architecture/kernel-resolve.md#3',
+				note: 'family preset-layer slot (presets?.subTitle) — layer reads the Bond'
+			}
+		]);
+	});
+
+	it('needs none for a static module, which declares no layer', () => {
+		expect(laneTriageFor('badge-lite', 'root', { static: true })).toEqual([]);
+		expect(planFamily('badge-lite', 'root', { static: true })['badge-lite.svelte']).not.toContain(
+			'layer:'
+		);
+	});
 });
 
 describe('scaffold — static module', () => {
@@ -195,6 +280,13 @@ describe('scaffold — static module', () => {
 		expect(files['badge-lite.svelte']).not.toContain('mergePresetProps');
 		expect(files['badge-lite.svelte']).not.toContain('{@render Kernel.render(');
 		expect(files['badge-lite.svelte']).toContain('{...el.attrs}');
+	});
+
+	it('types the literal element with PlainPartProps and imports nothing unused', () => {
+		const types = files['types.ts'];
+		expect(types).toContain("export type BadgeLiteProps = PlainPartProps<'div', Snippet> &");
+		expect(types).not.toContain('RenderProps');
+		expect(types).not.toContain('HtmlElementTagName');
 	});
 });
 
@@ -272,6 +364,10 @@ describe('scaffold — docs page', () => {
 	it('resolves preset keys the same way the family does', () => {
 		expect(docs['content.svelte']).toContain("presetKey: 'date-picker'");
 		expect(docs['content.svelte']).toContain("presetKey: 'date-picker.header'");
+	});
+
+	it('titles the page with the library name the other pages use', () => {
+		expect(docs['shared.ts']).toContain("title: 'DatePicker - IXIR UI'");
 	});
 
 	it('gives a static module one table and no compound markup', () => {

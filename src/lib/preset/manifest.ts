@@ -1,5 +1,13 @@
 // Generated/checked inventory of preset slots shipped by the component library.
-// Keep sorted. `manifest.spec.ts` verifies every statically-declared production fallback is present.
+// Keep sorted. `manifest.spec.ts` verifies every statically-declared production fallback is present,
+// and every `${bond.name}.<part>` key a popup profile resolves at runtime.
+// Deprecated keys, kept per ADR 0011 for presets that still set them: no shipped part resolves
+// `datagrid.sort-icon`, `layer`, `layer.inner`, `progress`, `root.portals`, `stepper.step`,
+// `stepper.step.body`, `stepper.step.content`. Card.Body resolves `card.body` as a layer over
+// its `card.content` base.
+// `date-picker.*` keys are what popup parts resolve under the DatePicker bond (`${bond.name}.<part>`);
+// the own parts of the family keep `datepicker.*`.
+// No comments inside the array: scaffold.mjs parses and rewrites it.
 export const BUILT_IN_PRESET_KEYS = [
 	'accordion',
 	'accordion.item',
@@ -53,7 +61,9 @@ export const BUILT_IN_PRESET_KEYS = [
 	'combobox.value',
 	'container',
 	'context-menu.content',
+	'context-menu.indicator',
 	'context-menu.item',
+	'context-menu.tail',
 	'context-menu.trigger',
 	'datagrid',
 	'datagrid.body',
@@ -64,6 +74,8 @@ export const BUILT_IN_PRESET_KEYS = [
 	'datagrid.header',
 	'datagrid.row',
 	'datagrid.sort-icon',
+	'date-picker.indicator',
+	'date-picker.tail',
 	'datepicker',
 	'datepicker.calendar',
 	'datepicker.header',
@@ -138,6 +150,7 @@ export const BUILT_IN_PRESET_KEYS = [
 	'popover-dialog.description',
 	'popover-dialog.footer',
 	'popover-dialog.header',
+	'popover-dialog.tail',
 	'popover-dialog.title',
 	'popover-dialog.trigger',
 	'popover.content',
@@ -170,6 +183,7 @@ export const BUILT_IN_PRESET_KEYS = [
 	'select.query',
 	'select.tail',
 	'select.trigger',
+	'select.value',
 	'shortcut',
 	'sidebar',
 	'sidebar.content',
@@ -204,11 +218,13 @@ export const BUILT_IN_PRESET_KEYS = [
 	'tabs.content',
 	'tabs.header',
 	'textarea',
+	'textarea.input',
 	'toast',
 	'toast.close',
 	'toast.description',
 	'toast.title',
 	'tooltip.content',
+	'tooltip.indicator',
 	'tooltip.tail',
 	'tooltip.trigger',
 	'tree',

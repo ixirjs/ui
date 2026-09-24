@@ -8,12 +8,16 @@ import { extractMotion, mergeMotionConfig } from './motion';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyVariantDefinition = VariantDefinition<any>;
 
-// Effective value for `key`: own props key wins (even undefined), else defaults — no spread.
+// Effective value for `key`: an override wins, then own props key (even undefined), else defaults —
+// no spread. `overrides` is a part's `variantProps()`, looked up ahead of the consumer's props so the
+// Kernel never copies the rest-props proxy into a merged object.
 function effectivePropValue(
 	props: Record<string, unknown>,
 	defaults: Record<string, unknown> | undefined,
-	key: string
+	key: string,
+	overrides: Record<string, unknown> | undefined
 ): unknown {
+	if (overrides !== undefined && Object.hasOwn(overrides, key)) return overrides[key];
 	if (Object.hasOwn(props, key)) return props[key];
 	if (defaults !== undefined && Object.hasOwn(defaults, key)) return defaults[key];
 	return undefined;
@@ -47,6 +51,34 @@ type VariantMemoEntry = {
 // definition, so no key cap is needed; only the per-definition bucket is capped.
 const variantMemo = new WeakMap<object, VariantMemoEntry[]>();
 const VARIANT_BUCKET_LIMIT = 8;
+
+const NO_KEYS: readonly string[] = Object.freeze([]);
+/** A variant map's own keys, reused across resolves while its key set is unchanged. */
+const variantKeysCache = new WeakMap<object, readonly string[]>();
+
+/**
+ * `Object.keys(variantMap)` without the per-resolve array: the cached keys are re-verified in order
+ * by an allocation-free `for…in`, so a map edited in place still yields its current keys (the memo
+ * below compares them and must see an added or removed axis).
+ */
+function variantKeysOf(map: object): readonly string[] {
+	const cached = variantKeysCache.get(map);
+	if (cached) {
+		let index = 0;
+		let same = true;
+		for (const key in map) {
+			if (!Object.hasOwn(map, key)) continue;
+			if (key !== cached[index++]) {
+				same = false;
+				break;
+			}
+		}
+		if (same && index === cached.length) return cached;
+	}
+	const keys = Object.keys(map);
+	variantKeysCache.set(map, keys);
+	return keys;
+}
 
 function scalarLike(value: unknown): boolean {
 	return (
@@ -110,12 +142,13 @@ function sameSlotContents(
 export function resolveVariants(
 	def: AnyVariantDefinition,
 	bond: Bond | null | undefined,
-	props: Record<string, unknown>
+	props: Record<string, unknown>,
+	overrides?: Record<string, unknown>
 ): ResolvedProps {
 	const { variants: variantMap, compounds, defaults, class: baseClass } = def;
 
 	const effectiveDefaults = defaults as Record<string, unknown> | undefined;
-	const variantKeys = Object.keys(variantMap ?? {});
+	const variantKeys = variantMap ? variantKeysOf(variantMap) : NO_KEYS;
 
 	// The memoized commit: Bondless, no compounds, and every slot it selects must be storable. Probe
 	// before materializing — a hit allocates nothing here, and a miss falls through cheaply.
@@ -131,7 +164,7 @@ export function resolveVariants(
 					const key = variantKeys[i] as string;
 					if (
 						hit.keys[i] !== key ||
-						effectivePropValue(props, effectiveDefaults, key) !== hit.values[i]
+						effectivePropValue(props, effectiveDefaults, key, overrides) !== hit.values[i]
 					) {
 						matched = false;
 						break;
@@ -173,7 +206,7 @@ export function resolveVariants(
 
 	if (variantMap) {
 		for (const key of variantKeys) {
-			const value = effectivePropValue(props, effectiveDefaults, key);
+			const value = effectivePropValue(props, effectiveDefaults, key, overrides);
 			if (value === undefined) continue;
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			const variantValue = (variantMap as any)[key]?.[value as string];
@@ -199,10 +232,10 @@ export function resolveVariants(
 	if (compounds?.length) {
 		for (const compound of compounds) {
 			const compoundClass = compound.class;
-			const conditionKeys = Object.keys(compound).filter((key) => key !== 'class');
 			let matches = true;
-			for (const key of conditionKeys) {
-				if (effectivePropValue(props, effectiveDefaults, key) !== compound[key]) {
+			for (const key in compound) {
+				if (key === 'class' || !Object.hasOwn(compound, key)) continue;
+				if (effectivePropValue(props, effectiveDefaults, key, overrides) !== compound[key]) {
 					matches = false;
 					break;
 				}
@@ -229,7 +262,7 @@ export function resolveVariants(
 		const propKeys: (string[] | undefined)[] = [];
 		const propVals: (unknown[] | undefined)[] = [];
 		for (const key of variantKeys) {
-			const value = effectivePropValue(props, effectiveDefaults, key);
+			const value = effectivePropValue(props, effectiveDefaults, key, overrides);
 			values.push(value);
 			if (value === undefined) {
 				slots.push(undefined);
@@ -386,7 +419,8 @@ export function mergeVariants(
 	presetDefaults: Record<string, any> | undefined,
 	localVariants: ResolvedProps | undefined,
 	bond: Bond | null | undefined,
-	props: Record<string, unknown>
+	props: Record<string, unknown>,
+	overrides?: Record<string, unknown>
 ): ResolvedProps | undefined {
 	if (!presetVariants && !localVariants) return undefined;
 
@@ -397,7 +431,7 @@ export function mergeVariants(
 			presetCompounds,
 			presetDefaults
 		);
-		return resolveVariants(variantDef, bond, props);
+		return resolveVariants(variantDef, bond, props, overrides);
 	}
 
 	if (!presetVariants && localVariants) return localVariants;
@@ -409,7 +443,7 @@ export function mergeVariants(
 		presetCompounds,
 		presetDefaults
 	);
-	const presetResolved = resolveVariants(presetVariantDef, bond, props);
+	const presetResolved = resolveVariants(presetVariantDef, bond, props, overrides);
 	// `localVariants` is guaranteed non-null in this branch.
 	const local = localVariants as ResolvedProps;
 

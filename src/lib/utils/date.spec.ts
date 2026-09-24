@@ -42,4 +42,11 @@ describe('local date kernel', () => {
 			format(sunday, 'iiiii')
 		]);
 	});
+
+	it('names months and weekdays through Intl when a locale is given', () => {
+		const sunday = new Date(2025, 0, 5);
+		expect(format(sunday, 'MM', 'fr-FR')).toBe('01');
+		expect(format(sunday, 'MMM', 'fr-FR')).toBe('janv.');
+		expect(format(sunday, 'iii', 'fr-FR')).toBe('dim.');
+	});
 });

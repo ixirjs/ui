@@ -1,4 +1,4 @@
-import type { BondStateProps } from '$lib/kernel/types';
+import type { BondStateProps } from '$ixirjs/ui/kernel/types';
 
 export interface StateChangeContext<B = never, E extends Event = Event> {
 	event?: E;

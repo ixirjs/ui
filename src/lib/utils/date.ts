@@ -93,11 +93,32 @@ const MONTH_SHORT = [
 const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const DAY_NARROW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
-/** Closed formatter for the four patterns used by the built-in Calendar. */
-export function format(value: Date, pattern: 'MM' | 'MMM' | 'iii' | 'iiiii'): string {
+const INTL_PATTERNS = {
+	MMM: { month: 'short' },
+	iii: { weekday: 'short' },
+	iiiii: { weekday: 'narrow' }
+} as const satisfies Record<string, Intl.DateTimeFormatOptions>;
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * Closed formatter for the four patterns used by the built-in Calendar. Without a `locale` it keeps
+ * the fixed English names; with one (BCP 47) the names come from `Intl.DateTimeFormat`, one cached
+ * formatter per locale and pattern.
+ */
+export function format(
+	value: Date,
+	pattern: 'MM' | 'MMM' | 'iii' | 'iiiii',
+	locale?: string | undefined
+): string {
+	if (pattern === 'MM') return String(value.getMonth() + 1).padStart(2, '0');
+	if (locale) {
+		const key = `${locale}|${pattern}`;
+		let formatter = formatters.get(key);
+		if (!formatter)
+			formatters.set(key, (formatter = new Intl.DateTimeFormat(locale, INTL_PATTERNS[pattern])));
+		return formatter.format(value);
+	}
 	switch (pattern) {
-		case 'MM':
-			return String(value.getMonth() + 1).padStart(2, '0');
 		case 'MMM':
 			return MONTH_SHORT[value.getMonth()]!;
 		case 'iii':

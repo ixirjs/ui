@@ -144,13 +144,18 @@ export default ts.config(
 						{
 							group: [
 								'$ixirjs/ui/authoring/*',
+								// Behaviour models come from the `$ixirjs/ui/capability` barrel, never a model file.
+								'$ixirjs/ui/capability/*',
 								// Everything under kernel/ EXCEPT `kernel/kernel.svelte`, the element seam every
 								// family authors through (kernel-authoring-audit.spec.ts). Listed by file, not as
 								// the directory: a directory pattern excludes its whole subtree and a negation
-								// cannot re-include beneath it.
-								'$ixirjs/ui/kernel/element.svelte',
+								// cannot re-include beneath it. `kernel/element` itself (the leaves' barrel) stays
+								// reachable for the `components/element` facade; its files do not.
+								'$ixirjs/ui/kernel/context',
+								'$ixirjs/ui/kernel/element/*',
 								'$ixirjs/ui/kernel/element-render.svelte',
 								'$ixirjs/ui/kernel/presentation.svelte',
+								'$ixirjs/ui/kernel/renderer.svelte',
 								'$ixirjs/ui/kernel/merge',
 								'$ixirjs/ui/kernel/snippet.svelte',
 								'$ixirjs/ui/kernel/types',

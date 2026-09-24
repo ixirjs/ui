@@ -189,10 +189,11 @@ run in the node project.
 context; and (8) cross-part ARIA names the element that actually rendered. Collapsible and Dialog
 are the canonical examples.
 
-**Adapter specs** — each strategy adapter (ClickTrigger, hoverTrigger,
-CloseOnEscape, ClearThenClose, TrappedFocus, FocusOnOpen, NoFocus) has a spec
-colocated next to its source file (e.g. `strategies/trigger.svelte.spec.ts`),
-fully decoupled from any bond.
+**Overlay behaviour** — the trigger, escape, dismiss and focus policies (`clickTrigger`,
+`hoverTrigger`, `closeOnEscape`, `useOutsidePress`, `useFocusRestore`, `useModal`, …) are plain
+functions over the overlay state in `components/overlay/behavior.svelte.ts`. They have no specs of
+their own; the overlay families' browser specs (e.g. `popover/popover-atom.svelte.spec.ts`) assert
+them through rendered outcomes.
 
 ## Other deep modules
 

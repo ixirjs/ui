@@ -16,9 +16,9 @@ function withoutPreset(value: string): string {
 /**
  * Resolved merges, keyed on the class array's FIRST entry.
  *
- * The class-only lane has been cached since it existed — `plan.defaultClass` is resolved once per
- * plan, `finalClasses` holds the rest per (plan, preset entry). The rich lane had no cache at any
- * level, so every `Kernel.element` part re-ran the whole merge per instance: class merging is
+ * The static lane serves its class from a frozen per-(record, base class) object
+ * (`kernel.svelte.ts` `getStaticBase`). The generic branch had no cache at any level, so every
+ * `Kernel.element` part re-ran the whole merge per instance: class merging is
  * **8.0% of datagrid SSR self time against 1.4% on card**, and the delta is entirely lane. A grid
  * pays it rows times cells.
  *
@@ -31,14 +31,14 @@ function withoutPreset(value: string): string {
  * value-keyed string memo reproduces the cost one frame higher and measures as a wash.
  *
  * So the key is `userClass[0]`, a module-level literal at every hot call site (`datagrid` cell and
- * row, `button`, and `KernelNode.elementConfig`'s `plan.class`) and therefore already interned with
- * a cached hash. Past the probe everything is `===`; nothing here ever hashes.
+ * row, `button`, every part's `spec.class`) and therefore already interned with a cached hash.
+ * Past the probe everything is `===`; nothing here ever hashes.
  *
  * Entries snapshot their inputs and compare element-wise, never by array reference, so a caller
  * that mutates a reference-stable array in place still misses. Anything that is not a flat array of
  * strings — nested arrays, clsx's object form, class functions — is never stored, so a live bond
- * read can never be served from here. The preset factory itself runs upstream, in
- * `resolvePresentation`'s `resolveEntry`, and is untouched by this cache.
+ * read can never be served from here. The preset factory itself runs upstream, in the Kernel's
+ * `#resolve()`, and is untouched by this cache.
  */
 type MergedClass = {
 	user: readonly unknown[];
@@ -58,8 +58,30 @@ type MergedClass = {
 const BORDER_DEFAULT = 'border-border';
 
 const merged = new Map<string, MergedClass[]>();
+/** Empty-base-class merges, keyed on the preset class: by reference for an array, by value otherwise. */
+const emptyByRef = new WeakMap<object, MergedClass[]>();
+const emptyByValue = new Map<unknown, MergedClass[]>();
 const KEY_LIMIT = 512;
 const BUCKET_LIMIT = 8;
+
+function bucketFor(first: string, presetClass: unknown): MergedClass[] | undefined {
+	if (first !== '') return merged.get(first);
+	return presetClass !== null && typeof presetClass === 'object'
+		? emptyByRef.get(presetClass)
+		: emptyByValue.get(presetClass);
+}
+
+function storeBucket(first: string, presetClass: unknown, bucket: MergedClass[]): void {
+	if (first !== '') {
+		if (merged.size >= KEY_LIMIT) merged.clear();
+		merged.set(first, bucket);
+	} else if (presetClass !== null && typeof presetClass === 'object') {
+		emptyByRef.set(presetClass, bucket);
+	} else {
+		if (emptyByValue.size >= KEY_LIMIT) emptyByValue.clear();
+		emptyByValue.set(presetClass, bucket);
+	}
+}
 
 /** Storable: a string, nothing, or a flat array of those. Anything else is recomputed forever. */
 function storable(value: unknown): boolean {
@@ -106,13 +128,15 @@ export function mergeClassesWithPreset(
 
 	if (Array.isArray(userClass)) {
 		const first = userClass[0];
-		// `''` is deliberately not a key. Roughly 25 plans declare an empty base class, so they would
-		// all share one bucket and the scan would cost more than the merge it replaces.
-		if (typeof first !== 'string' || first === '') {
+		if (typeof first !== 'string') {
 			return mergeClassesWithPreset(clsx(userClass as never[]), presetClass, variantClass, border);
 		}
 
-		const bucket = merged.get(first);
+		// `''` is not a key into `merged`: the ~25 parts declaring an empty base class would all share
+		// one bucket and the scan would cost more than the merge it replaces. They key on the preset
+		// class instead — a frozen record's array by reference, a string by value — which is what
+		// tells them apart.
+		const bucket = bucketFor(first, presetClass);
 		if (bucket) {
 			// `user` first: it is the axis that discriminates within a bucket, and it bails on the
 			// first differing element.
@@ -140,7 +164,8 @@ export function mergeClassesWithPreset(
 		const room = bucket === undefined || bucket.length < BUCKET_LIMIT;
 		// L2: a consumer class riding along in `userClass` (anything after the last `$preset`) makes
 		// the array a fresh shape almost every call — storing it fills the bucket with one-shot junk
-		// that is scanned and missed forever. `mergePresetClasses` never passes such an array; this
+		// that is scanned and missed forever. The Kernel never passes such an array (it layers the
+		// consumer's class on afterwards with `withConsumerClass`); this
 		// guard only protects a caller that still does.
 		const hasConsumerTail = userClass[userClass.length - 1] !== PLACEHOLDER;
 		if (
@@ -161,8 +186,7 @@ export function mergeClassesWithPreset(
 			// class with a computed tail would otherwise grow one bucket without bound and scan it
 			// linearly on every call. Raise either only against a profile.
 			if (bucket === undefined) {
-				if (merged.size >= KEY_LIMIT) merged.clear();
-				merged.set(first, [entry]);
+				storeBucket(first, presetClass, [entry]);
 			} else {
 				bucket.push(entry);
 			}
@@ -189,6 +213,9 @@ export function containsPlaceholder(value: unknown): boolean {
 }
 
 /**
+ * @deprecated Kernel-internal alias of {@link mergeClassesWithPreset}; the Kernel no longer calls it.
+ * Kept because it is in the published declaration baseline — removal needs a reviewed decision.
+ *
  * L2 — the stable axis only. `base` is `[spec.class, ownClass?, '$preset']`, built without the
  * consumer's class, so it is either reference-stable (the common part, no own class) or content-
  * stable across a broad-update tick (an own state class rebuilt each call but equal in value) — the
@@ -207,13 +234,15 @@ export function mergePresetClasses(
 /**
  * Layers the consumer's class on top of a stable merge — one `cn()`, the same cost shadcn's own
  * call site pays, and nothing is ever stored for it: a changing consumer class can no longer evict
- * or pollute the bucket `mergePresetClasses` fills.
+ * or pollute the bucket `mergeClassesWithPreset` fills.
  */
 export function withConsumerClass(merged: string, consumerClass: ClassValue | undefined): string {
 	return consumerClass ? cn(merged, consumerClass) : merged;
 }
 
-/** Test-only: the bucket size for a stable-axis key, to pin that a changing consumer class no
+/** @deprecated Test-only; not part of the supported surface (listed in the declaration baseline).
+ *
+ * The bucket size for a stable-axis key, to pin that a changing consumer class no
  * longer grows it. */
 export function __memoSizeForTests(first: string): number {
 	return merged.get(first)?.length ?? 0;

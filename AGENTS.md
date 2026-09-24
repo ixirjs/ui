@@ -240,8 +240,10 @@ bytes** and **12 to 9 hydration anchors**. `docs/research/nesting-component-vs-s
 has the model; `{...spread}` into a component costs +165% on SSR and +451% on a targeted client
 update against explicit props.
 
-The shared presentation moves into a helper both sides call — `components/list/item-class.ts` exports
-`LIST_ITEM_AS` and `listItemClass(own, klass)` — so the class string still exists once. **Keep the
+The shared presentation moves into a module both sides import — `components/list/item-class.ts` exports
+`LIST_ITEM_AS`, `LIST_ITEM_CLASS` (passed as the part's `class`) and `declaresMotion(props)` (asked
+once at init so only an item that declares motion takes the motion leaf) — so the class string still
+exists once. **Keep the
 preset expression verbatim** when doing it: waking a dead fallback is a silent restyle
 (`list.item` is `px-4 py-3` against `select.item`'s `px-2 py-1.5`).
 
@@ -294,6 +296,10 @@ out-of-union value. Note aliases that merely re-point at another family's interf
 
 ## Svelte 5 runes traps (these have bitten us)
 
+- **`onDestroy` is not cheaper than a teardown `$effect`.** In Svelte 5.56 it is
+  `onMount(() => () => untrack(fn))` — still one effect per instance on the client — and it also
+  runs on the server after the render completes. Don't swap `$effect(() => release)` for it to save
+  a per-item effect; pick it only when a server-side release is wanted.
 - **A lazy collection inside a `$derived` poisons tracking.** If a class lazily creates a
   `collection()`, touch it eagerly in the constructor (`void this.rows`) so the dependency is
   established outside the derived.

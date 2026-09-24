@@ -23,6 +23,7 @@ export default defineConfig({
 		// component's HTML virtual module, not the exports emitted by the Svelte compiler.
 		// The browser dependencies we want pre-bundled are already explicit below.
 		noDiscovery: true,
-		include: ['clsx', 'tailwind-merge', 'es-toolkit', 'date-fns']
+		// The library's runtime dependencies (package.json `dependencies`).
+		include: ['cn', '@floating-ui/dom', 'esm-env']
 	}
 });

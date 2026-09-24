@@ -1,10 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-	mergeAttributeLayer,
-	mergeHandlerLayer,
-	mergeSpreadProps,
-	type AtomAttachment
-} from './merge';
+import { mergeSpreadProps, type AtomAttachment } from './merge';
 
 function event() {
 	return {
@@ -19,7 +14,7 @@ describe('bond merge rules - attributes', () => {
 	it('keeps the generated id for internal layers but lets user props override it', () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-		const internal = mergeAttributeLayer(
+		const internal = mergeSpreadProps(
 			{ id: 'generated-id' },
 			{ id: 'capability-id' },
 			{ source: 'test atom' }
@@ -33,7 +28,7 @@ describe('bond merge rules - attributes', () => {
 	});
 
 	it('merges classes and styles with later style properties winning', () => {
-		const merged = mergeAttributeLayer(
+		const merged = mergeSpreadProps(
 			{
 				class: ['root', false, 'enabled'],
 				style: 'color: red; --gap: 2px;'
@@ -51,7 +46,7 @@ describe('bond merge rules - attributes', () => {
 	it('warns on conflicting data and unsafe aria values while merging safe aria token lists', () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-		const merged = mergeAttributeLayer(
+		const merged = mergeSpreadProps(
 			{
 				'data-state': 'closed',
 				'aria-expanded': false,
@@ -75,7 +70,7 @@ describe('bond merge rules - attributes', () => {
 	it('treats role as exclusive and disabled/inert/hidden as true-wins', () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-		const merged = mergeAttributeLayer(
+		const merged = mergeSpreadProps(
 			{ role: 'button', disabled: true, inert: false, hidden: undefined },
 			{ role: 'tab', disabled: false, inert: '', hidden: false }
 		);
@@ -92,7 +87,7 @@ describe('bond merge rules - attributes', () => {
 describe('bond merge rules - handlers', () => {
 	it('composes internal handlers after the base handler and skips internal work when default is prevented', () => {
 		const order: string[] = [];
-		const merged = mergeHandlerLayer(
+		const merged = mergeSpreadProps(
 			{
 				onclick: (ev: ReturnType<typeof event>) => {
 					order.push('base');

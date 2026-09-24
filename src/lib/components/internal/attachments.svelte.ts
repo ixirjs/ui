@@ -18,6 +18,10 @@ export function createBondAttachment<B>(context: BondContext<B>): BondAttachment
 	};
 }
 
+/**
+ * @deprecated No caller in the library. Kept only because it ships in the API baseline; removal
+ * needs a reviewed decision (docs/api/README.md). Use `createBondAttachment` per context instead.
+ */
 export function createBondTupleAttachment<const Contexts extends readonly BondContext<unknown>[]>(
 	contexts: Contexts
 ) {

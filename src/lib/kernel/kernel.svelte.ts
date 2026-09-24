@@ -28,7 +28,7 @@
  * decided once at init anyway (tag, renderer, motion), so binding it once loses nothing and
  * makes a dispatching part cost exactly what a literal one does.
  */
-import { getContext, setContext, untrack } from 'svelte';
+import { untrack } from 'svelte';
 import { BROWSER, DEV } from 'esm-env';
 import type { ClassValue } from 'svelte/elements';
 import type { Snippet } from 'svelte';
@@ -48,19 +48,24 @@ import {
 	type ElementMotion,
 	type ElementMotionOptions
 } from '$ixirjs/ui/kernel/element/use-element-motion.svelte';
-import { mergeSpreadProps, composeHandlers, EMPTY as EMPTY_SHARED } from '$ixirjs/ui/kernel/merge';
+import { mergeSpreadProps, EMPTY as EMPTY_SHARED } from '$ixirjs/ui/kernel/merge';
 import {
-	mergeClassesWithPreset,
-	mergePresetClasses,
-	withConsumerClass,
-	containsPlaceholder
-} from './resolve/classes';
+	claimId,
+	compose,
+	context,
+	id,
+	isKernelContextHandle,
+	USER_LAYER,
+	type KernelContext
+} from './context';
+import { mergeClassesWithPreset, withConsumerClass, containsPlaceholder } from './resolve/classes';
 import {
 	resolvePreset as toRecord,
 	preparePresetEntry,
 	type PreparedPresetEntry
 } from './resolve/preset';
 import { mergeVariants, resolveLocalVariants } from './resolve/variants';
+import { VARIANT_DEF_TAG } from '$ixirjs/ui/utils';
 import { resolveConsumedVariantKeys, resolvePresetLayer } from './resolve/resolvers';
 import { simpleRecord } from './resolve/default-record';
 import { extractMotion, resolveMotionLayers } from './resolve/motion';
@@ -147,14 +152,6 @@ export type KernelElement = {
 };
 
 const NO_MOTION: object = Object.freeze({});
-const USER_LAYER = Object.freeze({ nextIsUser: true });
-
-/** Private brand on the object `Kernel.context()` returns — how `resolveState` tells a context
- * HANDLE apart from a Bond passed directly, without duck-typing on `.get`. */
-const KERNEL_CONTEXT = Symbol('kernel-context-handle');
-function isKernelContextHandle(value: unknown): value is KernelContext<unknown> {
-	return typeof value === 'object' && value !== null && (value as never)[KERNEL_CONTEXT] === true;
-}
 
 /**
  * L4: a context handle in `spec.state` costs a `getContext` only when something will read it.
@@ -207,9 +204,22 @@ function consumerAttrs(
 }
 
 /**
+ * The consumer's `presetLayer`, when it adds anything over the part's own layer. A part that already
+ * forwards the prop as its `layer` (`layer: () => restProps.presetLayer`) hands the same reference,
+ * which must not apply twice.
+ */
+function consumerLayerOf(
+	partLayer: PresetLike | undefined,
+	consumer: Record<string, unknown> | undefined
+): PresetLike | undefined {
+	const layer = consumer?.presetLayer as PresetLike | undefined;
+	return layer === partLayer ? undefined : layer;
+}
+
+/**
  * The DOM attributes a resolved variant publishes (`{ class: 'is-primary', 'data-variant': 'primary' }`).
- * `resolveVariants` spreads them flat beside `class`/`motion`, so they are lifted by exclusion — the
- * same skip sets `fold.ts` applies on the old lane. `undefined` when the variant set none.
+ * `resolveVariants` spreads them flat beside `class`/`motion`, so they are lifted by exclusion with
+ * the same skip sets `resolve/fold.ts` uses. `undefined` when the variant set none.
  */
 function variantAttributes(variant: Record<string, unknown>): Record<string, unknown> | undefined {
 	let out: Record<string, unknown> | undefined;
@@ -261,7 +271,7 @@ function getStaticBase(
 	const hit = byClass.get(klass);
 	if (hit) return hit;
 	const built = Object.freeze({
-		class: mergePresetClasses(userBase, recordValue.class, undefined, true),
+		class: mergeClassesWithPreset(userBase, recordValue.class, undefined, true),
 		...(recordValue.attrs as Record<string, unknown> | undefined)
 	});
 	byClass.set(klass, built);
@@ -276,15 +286,21 @@ function entryFor(
 	return key === undefined ? undefined : installed?.[key];
 }
 
+/** What a part resolves to when no preset entry exists for it (no preset installed, or no key):
+ * the same output as no record at all, but a static one — so such a part takes the static lane. */
+const NO_RECORD: PresetEntryRecord = Object.freeze({});
+
 function staticRecordFor(
 	key: PresetModuleName | undefined,
 	entry: PresetEntry | undefined
 ): PresetEntryRecord | undefined {
-	return entry === undefined || key === undefined
-		? undefined
-		: typeof entry !== 'function'
-			? toRecord(entry)
-			: simpleRecord(entry, key);
+	return entry === undefined
+		? NO_RECORD
+		: key === undefined
+			? undefined
+			: typeof entry !== 'function'
+				? toRecord(entry)
+				: simpleRecord(entry, key);
 }
 
 /** What the init-time key scan answers, whichever iteration strategy produced it. */
@@ -294,66 +310,82 @@ type InitFlags = {
 	variantsProp: boolean;
 	livePreset: boolean;
 	defaultsProp: boolean;
+	presetLayer: boolean;
 };
 
-function scanFlags(
-	oninit: boolean,
-	motionKey: boolean,
-	variantsProp: boolean,
-	livePreset: boolean,
-	defaultsProp: boolean
-) {
-	return { oninit, motionKey, variantsProp, livePreset, defaultsProp };
+/** The one classification both platform scans share: which init fact, if any, `key` answers. */
+function classifyInitKey(flags: InitFlags, key: string | symbol): void {
+	if (key === 'oninit') flags.oninit = true;
+	else if (
+		key === 'motion' ||
+		key === 'initial' ||
+		key === 'enter' ||
+		key === 'exit' ||
+		key === 'animate'
+	)
+		flags.motionKey = true;
+	else if (key === 'variants') flags.variantsProp = true;
+	else if (key === 'preset') flags.livePreset = true;
+	else if (key === 'defaults') flags.defaultsProp = true;
+	else if (key === 'presetLayer') flags.presetLayer = true;
+}
+
+function noFlags(): InitFlags {
+	return {
+		oninit: false,
+		motionKey: false,
+		variantsProp: false,
+		livePreset: false,
+		defaultsProp: false,
+		presetLayer: false
+	};
 }
 
 /** Server: `props()` is a plain object (`rest_props` in `svelte/internal/server`), so a `for…in`
  * needs no proxy `ownKeys` trap — cheaper than `Reflect.ownKeys` for the same answer. */
 function scanInitKeysPlain(obj: Record<string, unknown>): InitFlags {
-	let oninit = false,
-		motionKey = false,
-		variantsProp = false,
-		livePreset = false,
-		defaultsProp = false;
-	for (const key in obj) {
-		if (key === 'oninit') oninit = true;
-		else if (
-			key === 'motion' ||
-			key === 'initial' ||
-			key === 'enter' ||
-			key === 'exit' ||
-			key === 'animate'
-		)
-			motionKey = true;
-		else if (key === 'variants') variantsProp = true;
-		else if (key === 'preset') livePreset = true;
-		else if (key === 'defaults') defaultsProp = true;
-	}
-	return scanFlags(oninit, motionKey, variantsProp, livePreset, defaultsProp);
+	const flags = noFlags();
+	for (const key in obj) classifyInitKey(flags, key);
+	return flags;
 }
 
 /** Client: `props()` is a proxy, so ONE `Reflect.ownKeys` (strings and symbols in one pass, same
  * order) beats a `for…in` plus `Object.getOwnPropertySymbols`. */
 function scanInitKeysProxy(obj: Record<string | symbol, unknown>): InitFlags {
-	let oninit = false,
-		motionKey = false,
-		variantsProp = false,
-		livePreset = false,
-		defaultsProp = false;
-	for (const key of Reflect.ownKeys(obj)) {
-		if (key === 'oninit') oninit = true;
-		else if (
-			key === 'motion' ||
-			key === 'initial' ||
-			key === 'enter' ||
-			key === 'exit' ||
-			key === 'animate'
-		)
-			motionKey = true;
-		else if (key === 'variants') variantsProp = true;
-		else if (key === 'preset') livePreset = true;
-		else if (key === 'defaults') defaultsProp = true;
-	}
-	return scanFlags(oninit, motionKey, variantsProp, livePreset, defaultsProp);
+	const flags = noFlags();
+	for (const key of Reflect.ownKeys(obj)) classifyInitKey(flags, key);
+	return flags;
+}
+
+/**
+ * A resolved layer that adds nothing `#resolve()` applies — no class, no attrs. Its motion was
+ * folded at init (`motionLayers`), so it does not decide the lane.
+ */
+function isInertLayer(layer: PresetEntryRecord | undefined): boolean {
+	if (layer === undefined) return true;
+	const klass = layer.class as unknown;
+	if (klass && !(Array.isArray(klass) && klass.length === 0)) return false;
+	const attrs = layer.attrs as Record<string, unknown> | undefined;
+	if (attrs) for (const _ in attrs) return false;
+	return true;
+}
+
+/**
+ * A tagged local definition (`defineVariants(config)`) unwrapped to its definition object — a
+ * function `config` is called with the Bond ONCE per resolve, so the variant resolve and the
+ * consumed-key scan (`resolveConsumedVariantKeys`) share one result instead of invoking it twice.
+ * An untagged function or a plain definition is returned as-is.
+ */
+function unwrapLocalVariants(variants: unknown, bond: unknown): unknown {
+	if (typeof variants !== 'function' || !(VARIANT_DEF_TAG in variants)) return variants;
+	const config = (variants as unknown as Record<symbol, unknown>)[VARIANT_DEF_TAG as never];
+	return typeof config === 'function' ? config(bond) : config;
+}
+
+/** Whether any motion layer yields something (`null` counts: it disables a phase). No closure. */
+function yieldsMotion(layers: readonly unknown[]): boolean {
+	for (let i = 0; i < layers.length; i++) if (layers[i] !== undefined) return true;
+	return false;
 }
 
 /** 0 = no own attrs, 1 = constant object, 2 = thunk (reads Bond state). */
@@ -417,6 +449,7 @@ function element(props: () => Record<string, unknown>, spec: ElementSpec): Kerne
 		!!staticRecordValue?.compounds ||
 		flags.variantsProp ||
 		flags.livePreset ||
+		flags.presetLayer ||
 		flags.oninit;
 	const state = resolveState(spec, needsState);
 	const initialRecord =
@@ -427,13 +460,14 @@ function element(props: () => Record<string, unknown>, spec: ElementSpec): Kerne
 				: toRecord(initialEntry({ bond: state } as never))
 			: undefined);
 	// L1: a static preset entry — resolved once above, from a non-function entry or a cached
-	// `simpleRecord` hit, never a fresh call — with no layer, no `variantProps`, and no
-	// variants/compounds of its OWN (a consumer-local `variants` prop still routes through the
-	// generic branch inside `#resolve()`, checked there since it can change reactively). `#resolve()`
-	// reuses `staticRecordValue` instead of probing the registry a second time.
+	// `simpleRecord` hit, never a fresh call — with no `variantProps` and no variants/compounds of
+	// its OWN. A declared `layer` does not disqualify it: most layers are an optional family slot
+	// (`bond.props.presets?.body`) that is unset, so `#resolve()` reads the thunk (tracked) and stays
+	// on the static lane while it yields `undefined`. A consumer-local `variants` prop still routes
+	// through the generic branch inside `#resolve()`, checked there since it can change reactively.
+	// `#resolve()` reuses `staticRecordValue` instead of probing the registry a second time.
 	const staticEntry =
 		staticRecordValue !== undefined &&
-		!spec.layer &&
 		!spec.variantProps &&
 		!staticRecordValue.variants &&
 		!staticRecordValue.compounds;
@@ -486,15 +520,20 @@ function element(props: () => Record<string, unknown>, spec: ElementSpec): Kerne
 	// "Declared" is what the layers YIELD at init, not whether a thunk exists: a part that always
 	// passes a layer, or `defaults` holding only attributes, must not take the motion render path.
 	const motionLayers = (): (Motion<never> | null | undefined)[] => {
+		const partLayer = spec.layer?.();
+		const extraLayer = consumerLayerOf(partLayer, flags.presetLayer ? props() : undefined);
 		const layers = [
 			presetMotion as Motion<never> | undefined,
-			spec.layer
-				? (resolvePresetLayer(spec.layer(), state as never)?.motion as Motion<never> | undefined)
+			partLayer
+				? (resolvePresetLayer(partLayer, state as never)?.motion as Motion<never> | undefined)
+				: undefined,
+			extraLayer
+				? (resolvePresetLayer(extraLayer, state as never)?.motion as Motion<never> | undefined)
 				: undefined,
 			spec.motion?.(),
 			consumerMotion?.() as Motion<never> | null | undefined
 		];
-		if (layers.some((layer) => layer !== undefined)) return layers;
+		if (yieldsMotion(layers)) return layers;
 		return [
 			spec.defaultMotion?.(),
 			flags.defaultsProp
@@ -510,9 +549,10 @@ function element(props: () => Record<string, unknown>, spec: ElementSpec): Kerne
 			flags.defaultsProp ||
 			presetMotion ||
 			spec.layer ||
+			flags.presetLayer ||
 			spec.motion ||
 			consumerMotion) &&
-		untrack(() => motionLayers().some((layer) => layer !== undefined))
+		untrack(() => yieldsMotion(motionLayers()))
 			? () => resolveMotionLayers<never>(motionLayers())
 			: undefined;
 	const effectiveSpec: ElementSpec =
@@ -650,7 +690,7 @@ class Handle implements KernelElement {
 	#ownMerged(ownClass: string): string {
 		let hit = this.#ownMergedCache?.get(ownClass);
 		if (hit !== undefined) return hit;
-		hit = mergePresetClasses(
+		hit = mergeClassesWithPreset(
 			[this.#spec.class, ownClass, '$preset'],
 			this.#staticRecordValue!.class,
 			undefined,
@@ -675,7 +715,13 @@ class Handle implements KernelElement {
 		// The static fast path only applies while the consumer hasn't rerouted the preset key —
 		// `staticEntry` was classified against `spec.preset`, so a live `preset` prop (rare; only a
 		// generic seam probe exercises it) falls straight through to the generic branch below.
-		const useStatic = this.#staticEntry && key === spec.preset;
+		// A declared layer is read here, inside the memo, so a slot set later re-routes the part: it
+		// stays on the static lane only while the layer yields nothing it would apply — `undefined`,
+		// or an empty record (a preset's unstyled `card.body` slot).
+		const partLayer = spec.layer?.();
+		const layer =
+			partLayer === undefined ? undefined : resolvePresetLayer(partLayer, state as never);
+		const useStatic = this.#staticEntry && key === spec.preset && isInertLayer(layer);
 		let record: PresetEntryRecord | undefined;
 		if (useStatic) {
 			record = this.#staticRecordValue;
@@ -702,7 +748,12 @@ class Handle implements KernelElement {
 		// A consumer class carrying its own `$preset` sentinel, or a non-string own class, still
 		// needs the array merge and falls through. Key order matches the generic build exactly:
 		// `class`, preset attrs, then the part's own keys minus `class`.
-		if (useStatic && consumer.variants === undefined && consumer.defaults === undefined) {
+		if (
+			useStatic &&
+			consumer.variants === undefined &&
+			consumer.defaults === undefined &&
+			consumer.presetLayer === undefined
+		) {
 			const consumerClass = consumer.class as ClassValue | undefined;
 			const ownClass = own !== undefined ? own.class : undefined;
 			if (
@@ -721,15 +772,25 @@ class Handle implements KernelElement {
 				} else {
 					base = { ...this.#staticBase, class: klass };
 					for (const k in own) if (k !== 'class') base[k] = own[k];
+					// `for…in` skips symbols, and own attrs may carry a symbol-keyed attachment (an
+					// `animate` driver riding the spread). Attachments never render on the server, and a
+					// second object spread here measured +10-24% SSR on attr-heavy parts, so only the
+					// client copies them.
+					if (BROWSER)
+						for (const k of Object.getOwnPropertySymbols(own))
+							base[k] = (own as Record<symbol, unknown>)[k];
 				}
 				return mergeSpreadProps(base, consumerAttrs(consumer, undefined), USER_LAYER);
 			}
 		}
 		// Variants: the preset's, a consumer-local definition, or both — selected by `variantProps`
 		// and the consumer's own props, whose selector keys then stay off the DOM.
-		const local = consumer.variants
-			? resolveLocalVariants(consumer.variants, state as never, consumer)
-			: undefined;
+		// A tagged local definition's function config runs once here, shared by the resolve and the
+		// consumed-key scan below.
+		const localDef = consumer.variants ? unwrapLocalVariants(consumer.variants, state) : undefined;
+		const local = localDef ? resolveLocalVariants(localDef, state as never, consumer) : undefined;
+		// `variantProps` is a lookup layer ahead of the consumer's props — never spread together with
+		// the rest-props proxy inside this derived.
 		const variant =
 			record?.variants || record?.compounds || local
 				? mergeVariants(
@@ -739,11 +800,14 @@ class Handle implements KernelElement {
 						record?.defaults,
 						local,
 						null,
-						spec.variantProps ? { ...consumer, ...spec.variantProps() } : consumer
+						consumer,
+						spec.variantProps?.()
 					)
 				: undefined;
-		const consumed = resolveConsumedVariantKeys(record, consumer.variants as never, undefined);
-		const layer = resolvePresetLayer(spec.layer?.(), state as never);
+		const consumed = resolveConsumedVariantKeys(record, localDef as never, undefined);
+		// The part's family layer (resolved above), then the consumer's `presetLayer` on top (consumer wins).
+		const extraLayer = consumerLayerOf(partLayer, consumer);
+		const consumerLayer = extraLayer ? resolvePresetLayer(extraLayer, state as never) : undefined;
 		// A part's own `class` (state classes: disabled, selected) sits after its base and before the
 		// preset and the consumer's class, which is where `beforePreset` used to put it. Strings only:
 		// the class memo caches flat string arrays. The key leaves the attribute object either way,
@@ -756,9 +820,13 @@ class Handle implements KernelElement {
 		}
 		const consumerClass = consumer.class as ClassValue | undefined;
 		const user = ownClass ? [spec.class, ownClass, '$preset'] : this.#userBase;
-		const layerVariantClass = layer?.class
-			? [variant?.class as ClassValue, layer.class]
-			: (variant?.class as ClassValue | undefined);
+		// Same shape as before a consumer layer existed when there is none, so the class memo sees
+		// exactly what it always has.
+		const layerVariantClass = consumerLayer?.class
+			? [variant?.class as ClassValue, layer?.class, consumerLayer.class]
+			: layer?.class
+				? [variant?.class as ClassValue, layer.class]
+				: (variant?.class as ClassValue | undefined);
 		const presetClassForMerge = variant ? undefined : record?.class;
 		// L2: the consumer's class is deliberately NOT in `user` -- the array the class memo keys and
 		// compares on. A broad update rewrites `consumerClass` every tick, and folding it in here made
@@ -782,7 +850,7 @@ class Handle implements KernelElement {
 					true
 				)
 			: withConsumerClass(
-					mergePresetClasses(user, presetClassForMerge, layerVariantClass, true),
+					mergeClassesWithPreset(user, presetClassForMerge, layerVariantClass, true),
 					consumerClass
 				);
 		const presetAttrs = record?.attrs as Record<string, unknown> | undefined;
@@ -790,6 +858,7 @@ class Handle implements KernelElement {
 			? variantAttributes(variant as Record<string, unknown>)
 			: undefined;
 		const layerAttrs = layer?.attrs as Record<string, unknown> | undefined;
+		const consumerLayerAttrs = consumerLayer?.attrs as Record<string, unknown> | undefined;
 		// `class` first, then the preset's, the variant's, the layer's and the part's own attributes,
 		// then the consumer's: one object, in the order the element renders them. `defaults` are
 		// author-supplied attributes with the LOWEST precedence: the preset, the variant, the layer,
@@ -805,6 +874,7 @@ class Handle implements KernelElement {
 		if (presetAttrs) Object.assign(base, presetAttrs);
 		if (variantAttrs) Object.assign(base, variantAttrs);
 		if (layerAttrs) Object.assign(base, layerAttrs);
+		if (consumerLayerAttrs) Object.assign(base, consumerLayerAttrs);
 		if (own) Object.assign(base, own);
 		return mergeSpreadProps(base, consumerAttrs(consumer, consumed), USER_LAYER);
 	}
@@ -916,83 +986,6 @@ function render(el: KernelElement): Branch {
 	return branchForMode(el.mode()) as unknown as Branch;
 }
 
-// ─── Context ───────────────────────────────────────────────────────────────────────────────────
-
-export type KernelContext<T> = {
-	/** The canonical context key (`@ixirjs/context/<name>`), for tests that seed a context map. */
-	readonly key: string;
-	share(value: T): T;
-	get(): T | undefined;
-	/** `get`, but `undefined` outside component init too — for objects built programmatically. */
-	getOptional(): T | undefined;
-	getOrThrow(message?: string): T;
-};
-
-/** A family's context: canonical key, one `share` at the root, `get` in every part. */
-function context<T>(name: string): KernelContext<T> {
-	const key = `@ixirjs/context/${name}`;
-	return {
-		key,
-		[KERNEL_CONTEXT]: true,
-		share(value) {
-			setContext(key, value);
-			return value;
-		},
-		get() {
-			return getContext<T | undefined>(key);
-		},
-		getOptional() {
-			try {
-				return getContext<T | undefined>(key);
-			} catch {
-				return undefined;
-			}
-		},
-		getOrThrow(message) {
-			const value = getContext<T | undefined>(key);
-			if (value === undefined) throw new Error(message ?? `[ixirjs] "${name}" context is missing.`);
-			return value;
-		}
-	} as KernelContext<T>;
-}
-
-// ─── Small things every family needs ────────────────────────────────────────────────────────────
-
-/** An SSR-deterministic element id: `${part}-${seed}`, the seed being the root's `$props.id()`. */
-function id(seed: string, part: string): string {
-	return `${part}-${seed}`;
-}
-
-/**
- * The same id, made unique when a part renders more than once under one family.
- *
- * Ids derive from the family's seed, so two `<Dialog.Header>`s under one root would otherwise
- * render `dialog-header-s1` twice — invalid HTML, and whichever one `aria-labelledby` names wins by
- * document order rather than by intent. The first instance keeps the canonical id (every cross-part
- * reference already points at it); later ones take the lowest free suffix. The slot is RELEASED on
- * teardown, so a part inside an `{#if}` reclaims its own id instead of drifting on every toggle.
- *
- * Deterministic across SSR and hydration: both passes initialise parts in document order, and the
- * server has no teardown to release anything.
- */
-const idSlots = new WeakMap<object, Map<string, Set<number>>>();
-function claimId(owner: object, seed: string, part: string): { id: string; release: () => void } {
-	let byPart = idSlots.get(owner);
-	if (!byPart) idSlots.set(owner, (byPart = new Map()));
-	let used = byPart.get(part);
-	if (!used) byPart.set(part, (used = new Set()));
-	let n = 1;
-	while (used.has(n)) n += 1;
-	used.add(n);
-	const base = id(seed, part);
-	return { id: n === 1 ? base : `${base}-${n}`, release: () => used!.delete(n) };
-}
-
-/** A consumer handler composed before the part's own; the part's is skipped on `defaultPrevented`. */
-function compose<H extends (...args: never[]) => unknown>(consumer: H | undefined, own: H): H {
-	return consumer
-		? (composeHandlers(own as never, consumer as never, USER_LAYER) as unknown as H)
-		: own;
-}
+export type { KernelContext };
 
 export const Kernel = Object.freeze({ element, render, context, id, claimId, compose });

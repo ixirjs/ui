@@ -22,7 +22,12 @@ const MERGE_ATOM_LAYER = Object.freeze({ nextIsUser: true });
 // still clears a stale prior binding when a consumer id is later removed.
 const NO_CONSUMER_ID = () => undefined;
 
-// Native presentation hosts need the Atom merge without tunnelling the preset selector into attrs.
+/**
+ * Native presentation hosts need the Atom merge without tunnelling the preset selector into attrs.
+ *
+ * @deprecated Only `mergeAtomProps` (same module) calls it; kept because it is in the published
+ * declaration baseline (`docs/api/current-baseline.json`). Removal needs a separate reviewed decision.
+ */
 export function mergeAtomPresentationProps(
 	atom: PresentableAtom,
 	restProps: Record<string, unknown>

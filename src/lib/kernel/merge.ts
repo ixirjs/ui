@@ -31,45 +31,6 @@ const ARIA_TOKEN_LIST_ATTRIBUTES = new Set([
 	'aria-owns'
 ]);
 
-export function mergeAttributeLayer(
-	base: Record<string, unknown>,
-	next: Record<string, unknown>,
-	options: MergeLayerOptions = {}
-): Record<string, unknown> {
-	// An empty layer merges to `base` exactly, so hand it back by reference rather than copying it
-	// key by key. Relationship attrs are the common producer of this shape — `labelledControl`
-	// projects `{}` whenever the referenced siblings are absent, which on the server is every root
-	// whose label renders after it. Callers must not mutate the result; the one in-library caller
-	// (`mergeBehaviorLayers`) only reassigns or reads it.
-	if (isEmptyProps(next)) return base;
-	const out: Record<string, unknown> = { ...base };
-	for (const key in next) {
-		if (!Object.hasOwn(next, key)) continue;
-		out[key] = mergeAttributeValue(key, out[key], next[key], options);
-	}
-	return out;
-}
-
-export function mergeHandlerLayer(
-	base: Record<string, unknown>,
-	next: Record<string, unknown>,
-	options: MergeLayerOptions = {}
-): Record<string, unknown> {
-	// Same by-reference rule as `mergeAttributeLayer`: an empty layer merges to `base` exactly.
-	if (isEmptyProps(next)) return base;
-	const out: Record<string, unknown> = { ...base };
-	for (const key in next) {
-		if (!Object.hasOwn(next, key)) continue;
-		const prior = out[key];
-		const incoming = next[key];
-		out[key] =
-			typeof prior === 'function' && typeof incoming === 'function'
-				? composeHandlers(prior as Handler, incoming as Handler, options)
-				: incoming;
-	}
-	return out;
-}
-
 export function mergeSpreadProps<
 	E extends Element | BondVirtualElement = Element | BondVirtualElement
 >(
@@ -321,8 +282,11 @@ function hasClassValue(value: unknown): boolean {
 	return value !== '';
 }
 
+/** `on` followed by a lowercase letter — a charCode check, not a regex, on the per-key merge path. */
 function isEventHandlerKey(key: string): boolean {
-	return /^on[a-z]/.test(key);
+	if (key.charCodeAt(0) !== 111 /* o */ || key.charCodeAt(1) !== 110 /* n */) return false;
+	const c = key.charCodeAt(2);
+	return c >= 97 && c <= 122;
 }
 
 function isDefaultPrevented(value: unknown): boolean {

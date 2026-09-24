@@ -29,6 +29,12 @@ const text = {
 const interaction = {
 	focus:
 		'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+	// For a part whose focusable element is a descendant (the native input under a checkbox/radio).
+	focusWithin:
+		'has-[:focus-visible]:outline-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2',
+	// For a part painted beside a focusable `peer` (the slider thumb after its native range).
+	focusPeer:
+		'peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2',
 	control: 'disabled:pointer-events-none disabled:opacity-50',
 	hover: 'transition-colors hover:bg-accent hover:text-accent-foreground'
 } as const;
@@ -81,9 +87,9 @@ const alertVariants = {
 		destructive: { class: 'border-destructive/30 bg-destructive/10 text-destructive' },
 		outline: { class: 'border-border bg-background text-foreground' },
 		ghost: { class: 'border-transparent bg-transparent text-foreground' },
-		warning: { class: 'border-chart-4/30 bg-chart-4/10 text-foreground' },
-		info: { class: 'border-chart-2/30 bg-chart-2/10 text-foreground' },
-		success: { class: 'border-chart-3/30 bg-chart-3/10 text-foreground' },
+		warning: { class: 'border-warning/30 bg-warning/10 text-foreground' },
+		info: { class: 'border-info/30 bg-info/10 text-foreground' },
+		success: { class: 'border-success/30 bg-success/10 text-foreground' },
 		error: { class: 'border-destructive/30 bg-destructive/10 text-destructive' }
 	}
 } as const;
@@ -91,9 +97,9 @@ const alertVariants = {
 const toastVariants = {
 	variant: {
 		default: { class: 'border-border bg-card text-card-foreground' },
-		info: { class: 'border-chart-2/30 bg-chart-2/10 text-foreground' },
-		success: { class: 'border-chart-3/30 bg-chart-3/10 text-foreground' },
-		warning: { class: 'border-chart-4/30 bg-chart-4/10 text-foreground' },
+		info: { class: 'border-info/30 bg-info/10 text-foreground' },
+		success: { class: 'border-success/30 bg-success/10 text-foreground' },
+		warning: { class: 'border-warning/30 bg-warning/10 text-foreground' },
 		error: { class: 'border-destructive/30 bg-destructive/10 text-destructive' }
 	}
 } as const;
@@ -141,7 +147,11 @@ const styledEntries = {
 	'card.description': entry(text.description),
 	'card.content': entry(layout.stack, layout.section),
 	'card.footer': entry(layout.cluster, 'justify-end'),
-	checkbox: entry(interaction.focus, interaction.control, 'size-4 rounded border border-input'),
+	checkbox: entry(
+		interaction.focusWithin,
+		interaction.control,
+		'size-4 rounded border border-input'
+	),
 	chip: entry(
 		layout.inline,
 		interaction.control,
@@ -231,7 +241,11 @@ const styledEntries = {
 	'popover-dialog.footer': entry(layout.cluster, 'justify-end border-t border-border px-6 py-4'),
 	'popover-dialog.title': entry(text.title),
 	'popover-dialog.description': entry(text.description),
-	radio: entry(interaction.focus, interaction.control, 'size-4 rounded-full border border-input'),
+	radio: entry(
+		interaction.focusWithin,
+		interaction.control,
+		'size-4 rounded-full border border-input'
+	),
 	'select.trigger': entry(
 		layout.cluster,
 		interaction.focus,
@@ -246,7 +260,7 @@ const styledEntries = {
 	'slider.track': entry('relative h-1.5 w-full grow overflow-hidden rounded-full bg-secondary'),
 	'slider.fill': entry('absolute h-full bg-primary'),
 	'slider.thumb': entry(
-		interaction.focus,
+		interaction.focusPeer,
 		'block size-4 rounded-full border-2 border-primary bg-background'
 	),
 	'stack.root': entry(layout.stack),

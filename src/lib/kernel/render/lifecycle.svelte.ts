@@ -68,7 +68,12 @@ function hasMintedKeys(): boolean {
 	return (GLOBAL[MINTED_COUNT] ?? 0) > 0;
 }
 
-// The phase a lifecycle key fires at, or `undefined` if it wasn't minted by this protocol.
+/**
+ * The phase a lifecycle key fires at, or `undefined` if it wasn't minted by this protocol.
+ *
+ * @deprecated No in-library caller outside its own module; kept because it is in the published
+ * declaration baseline (`docs/api/current-baseline.json`). Removal needs a separate reviewed decision.
+ */
 export function lifecycleType(key: symbol): LifecycleType | undefined {
 	return lifecycleMeta().get(key);
 }
@@ -84,8 +89,13 @@ const NO_LIFECYCLE: LifecycleProps = Object.freeze({
 	destroy: EMPTY_CALLBACKS
 });
 
-// Collect every lifecycle callback from a props object, grouped by phase. One scan over the
-// symbol keys; string keys and node-attachment symbols are ignored, non-function values skipped.
+/**
+ * Collect every lifecycle callback from a props object, grouped by phase. One scan over the
+ * symbol keys; string keys and node-attachment symbols are ignored, non-function values skipped.
+ *
+ * @deprecated No in-library caller outside its own module; kept because it is in the published
+ * declaration baseline (`docs/api/current-baseline.json`). Removal needs a separate reviewed decision.
+ */
 export function getLifecycleProps<B extends Bond = Bond>(
 	props: Record<PropertyKey, unknown>
 ): LifecycleProps<B> {
