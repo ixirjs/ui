@@ -1,7 +1,14 @@
 {
 	"componentExports": {
 		"accordion.ts": {
-			"exports": ["Accordion", "AccordionItem"],
+			"exports": [
+				"Accordion",
+				"AccordionItem",
+				"AccordionItemBody",
+				"AccordionItemHeader",
+				"AccordionItemIndicator",
+				"AccordionItemRoot"
+			],
 			"namespaces": { "AccordionItem": ["Body", "Header", "Indicator", "Root"] }
 		},
 		"alert.ts": {
@@ -209,6 +216,11 @@
 		"form.ts": {
 			"exports": [
 				"Field",
+				"FieldControl",
+				"FieldError",
+				"FieldHelperText",
+				"FieldLabel",
+				"FieldRoot",
 				"Form",
 				"defineSchema",
 				"errorRecordSource",
@@ -219,7 +231,14 @@
 			"namespaces": { "Field": ["Control", "Error", "HelperText", "Label", "Root"] }
 		},
 		"form/field.ts": {
-			"exports": ["Field"],
+			"exports": [
+				"Field",
+				"FieldControl",
+				"FieldError",
+				"FieldHelperText",
+				"FieldLabel",
+				"FieldRoot"
+			],
 			"namespaces": { "Field": ["Control", "Error", "HelperText", "Label", "Root"] }
 		},
 		"icon.ts": { "exports": ["Icon"], "namespaces": {} },
@@ -294,11 +313,13 @@
 					"Body",
 					"CloseButton",
 					"Content",
+					"Description",
 					"Dialog",
 					"Footer",
 					"Header",
 					"Root",
 					"Tail",
+					"Title",
 					"Trigger"
 				]
 			}
@@ -376,6 +397,13 @@
 		"stepper.ts": {
 			"exports": [
 				"Step",
+				"StepBody",
+				"StepDescription",
+				"StepHeader",
+				"StepIndicator",
+				"StepRoot",
+				"StepSeparator",
+				"StepTitle",
 				"Stepper",
 				"StepperBody",
 				"StepperContent",
@@ -391,7 +419,18 @@
 		"swatch.ts": { "exports": ["Swatch"], "namespaces": {} },
 		"switch.ts": { "exports": ["Switch"], "namespaces": {} },
 		"tabs.ts": {
-			"exports": ["Tab", "Tabs", "TabsBody", "TabsContent", "TabsHeader", "TabsRoot"],
+			"exports": [
+				"Tab",
+				"TabBody",
+				"TabDescription",
+				"TabHeader",
+				"TabRoot",
+				"Tabs",
+				"TabsBody",
+				"TabsContent",
+				"TabsHeader",
+				"TabsRoot"
+			],
 			"namespaces": {
 				"Tab": ["Body", "Description", "Header", "Root"],
 				"Tabs": ["Body", "Content", "Header", "Root"]

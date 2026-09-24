@@ -1,5 +1,5 @@
 // Shared prop shape for the nesting benchmark's two arms. Both the component
-// (`nesting-level.svelte`) and the module snippet (`nesting-levels.svelte`) take exactly these
+// (`nesting-level.test.svelte`) and the module snippet (`nesting-levels.test.svelte`) take exactly these
 // five facts, so the only difference between the arms is the seam that carries them.
 import type { Snippet } from 'svelte';
 

@@ -5,6 +5,7 @@ import TreeAblation from '$ixirjs/ui/test/perf/tree-ablation.test.svelte';
 import DatagridAblation from '$ixirjs/ui/test/perf/datagrid-ablation.test.svelte';
 import PresetAblation from '$ixirjs/ui/test/perf/preset-ablation.test.svelte';
 import MenuAblation from '$ixirjs/ui/test/perf/menu-ablation.test.svelte';
+import ComboboxAblation from '$ixirjs/ui/test/perf/combobox-ablation.test.svelte';
 import TransitionAnchors from '$ixirjs/ui/test/perf/transition-anchors.test.svelte';
 import VirtualTest from '$ixirjs/ui/test/runes/virtual.test.svelte';
 import Ceiling from '$ixirjs/ui/test/perf/ceiling/ceiling-ablation.test.svelte';
@@ -85,6 +86,15 @@ describe('hydration-anchor budget (comments per rendered unit)', () => {
 	 */
 	it('menu item (Atom + registration, rendering its own element)', () => {
 		expect(marginalComments(MenuAblation, (n) => ({ n }))).toBe(8);
+	});
+
+	/**
+	 * One combobox item — the same shape. `Combobox.Item` mounted `Select.Item` and spread into it,
+	 * stacking a boundary on top of the one `Select.Item` had already shed; it now renders its own
+	 * element through the seam, so it prices like a menu item.
+	 */
+	it('combobox item (Atom + registration, rendering its own element)', () => {
+		expect(marginalComments(ComboboxAblation, (n) => ({ n }))).toBe(8);
 	});
 
 	/**

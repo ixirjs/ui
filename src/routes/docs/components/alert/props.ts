@@ -19,6 +19,31 @@ export const alertRootProps: PropDefinition[] = [
 		default: 'undefined',
 		description: 'Custom factory for the alert bond, enabling advanced behavioral customization'
 	},
+	{
+		name: 'labels',
+		type: 'Partial<AlertLabels> | undefined',
+		default: 'undefined',
+		description: 'Accessible-name overrides; a consumer `aria-label` on the part still wins.'
+	},
+	{
+		name: 'onopenchange',
+		type: 'StateChangeCallback<boolean, AlertBond> | undefined',
+		default: 'undefined',
+		description: 'Semantic callback; runs after the open state commits.'
+	},
+	{
+		name: 'open',
+		type: 'boolean',
+		default: 'true',
+		description:
+			'Whether the alert is shown. `Alert.CloseButton` closes it, and a closed alert renders nothing. Supports two-way binding with `bind:open`.'
+	},
+	{
+		name: 'presets',
+		type: 'AlertPresets | undefined',
+		default: 'undefined',
+		description: 'Per-instance presentation overrides, one layer per part.'
+	},
 	renderPropsRow
 ];
 

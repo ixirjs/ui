@@ -33,6 +33,12 @@ export const collapsibleRootProps: PropDefinition[] = [
 		description: 'Whether the collapsible is open. Supports two-way binding with bind:open.'
 	},
 	{
+		name: 'presets',
+		type: 'CollapsiblePresets | undefined',
+		default: 'undefined',
+		description: 'Per-instance presentation overrides, one layer per part.'
+	},
+	{
 		name: 'value',
 		type: 'string',
 		default: 'undefined',

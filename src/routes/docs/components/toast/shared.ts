@@ -26,7 +26,7 @@ const preset = definePreset({
 });`.trim();
 
 const accessibilityFeatures = [
-	'Toast.Root renders with role="status" and aria-live="polite" so screen readers announce new toasts',
+	'Toast.Root renders with role="status" and aria-live="polite" by default so screen readers announce new toasts; inside a Toaster region that is already aria-live, pass politeness="off" so nothing is announced twice, or "assertive" for role="alert"',
 	'Toast.Title and Toast.Description are linked via aria-labelledby / aria-describedby',
 	'Toast.Close has aria-label="Dismiss notification" and responds to Enter / Space',
 	'aria-disabled reflects the disabled state on the root element'

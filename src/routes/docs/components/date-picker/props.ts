@@ -66,6 +66,19 @@ export const datePickerRootProps: PropDefinition[] = [
 		description: 'Date format string used for the trigger’s displayed text.'
 	},
 	{
+		name: 'labels',
+		type: 'Partial<DatePickerLabels>',
+		default: 'undefined',
+		description:
+			"Overrides for the picker's accessible text; missing keys keep their English default."
+	},
+	{
+		name: 'locale',
+		type: 'string',
+		default: "'en-US'",
+		description: 'BCP 47 locale for month and weekday names, passed through to the calendar.'
+	},
+	{
 		name: 'max',
 		type: 'Date',
 		default: 'undefined',
@@ -76,6 +89,12 @@ export const datePickerRootProps: PropDefinition[] = [
 		type: 'Date',
 		default: 'undefined',
 		description: 'Lowest accepted value. Values below it are rejected.'
+	},
+	{
+		name: 'nextIcon',
+		type: 'Snippet<[]>',
+		default: 'undefined',
+		description: 'Content of the "next" navigation buttons (month and year). Defaults to a chevron.'
 	},
 	{
 		name: 'offset',
@@ -142,6 +161,13 @@ export const datePickerRootProps: PropDefinition[] = [
 		type: 'DatePickerPresets | undefined',
 		default: 'undefined',
 		description: "Per-instance presentation overrides for DatePicker's parts."
+	},
+	{
+		name: 'previousIcon',
+		type: 'Snippet<[]>',
+		default: 'undefined',
+		description:
+			'Content of the "previous" navigation buttons (month and year). Defaults to a chevron.'
 	},
 	{
 		name: 'range',

@@ -16,10 +16,30 @@ export const datagridRootProps: PropDefinition[] = [
 			'Fallback column template used when no template and no Column columns are mounted yet.'
 	},
 	{
+		name: 'loading',
+		type: 'boolean',
+		default: 'false',
+		description: 'Marks the grid as updating (`aria-busy`).'
+	},
+	{
 		name: 'onvalueschange',
 		type: 'StateChangeCallback<string[], DataGridBond<T>>',
 		default: 'undefined',
 		description: 'Semantic callback fired after selected row IDs commit.'
+	},
+	{
+		name: 'presets',
+		type: 'DatagridPresets | undefined',
+		default: 'undefined',
+		description: 'Per-instance presentation overrides, one layer per part.'
+	},
+	{
+		name: 'selectable',
+		type: 'boolean | undefined',
+		default:
+			'true when `values` (or `bind:values`) or `onvalueschange` is passed, otherwise while any row is selected',
+		description:
+			'Whether rows carry `aria-selected` and the grid `aria-multiselectable`. Known at the root, so server rendering writes it on every row or on none.'
 	},
 	{
 		name: 'template',
@@ -39,7 +59,15 @@ export const datagridRootProps: PropDefinition[] = [
 
 export const datagridHeaderProps: PropDefinition[] = [renderPropsRow];
 
-export const datagridBodyProps: PropDefinition[] = [renderPropsRow];
+export const datagridBodyProps: PropDefinition[] = [
+	{
+		name: 'empty',
+		type: 'Snippet<[]>',
+		default: 'undefined',
+		description: 'Rendered as one full-width row when the grid has no body rows.'
+	},
+	renderPropsRow
+];
 
 export const datagridFooterProps: PropDefinition[] = [renderPropsRow];
 

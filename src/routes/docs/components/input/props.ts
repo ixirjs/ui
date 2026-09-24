@@ -80,6 +80,13 @@ export const inputColorControlOwnProps: PropDefinition[] = [
 		description: 'Override the active format.'
 	},
 	{
+		name: 'labels',
+		type: 'Partial<InputLabels> | undefined',
+		default: 'undefined',
+		description:
+			"Overrides for the control's accessible text; missing keys keep their English default."
+	},
+	{
 		name: 'onvaluechange',
 		type: 'StateChangeCallback<string, InputBond>',
 		default: 'undefined',
@@ -117,6 +124,13 @@ export const inputColorControlProps: PropDefinition[] = [
 		type: '"named" | "hex" | "rgb" | "hsl" | "hwb" | "lab" | "lch" | "oklab" | "oklch" | "display-p3" | "srgb" | "srgb-linear" | "a98-rgb" | "prophoto-rgb" | "rec2020" | "xyz-d50" | "xyz-d65"',
 		default: 'undefined',
 		description: 'Override the active format.'
+	},
+	{
+		name: 'labels',
+		type: 'Partial<InputLabels> | undefined',
+		default: 'undefined',
+		description:
+			"Overrides for the control's accessible text; missing keys keep their English default."
 	},
 	{
 		name: 'onchange',
@@ -182,6 +196,12 @@ export const segmentProps: PropDefinition[] = [
 		type: 'boolean',
 		default: 'undefined',
 		description: 'Disables the control: it stops responding and is removed from the tab order.'
+	},
+	{
+		name: 'label',
+		type: 'string',
+		default: 'undefined',
+		description: 'Accessible name of the segment (Month, Hours, …). Falls back to `placeholder`.'
 	},
 	{
 		name: 'max',
@@ -267,6 +287,13 @@ export const dateTimeControlImplProps: PropDefinition[] = [
 		description: 'Disables the control: it stops responding and is removed from the tab order.'
 	},
 	{
+		name: 'labels',
+		type: 'Partial<InputLabels> | undefined',
+		default: 'undefined',
+		description:
+			"Overrides for the control's accessible text; missing keys keep their English default."
+	},
+	{
 		name: 'mode',
 		type: '"date" | "datetime"',
 		default: "'datetime'",
@@ -342,6 +369,12 @@ export const inputRootProps: PropDefinition[] = [
 		type: 'File[] | null',
 		default: 'undefined',
 		description: 'The list of selected files for file input types. Bind to read file selections.'
+	},
+	{
+		name: 'presets',
+		type: 'InputPresets | undefined',
+		default: 'undefined',
+		description: 'Per-instance presentation overrides for the root and its non-control parts.'
 	},
 	{
 		name: 'value',
@@ -506,6 +539,13 @@ export const inputNumberControlOwnProps: PropDefinition[] = [
 			'Replaces the increment button. Receives the action to call and whether the step is available.'
 	},
 	{
+		name: 'labels',
+		type: 'Partial<InputLabels> | undefined',
+		default: 'undefined',
+		description:
+			"Overrides for the control's accessible text; missing keys keep their English default."
+	},
+	{
 		name: 'max',
 		type: 'number',
 		default: 'undefined',
@@ -573,6 +613,13 @@ export const inputTimeControlBaseProps: PropDefinition[] = [
 		type: '12 | 24',
 		default: '24',
 		description: '12-hour or 24-hour format.'
+	},
+	{
+		name: 'labels',
+		type: 'Partial<InputLabels> | undefined',
+		default: 'undefined',
+		description:
+			"Overrides for the control's accessible text; missing keys keep their English default."
 	},
 	{
 		name: 'max',
@@ -658,6 +705,13 @@ export const inputDateTimeControlProps: PropDefinition[] = [
 		description: 'Disables the control: it stops responding and is removed from the tab order.'
 	},
 	{
+		name: 'labels',
+		type: 'Partial<InputLabels> | undefined',
+		default: 'undefined',
+		description:
+			"Overrides for the control's accessible text; missing keys keep their English default."
+	},
+	{
 		name: 'mode',
 		type: '"datetime"',
 		default: 'undefined',
@@ -735,6 +789,13 @@ export const inputDateControlProps: PropDefinition[] = [
 		description: 'Disables the control: it stops responding and is removed from the tab order.'
 	},
 	{
+		name: 'labels',
+		type: 'Partial<InputLabels> | undefined',
+		default: 'undefined',
+		description:
+			"Overrides for the control's accessible text; missing keys keep their English default."
+	},
+	{
 		name: 'onchange',
 		type: '(event: Event) => void',
 		default: 'undefined',
@@ -793,6 +854,13 @@ export const inputFileControlOwnProps: PropDefinition[] = [
 		type: 'File[]',
 		default: '[]',
 		description: 'Bindable selected file list.'
+	},
+	{
+		name: 'labels',
+		type: 'Partial<InputLabels> | undefined',
+		default: 'undefined',
+		description:
+			"Overrides for the control's accessible text; missing keys keep their English default."
 	},
 	{
 		name: 'multiple',
@@ -891,6 +959,13 @@ export const inputPasswordControlProps: PropDefinition[] = [
 		type: 'boolean',
 		default: 'undefined',
 		description: 'Disables the control: it stops responding and is removed from the tab order.'
+	},
+	{
+		name: 'labels',
+		type: 'Partial<InputLabels> | undefined',
+		default: 'undefined',
+		description:
+			"Overrides for the control's accessible text; missing keys keep their English default."
 	},
 	{
 		name: 'onchange',
@@ -1222,9 +1297,9 @@ export const inputPinControlProps: PropDefinition[] = [
 	{
 		name: 'ariaLabel',
 		type: 'string',
-		default: "'One-time password'",
+		default: 'undefined',
 		description:
-			'Accessible name for the field. The cells are decoration, so this names the whole control.'
+			'Accessible name for the field. The cells are decoration, so this names the whole control. Unset, the field falls back to `labels.oneTimePassword` — but only when nothing else names it (an `aria-labelledby` from `Field.Control`, or a consumer `aria-label`).'
 	},
 	{
 		name: 'class',
@@ -1243,6 +1318,13 @@ export const inputPinControlProps: PropDefinition[] = [
 		type: 'number',
 		default: 'undefined',
 		description: 'Visual grouping (gap every N slots).'
+	},
+	{
+		name: 'labels',
+		type: 'Partial<InputLabels> | undefined',
+		default: 'undefined',
+		description:
+			"Overrides for the control's accessible text; missing keys keep their English default."
 	},
 	{
 		name: 'length',
@@ -1379,6 +1461,13 @@ export const inputNumberControlProps: PropDefinition[] = [
 			'Replaces the increment button. Receives the action to call and whether the step is available.'
 	},
 	{
+		name: 'labels',
+		type: 'Partial<InputLabels> | undefined',
+		default: 'undefined',
+		description:
+			"Overrides for the control's accessible text; missing keys keep their English default."
+	},
+	{
 		name: 'max',
 		type: 'number',
 		default: 'undefined',
@@ -1480,6 +1569,13 @@ export const inputTimeControlProps: PropDefinition[] = [
 		description: '12-hour or 24-hour format.'
 	},
 	{
+		name: 'labels',
+		type: 'Partial<InputLabels> | undefined',
+		default: 'undefined',
+		description:
+			"Overrides for the control's accessible text; missing keys keep their English default."
+	},
+	{
 		name: 'max',
 		type: '`0${number}:0${number}` | `0${number}:2${number}` | `0${number}:1${number}` | `0${number}:3${number}` | `0${number}:4${number}` | `0${number}:5${number}` | `10:0${number}` | `10:2${number}` | `10:1${number}` | `10:3${number}` | `10:4${number}` | `10:5${number}` | `12:0${number}` | `12:2${number}` | `12:1${number}` | `12:3${number}` | `12:4${number}` | `12:5${number}` | `11:0${number}` | `11:2${number}` | `11:1${number}` | `11:3${number}` | `11:4${number}` | `11:5${number}` | `1${number}:0${number}` | `1${number}:2${number}` | `1${number}:1${number}` | `1${number}:3${number}` | `1${number}:4${number}` | `1${number}:5${number}` | `20:0${number}` | `20:2${number}` | `20:1${number}` | `20:3${number}` | `20:4${number}` | `20:5${number}` | `22:0${number}` | `22:2${number}` | `22:1${number}` | `22:3${number}` | `22:4${number}` | `22:5${number}` | `21:0${number}` | `21:2${number}` | `21:1${number}` | `21:3${number}` | `21:4${number}` | `21:5${number}` | `23:0${number}` | `23:2${number}` | `23:1${number}` | `23:3${number}` | `23:4${number}` | `23:5${number}`',
 		default: 'undefined',
@@ -1567,6 +1663,13 @@ export const inputFileControlProps: PropDefinition[] = [
 		type: 'File[]',
 		default: '[]',
 		description: 'Bindable selected file list.'
+	},
+	{
+		name: 'labels',
+		type: 'Partial<InputLabels> | undefined',
+		default: 'undefined',
+		description:
+			"Overrides for the control's accessible text; missing keys keep their English default."
 	},
 	{
 		name: 'multiple',
@@ -1742,9 +1845,9 @@ export const inputOtpControlProps: PropDefinition[] = [
 	{
 		name: 'ariaLabel',
 		type: 'string',
-		default: "'One-time password'",
+		default: 'undefined',
 		description:
-			'Accessible name for the field. The cells are decoration, so this names the whole control.'
+			'Accessible name for the field. The cells are decoration, so this names the whole control. Unset, the field falls back to `labels.oneTimePassword` — but only when nothing else names it (an `aria-labelledby` from `Field.Control`, or a consumer `aria-label`).'
 	},
 	{
 		name: 'class',
@@ -1763,6 +1866,13 @@ export const inputOtpControlProps: PropDefinition[] = [
 		type: 'number',
 		default: 'undefined',
 		description: 'Visual grouping (gap every N slots).'
+	},
+	{
+		name: 'labels',
+		type: 'Partial<InputLabels> | undefined',
+		default: 'undefined',
+		description:
+			"Overrides for the control's accessible text; missing keys keep their English default."
 	},
 	{
 		name: 'length',

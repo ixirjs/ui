@@ -1,7 +1,18 @@
 import type { ButtonProps } from '@ixirjs/ui/components/button';
 import type { BreadcrumbRootProps } from '@ixirjs/ui/components/breadcrumb';
 import type { CollapsibleRootProps } from '@ixirjs/ui/components/collapsible';
-import type { ContextMenuItemProps } from '@ixirjs/ui/components/context-menu';
+import type {
+	ContextMenuIndicatorProps,
+	ContextMenuItemProps
+} from '@ixirjs/ui/components/context-menu';
+import type {
+	DatePickerHeaderProps,
+	DatePickerMonthsProps,
+	DatePickerYearsProps
+} from '@ixirjs/ui/components/date-picker';
+import type { DropdownMenuRootProps } from '@ixirjs/ui/components/dropdown-menu';
+import type { SidebarRootProps } from '@ixirjs/ui/components/sidebar';
+import type { TooltipRootProps } from '@ixirjs/ui/components/tooltip';
 import type { FormRootProps } from '@ixirjs/ui/components/form';
 import type { TeleportProps } from '@ixirjs/ui/components/portal';
 import type { TreeRootProps } from '@ixirjs/ui/components/tree';
@@ -43,6 +54,39 @@ declare module '@ixirjs/ui/components/context-menu' {
 	interface ContextMenuItemExtendProps {
 		auditTag?: 'alpha' | 'beta';
 	}
+	interface ContextMenuIndicatorExtendProps {
+		auditTag?: 'alpha' | 'beta';
+	}
+}
+
+declare module '@ixirjs/ui/components/date-picker' {
+	interface DatePickerHeaderExtendProps {
+		auditTag?: 'alpha' | 'beta';
+	}
+	interface DatePickerMonthsExtendProps {
+		auditTag?: 'alpha' | 'beta';
+	}
+	interface DatePickerYearsExtendProps {
+		auditTag?: 'alpha' | 'beta';
+	}
+}
+
+declare module '@ixirjs/ui/components/dropdown-menu' {
+	interface DropdownMenuRootExtendProps {
+		auditTag?: 'alpha' | 'beta';
+	}
+}
+
+declare module '@ixirjs/ui/components/sidebar' {
+	interface SidebarRootExtendProps {
+		auditTag?: 'alpha' | 'beta';
+	}
+}
+
+declare module '@ixirjs/ui/components/tooltip' {
+	interface TooltipRootExtendProps {
+		auditTag?: 'alpha' | 'beta';
+	}
 }
 
 declare module '@ixirjs/ui/components/form' {
@@ -71,7 +115,14 @@ const accepted = [
 	{ auditTag: 'alpha' } satisfies ContextMenuItemProps,
 	{ auditTag: 'alpha' } satisfies FormRootProps,
 	{ auditTag: 'alpha' } satisfies TeleportProps,
-	{ auditTag: 'alpha' } satisfies TreeRootProps
+	{ auditTag: 'alpha' } satisfies TreeRootProps,
+	{ auditTag: 'alpha' } satisfies ContextMenuIndicatorProps,
+	{ auditTag: 'alpha' } satisfies DatePickerHeaderProps,
+	{ auditTag: 'alpha' } satisfies DatePickerMonthsProps,
+	{ auditTag: 'alpha' } satisfies DatePickerYearsProps,
+	{ auditTag: 'alpha' } satisfies DropdownMenuRootProps,
+	{ auditTag: 'alpha' } satisfies SidebarRootProps,
+	{ auditTag: 'alpha' } satisfies TooltipRootProps
 ];
 
 // A value outside the augmented union is rejected — the reason consumers declare these at all.
@@ -89,6 +140,20 @@ const badForm = { auditTag: 'gamma' } satisfies FormRootProps;
 const badTeleport = { auditTag: 'gamma' } satisfies TeleportProps;
 // @ts-expect-error 'gamma' is not in the augmented union
 const badTree = { auditTag: 'gamma' } satisfies TreeRootProps;
+// @ts-expect-error 'gamma' is not in the augmented union
+const badContextMenuIndicator = { auditTag: 'gamma' } satisfies ContextMenuIndicatorProps;
+// @ts-expect-error 'gamma' is not in the augmented union
+const badDatePickerHeader = { auditTag: 'gamma' } satisfies DatePickerHeaderProps;
+// @ts-expect-error 'gamma' is not in the augmented union
+const badDatePickerMonths = { auditTag: 'gamma' } satisfies DatePickerMonthsProps;
+// @ts-expect-error 'gamma' is not in the augmented union
+const badDatePickerYears = { auditTag: 'gamma' } satisfies DatePickerYearsProps;
+// @ts-expect-error 'gamma' is not in the augmented union
+const badDropdownMenuRoot = { auditTag: 'gamma' } satisfies DropdownMenuRootProps;
+// @ts-expect-error 'gamma' is not in the augmented union
+const badSidebarRoot = { auditTag: 'gamma' } satisfies SidebarRootProps;
+// @ts-expect-error 'gamma' is not in the augmented union
+const badTooltipRoot = { auditTag: 'gamma' } satisfies TooltipRootProps;
 
 void accepted;
 void badButton;
@@ -98,3 +163,10 @@ void badContextMenu;
 void badForm;
 void badTeleport;
 void badTree;
+void badContextMenuIndicator;
+void badDatePickerHeader;
+void badDatePickerMonths;
+void badDatePickerYears;
+void badDropdownMenuRoot;
+void badSidebarRoot;
+void badTooltipRoot;

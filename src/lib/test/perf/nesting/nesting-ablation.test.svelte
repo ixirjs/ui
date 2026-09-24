@@ -12,8 +12,8 @@
 	// enough. `componentChain`/`snippetChain` pass the four facts one by one; `spreadChain` and
 	// `packetChain` pass the identical object through `{...data}` and through a single snippet
 	// argument respectively. Compare down a column for the seam, across a row for the convention.
-	import Level from './nesting-level.svelte';
-	import { level, levelPacket } from './nesting-levels.svelte';
+	import Level from './nesting-level.test.svelte';
+	import { level, levelPacket } from './nesting-levels.test.svelte';
 	import type { NestingArm } from './types';
 
 	let {

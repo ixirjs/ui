@@ -521,5 +521,717 @@
 			"src/lib/utils/port.svelte.spec.ts",
 			"scripts/check-consumer.mjs"
 		]
+	},
+	{
+		"key": "declarations:dist/components/accordion/item/bond.svelte.d.ts",
+		"before": "146ce3fd4c6bc5682f4e42f0dd9f299745e39407c14c23ae79e1b40b6174e544",
+		"after": "3a4bedbb5a0bada7a17c6dc653590438d4e60e5b5bd6b10ad5af975d1e1aa489",
+		"reason": "Optional `presets.indicator` layer on AccordionItemBondProps, matching the already-public AccordionItemPresets.indicator the root forwards; optional member, existing callers and structural implementers unaffected. Today: the declared slot was silently ignored; now AccordionItem.Indicator honours it.",
+		"checks": [
+			"src/lib/components/accordion/item/accordion-item-indicator.svelte",
+			"src/lib/components/accordion/item/types.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/context-menu/types.d.ts",
+		"before": "5983e68f1dbe1478f5fdd856b080853683fba90db2041adc86a792a42a9bb817",
+		"after": "fe1ea857b35421565fea2c3610d44d4366ab70ef0e572dea3c90a787438f3a33",
+		"reason": "Empty `*ExtendProps` augmentation seam intersected into a type-alias props type (AGENTS.md 'Consumer prop typing'). An empty interface adds no members, so every existing expression still type-checks; implementers are unaffected. Today: consumers could not augment these aliases at all. Tomorrow: an app augments the seam with its preset-driven props; props-augmentation.type-test.ts proves acceptance and rejection.",
+		"checks": ["src/lib/test/types/props-augmentation.type-test.ts"]
+	},
+	{
+		"key": "declarations:dist/components/date-picker/types.d.ts",
+		"before": "e18cfc5884b6d922827f32bd84471b011c9409fedaf49daebbe69d09a16ab379",
+		"after": "ecb734d122708774678c6e3b0c82c621cf317669c52a894edae03239b7b98701",
+		"reason": "Empty `*ExtendProps` augmentation seam intersected into a type-alias props type (AGENTS.md 'Consumer prop typing'). An empty interface adds no members, so every existing expression still type-checks; implementers are unaffected. Today: consumers could not augment these aliases at all. Tomorrow: an app augments the seam with its preset-driven props; props-augmentation.type-test.ts proves acceptance and rejection.",
+		"checks": ["src/lib/test/types/props-augmentation.type-test.ts"]
+	},
+	{
+		"key": "declarations:dist/components/dropdown-menu/types.d.ts",
+		"before": "975c7c251c7bd204ca3f0a18b581e20c59613853c137d194e9ab80dde5d15a95",
+		"after": "1895844eea5f9fae29027ddb0beb8ba9713f83fb7ed106183413de2ebd6fafd5",
+		"reason": "Empty `*ExtendProps` augmentation seam intersected into a type-alias props type (AGENTS.md 'Consumer prop typing'). An empty interface adds no members, so every existing expression still type-checks; implementers are unaffected. Today: consumers could not augment these aliases at all. Tomorrow: an app augments the seam with its preset-driven props; props-augmentation.type-test.ts proves acceptance and rejection.",
+		"checks": ["src/lib/test/types/props-augmentation.type-test.ts"]
+	},
+	{
+		"key": "declarations:dist/components/sidebar/types.d.ts",
+		"before": "6882b8d54ed98532ce94bc5dc31a0ac2ebd9e44b7c0c650c2097f44147c5cc1e",
+		"after": "5951d94b0313c76bae86548b37c7eb1eaf159b68c7510d0dcdb35963e91d3752",
+		"reason": "Empty `*ExtendProps` augmentation seam intersected into a type-alias props type (AGENTS.md 'Consumer prop typing'). An empty interface adds no members, so every existing expression still type-checks; implementers are unaffected. Today: consumers could not augment these aliases at all. Tomorrow: an app augments the seam with its preset-driven props; props-augmentation.type-test.ts proves acceptance and rejection.",
+		"checks": ["src/lib/test/types/props-augmentation.type-test.ts"]
+	},
+	{
+		"key": "declarations:dist/components/tooltip/types.d.ts",
+		"before": "50438ad6f7f0dc030944f85453cf4bbdb0528be9463c9e7be8c7433811f7ce63",
+		"after": "a3a6f49dd376de2d5b9a6835cf97d39bcc9eda4b9981f0d23d54f4764db56510",
+		"reason": "Empty `*ExtendProps` augmentation seam intersected into a type-alias props type (AGENTS.md 'Consumer prop typing'). An empty interface adds no members, so every existing expression still type-checks; implementers are unaffected. Today: consumers could not augment these aliases at all. Tomorrow: an app augments the seam with its preset-driven props; props-augmentation.type-test.ts proves acceptance and rejection.",
+		"checks": ["src/lib/test/types/props-augmentation.type-test.ts"]
+	},
+	{
+		"key": "surfaces:./components/context-menu",
+		"before": "d2a2a24a3ffd51056ed162d65ee0f1cefbb7fb037fff1dc8366eff5325c04c64",
+		"after": "80129d0c383b7ecc2abe95f939b0b45f8251f679aa49dcac9b1e09aa1a5b0d12",
+		"reason": "Empty `*ExtendProps` augmentation seam intersected into a type-alias props type (AGENTS.md 'Consumer prop typing'). An empty interface adds no members, so every existing expression still type-checks; implementers are unaffected. Today: consumers could not augment these aliases at all. Tomorrow: an app augments the seam with its preset-driven props; props-augmentation.type-test.ts proves acceptance and rejection.",
+		"checks": ["src/lib/test/types/props-augmentation.type-test.ts"]
+	},
+	{
+		"key": "surfaces:./components/date-picker",
+		"before": "f2b009183e7cbd8e135d11b7238587d2067a3a58c90e0279c79b515fea94b657",
+		"after": "7fd54c264fd94b5e27f1e8d25dde46b38cac614e25ba074b7a6056f733230a70",
+		"reason": "Empty `*ExtendProps` augmentation seam intersected into a type-alias props type (AGENTS.md 'Consumer prop typing'). An empty interface adds no members, so every existing expression still type-checks; implementers are unaffected. Today: consumers could not augment these aliases at all. Tomorrow: an app augments the seam with its preset-driven props; props-augmentation.type-test.ts proves acceptance and rejection.",
+		"checks": ["src/lib/test/types/props-augmentation.type-test.ts"]
+	},
+	{
+		"key": "surfaces:./components/dropdown-menu",
+		"before": "317f1861a7dfc65aee4aa5b8e34edb49f1a0c6c6a1244ff91eac7cf03116bf25",
+		"after": "893b46e5ce9e9474f8aa985514a09f4b1383a66982625abd0f371009435845fa",
+		"reason": "Empty `*ExtendProps` augmentation seam intersected into a type-alias props type (AGENTS.md 'Consumer prop typing'). An empty interface adds no members, so every existing expression still type-checks; implementers are unaffected. Today: consumers could not augment these aliases at all. Tomorrow: an app augments the seam with its preset-driven props; props-augmentation.type-test.ts proves acceptance and rejection.",
+		"checks": ["src/lib/test/types/props-augmentation.type-test.ts"]
+	},
+	{
+		"key": "surfaces:./components/sidebar",
+		"before": "3aa9bc5645f0bbc43660501dd2ae69286501e212101663ac7ece73f5823c5fea",
+		"after": "6929facdfdccf4f2d505f640460fa71d3b123649d271425981f493fed00419d5",
+		"reason": "Empty `*ExtendProps` augmentation seam intersected into a type-alias props type (AGENTS.md 'Consumer prop typing'). An empty interface adds no members, so every existing expression still type-checks; implementers are unaffected. Today: consumers could not augment these aliases at all. Tomorrow: an app augments the seam with its preset-driven props; props-augmentation.type-test.ts proves acceptance and rejection.",
+		"checks": ["src/lib/test/types/props-augmentation.type-test.ts"]
+	},
+	{
+		"key": "surfaces:./components/tooltip",
+		"before": "5487af428ec76d2d4cef9799e9927ee27a258677855572c40ceec805a24dd373",
+		"after": "e66c5845315ae84da0797f1aa32d5415c3bdf9b8b64c06b3cedbed345d109874",
+		"reason": "Empty `*ExtendProps` augmentation seam intersected into a type-alias props type (AGENTS.md 'Consumer prop typing'). An empty interface adds no members, so every existing expression still type-checks; implementers are unaffected. Today: consumers could not augment these aliases at all. Tomorrow: an app augments the seam with its preset-driven props; props-augmentation.type-test.ts proves acceptance and rejection.",
+		"checks": ["src/lib/test/types/props-augmentation.type-test.ts"]
+	},
+	{
+		"key": "declarations:dist/preset/manifest.d.ts",
+		"before": "9a07034c99ca19aeade77dd1f6ad3280d5e4ec8765a23ee6b0c2858a008979a1",
+		"after": "7fe06ee55728c3a5f06171fc30d2594607746b881e496bc588c18f71a3fc12be",
+		"reason": "Additive preset keys the popup parts already resolve at runtime as `${bond.name}.<part>` (select.value, context-menu.tail/indicator, tooltip.indicator, popover-dialog.tail, date-picker.tail/indicator); no key renamed or removed, `datepicker.*` kept; default preset gives them the empty entry, so nothing restyles. Deprecation comments only on unread keys. Implementer note: widens `BuiltInPresetName`, so a consumer declaring an exhaustive non-Partial `Preset` literal would need the new keys (setPreset/definePreset/installPreset take Partial). Tomorrow: a new popup profile's keys are caught by manifest.spec.ts.",
+		"checks": ["src/lib/preset/manifest.spec.ts", "src/lib/preset/default.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/public/components/accordion.d.ts",
+		"before": "cb3e45fcdb34f836f7044da3ad896596bdf84c650d887943c7bc74aadca808f6",
+		"after": "8e0f647524e79d4bbf185661ea1425c95865321b8676a3cd1ef9dbad8399503c",
+		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export — still additive.",
+		"checks": ["src/lib/public/public-surface.spec.ts", "docs/public-surface.snapshot.json"]
+	},
+	{
+		"key": "surfaces:./components/accordion",
+		"before": "bc0e5e2783f84ffa34266250cae41b29620d029d656045e07cdc0145745e4134",
+		"after": "0caeb68622b004dfcd300033921756b1e1bcf875ba01906246312fb852ef664f",
+		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export — still additive.",
+		"checks": ["src/lib/public/public-surface.spec.ts", "docs/public-surface.snapshot.json"]
+	},
+	{
+		"key": "declarations:dist/public/components/form.d.ts",
+		"before": "1d8d03f7c133a958ff6e6b0ccaa0e4c287dc1561d9c971f6357153179cba08ac",
+		"after": "e4f1db7e5bcae028226a8172ddbd1bbf098c8567fe98256c53a2b9a11db20df5",
+		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export — still additive.",
+		"checks": ["src/lib/public/public-surface.spec.ts", "docs/public-surface.snapshot.json"]
+	},
+	{
+		"key": "surfaces:./components/form",
+		"before": "0234d1451e37634401fcd146d4aa939f24cdbf5fa2202e210398175402aab1dc",
+		"after": "47a6a83c187b930e42cc7c2e6b119bb6b983803fac3ec73ea4e6ad16caa902bf",
+		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export — still additive.",
+		"checks": ["src/lib/public/public-surface.spec.ts", "docs/public-surface.snapshot.json"]
+	},
+	{
+		"key": "declarations:dist/public/components/stepper.d.ts",
+		"before": "2850b7f54611db7c68794e4b1272777a56e0a773ee9b6aaf372c8b8f9d5dd392",
+		"after": "8bb75801bc4acd030425b25a16cc0b3b4f39caeaaafb881250997fde8f69ab49",
+		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export — still additive.",
+		"checks": ["src/lib/public/public-surface.spec.ts", "docs/public-surface.snapshot.json"]
+	},
+	{
+		"key": "surfaces:./components/stepper",
+		"before": "5d81122fb011f7fd911cafb6d26b34badb9f25e1c6928e8d20ecdbd2499f4733",
+		"after": "e4ebe99c8e598355767acd64cee48fddf3f9095e14f5f944306bca42e1c0dd22",
+		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export — still additive.",
+		"checks": ["src/lib/public/public-surface.spec.ts", "docs/public-surface.snapshot.json"]
+	},
+	{
+		"key": "declarations:dist/public/components/tabs.d.ts",
+		"before": "c37ddf1ebb3378c85a17eec582da281b92548418b39eda60ab85439e66fe69f2",
+		"after": "d0bba06de0f5dd2c25edc448d6db6d0133481942a36b2210a061046d830e8f44",
+		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export — still additive.",
+		"checks": ["src/lib/public/public-surface.spec.ts", "docs/public-surface.snapshot.json"]
+	},
+	{
+		"key": "surfaces:./components/tabs",
+		"before": "ea10bdd0da84745fc9488df66b9f81832ef8c3921bff2c959db80535228d045f",
+		"after": "a94c5fb69dbf6b37fa3c7cecd08e2c4558faaf90a2725b662956cbe49de45434",
+		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export — still additive.",
+		"checks": ["src/lib/public/public-surface.spec.ts", "docs/public-surface.snapshot.json"]
+	},
+	{
+		"key": "declarations:dist/public/components/form/field.d.ts",
+		"before": "cbb2f67ebb00f7553b554d16863345bc0580758d2b8bd249e1413a3548d0e5c0",
+		"after": "8e06184644e49c48d2a7a06a6f3e0994c2246fc87c64b4550f34f7b53592c01c",
+		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export — still additive.",
+		"checks": ["src/lib/public/public-surface.spec.ts", "docs/public-surface.snapshot.json"]
+	},
+	{
+		"key": "surfaces:./components/form/field",
+		"before": "95822967a5dc81dc0a345b6a8b08dada6b5007239dcf20093612a9a6323435a9",
+		"after": "13a573920153503bc6892f29172c5b9854c2e37fc70fcf2591da180d84f48353",
+		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export — still additive.",
+		"checks": ["src/lib/public/public-surface.spec.ts", "docs/public-surface.snapshot.json"]
+	},
+	{
+		"key": "declarations:dist/components/date-picker/date-picker-root.svelte.d.ts",
+		"before": "bdf8a32a8b0e5e5a45e14c26639e68edf7e572b155b8cfbe6d45f58a3fe330da",
+		"after": "4c853332fc92bcd13ebb112fa2e556cf65fa4e3a95352f22eb6a62c750abf0ce",
+		"reason": "Declaration-printer path only: `getBond`'s return type import re-prints as `import(\"./\")` instead of the sibling module, after the family barrel gained re-exports during the 2026-09-24 audit pass. Same type, same members, same component signature. Today: consumers calling `getBond()` see the identical Bond type. Tomorrow: no evolution implied.",
+		"checks": ["src/lib/test/types/props-augmentation.type-test.ts"]
+	},
+	{
+		"key": "declarations:dist/components/dropdown-menu/dropdown-menu-root.svelte.d.ts",
+		"before": "462f116bdb1e055dc6b2ffa6035e9cb7a9f19ed397273e1b1f05c5c42adf67aa",
+		"after": "c5e4cc3f1151bb5fdca96fbf478085e916e28428175d2959368c0ce54fe53f27",
+		"reason": "Declaration-printer path only: `getBond`'s return type import re-prints as `import(\"./\")` instead of the sibling module, after the family barrel gained re-exports during the 2026-09-24 audit pass. Same type, same members, same component signature. Today: consumers calling `getBond()` see the identical Bond type. Tomorrow: no evolution implied.",
+		"checks": ["src/lib/test/types/props-augmentation.type-test.ts"]
+	},
+	{
+		"key": "declarations:dist/kernel/context.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "e9d1d3395af324765a478d3bd067fe7743745d8fe5e190a1518d2bce51eaf397",
+		"reason": "New reachable declaration (additive): `context`, `id`, `claimId`, `compose`, `KernelContext` and the internal USER_LAYER marker moved out of kernel.svelte.ts into kernel/context.ts, unchanged in signature, and are still re-exported through the `Kernel` object. Today: `Kernel.context/id/claimId/compose` and the `KernelContext` type keep their exact shapes at their existing import path. Tomorrow: kernel/context stays an internal module; the Kernel facade remains the documented seam.",
+		"checks": ["src/lib/test/contracts/kernel-authoring-audit.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/kernel/kernel.svelte.d.ts",
+		"before": "ff9a4ed7256978e63e1cee84eef6389d3c14bfec17d32259993b36437dc22c98",
+		"after": "1a1ed5826f2950991df2900a1b9d74f5f418fc8ed596032153e332764b30c6c1",
+		"reason": "Chained from the Step 3 element re-home review (after 743e17b6): the only change is that `claimId`, `compose`, `context`, `id` and `KernelContext` are now imported from ./context and re-exported, instead of declared in place. ElementSpec, KernelElement and the Kernel object are unchanged. Behaviour change riding along, not a declaration change: a consumer `presetLayer` is now honoured on every part (family layer first, consumer on top), as kernel/types.ts already documented. Today: every existing Kernel call type-checks identically. Tomorrow: additive only.",
+		"checks": [
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
+			"src/lib/kernel/render/consumer-preset-layer.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/calendar/bond.svelte.d.ts",
+		"before": "3c59f0ba3f918e49c063fef061f67805f5de1eddd84a1df6c344617da868cfae",
+		"after": "8e1aa26ff103f777349634eba63bb72582d36c779579b6634b567e68fa967f26",
+		"reason": "Additive (2026-09-24 audit round 2): optional locale/labels props, and tabStop/focusDay/moveFocus for the roving-tabindex date grid. Today: existing CalendarBond use unchanged. Tomorrow: more label keys can join CalendarLabels as optional.",
+		"checks": ["src/lib/components/calendar/calendar-a11y.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/calendar/calendar-root.svelte.d.ts",
+		"before": "cc0543cfa46a8d29391f4fed40b8bb3dc7efe9dc552ace92044cf90d5ce2ddc8",
+		"after": "a10d627d696a93f9c41b5f902c2c2f46cd9f145e930ca9d9b5b0048f7746874a",
+		"reason": "Declaration-printer ordering only: the bindable-prop union is re-ordered; the same members are bindable. Today: every `bind:` keeps working. Tomorrow: nothing implied.",
+		"checks": ["src/lib/components/calendar/calendar-a11y.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/calendar/types.d.ts",
+		"before": "8f66e4b75f403c7096d62258e7152ea88a461f7853b0d1940ac38263e902e712",
+		"after": "d62f0c2f1575cc3b6e3005bfe6f8842f9890e50cf40e11dfe2ae61cfb64cf7d8",
+		"reason": "Additive: new CalendarLabels interface and optional locale/labels on CalendarRootProps. Defaults render the previous English output. Today: no call site changes. Tomorrow: further labels are optional keys.",
+		"checks": ["src/lib/components/calendar/calendar-a11y.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/collapsible/bond.svelte.d.ts",
+		"before": "3e0bea9177da4e332f42392f7925ed5e6a09c2c15d6266ba6b495d7dbeb6861e",
+		"after": "cd84328997740b21a60077cdb3fd305ceee2e0f0ec857c37087161632117851a",
+		"reason": "Additive: optional presets prop carried on the Bond props for per-instance per-part preset layers. Today: unchanged when omitted. Tomorrow: new slots are optional keys.",
+		"checks": ["src/lib/components/collapsible/collapsible-presets.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/collapsible/types.d.ts",
+		"before": "fbe8a4fe5b88609ef3cde23ec5fe96969e37d9e464aa5f2c0a0affb57c7e06b9",
+		"after": "b6238b25648fa5d344bc9a102993cd9d6b885a1cd33714f184b5dd3880163cc8",
+		"reason": "Additive: new CollapsiblePresets interface and optional presets root prop (per-part layers, family layer then consumer presetLayer). Today: unchanged when omitted. Tomorrow: new slots stay optional.",
+		"checks": ["src/lib/components/collapsible/collapsible-presets.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/combobox/combobox-root.svelte.d.ts",
+		"before": "4a57bf252b0caae4db6a77702d7ea25cb5521d00e170909c24d7f11746b7d1f4",
+		"after": "f1f309ca94c1d8e1fd961ca1f624e42a9dcec44406fa7bf089714e74bbd85a80",
+		"reason": "Declaration-printer ordering only: the bindable-prop union is re-ordered; the same members are bindable. Today: every `bind:` keeps working. Tomorrow: nothing implied.",
+		"checks": ["src/lib/test/types/props-augmentation.type-test.ts"]
+	},
+	{
+		"key": "declarations:dist/components/datagrid/bond.svelte.d.ts",
+		"before": "2d7bd74ea17eb3286d5282d0b84cb2b2e4834af8ed8d0367380cf53630315acb",
+		"after": "86523f80f001632fb0662f82ac0e4dff740b9d3fea57b6668aacaf0433b16856",
+		"reason": "Additive: optional presets on props/IDataGrid, a presets getter, isSelectable and markSelectable() (internal, called by DataGrid.Checkbox to gate aria-selected). Today: existing IDataGrid implementations still conform (member optional). Tomorrow: additive.",
+		"checks": ["src/lib/components/datagrid/datagrid-aria.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/datagrid/types.d.ts",
+		"before": "a650b0cf5a4cd9364279351e7e340ade346437dba6dc142faab67554fb0e8774",
+		"after": "f7e585dfe7d32b1ff737b21833ae2ccb7c3fa899c222154c324c53f0b94cd9ec",
+		"reason": "Additive: DatagridPresets, optional loading (aria-busy) and presets on Root, optional empty snippet on Body. Today: unchanged when omitted. Tomorrow: optional slots.",
+		"checks": ["src/lib/components/datagrid/datagrid-aria.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/date-picker/bond.svelte.d.ts",
+		"before": "5c332b5bd84165d2295267b8118b3df88ead4029c10218ad138e3ae74633db60",
+		"after": "4ce4fc44a9bd572341daffb75e40c883b33d54c5f5e3668e6795fc3f6cbd95f9",
+		"reason": "Additive: DatePickerBondProps gains optional textLabels/previousIcon/nextIcon; it omits CalendarBondProps.labels, a key that is itself new this round (the popup Bond already owns props.labels as string[]), so no previously accepted key is removed. Today: unchanged. Tomorrow: additive.",
+		"checks": ["src/lib/components/date-picker/date-picker-locale.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/date-picker/date-picker-root.svelte.d.ts",
+		"before": "bdf8a32a8b0e5e5a45e14c26639e68edf7e572b155b8cfbe6d45f58a3fe330da",
+		"after": "b55ebce38c141766874d119c7d8bb21a62277ec52fa0a44d1fc5767cc5f5ffed",
+		"reason": "Printer-only: getBond return type re-prints via the barrel path and the bindable union is re-ordered; same types and bindings. Today: unchanged. Tomorrow: nothing implied.",
+		"checks": ["src/lib/components/date-picker/date-picker-locale.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/date-picker/types.d.ts",
+		"before": "e18cfc5884b6d922827f32bd84471b011c9409fedaf49daebbe69d09a16ab379",
+		"after": "80f22babcaee214be94e17a56ee4d0813258d8e7c75edcfb8e2238db44aaeb51",
+		"reason": "Additive: DatePickerLabels, optional locale/labels/previousIcon/nextIcon on Root, and the round-1 Header/Months/Years ExtendProps seams. Defaults keep English output. Today: unchanged. Tomorrow: optional label keys.",
+		"checks": [
+			"src/lib/components/date-picker/date-picker-locale.svelte.spec.ts",
+			"src/lib/test/types/props-augmentation.type-test.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/pagination/bond.svelte.d.ts",
+		"before": "eeb2bdd5f905b8be7b5228b80c1f12a65eb9aeb3da0fcef61654c60cc463fe50",
+		"after": "791bf70f290eeee8cdf438d7fa63a250b95ca334475bd497911e7ea5bdc3c6f1",
+		"reason": "Additive: bindCommit, and an optional context param on setPage/next/previous, feeding the new onpagechange callback. Today: existing calls type-check. Tomorrow: additive.",
+		"checks": ["src/lib/components/pagination/pagination.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/pagination/types.d.ts",
+		"before": "3fe2f56c0e903bca6e4699c85692de5bab7542ccff92b0f97ca6422a26f89d34",
+		"after": "ab0791b873d5dbc428034165887a0708b023adec64ce8bdcb1a80d8fc2b6e999",
+		"reason": "Additive: optional onpagechange(page, { bond, event, reason }), fired after an equality-gated commit. Previously an onpagechange prop fell through to the <nav> as a DOM attribute. Today: unchanged when omitted. Tomorrow: additive.",
+		"checks": ["src/lib/components/pagination/pagination.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/popover-dialog/atoms.d.ts",
+		"before": "a1a6a1dd81f97da84f312c110294e0c222af0631a07e5f4e4ddc1c2e3a7b3ffe",
+		"after": "8fe263015bc874735df660cbd3c24f3080f57a9d926e55db71045ed697f8a73d",
+		"reason": "Additive: PopoverDialog re-exports Dialog Title and Description, matching its declared title/description preset slots. Today: existing members unchanged. Tomorrow: additive.",
+		"checks": ["src/lib/components/popover-dialog/popover-dialog-title-description.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/select/select-root.svelte.d.ts",
+		"before": "0c92b0eb364402c91317a4c6149776a8482ae0697a281218fc52864b88858ff9",
+		"after": "180b94621ae15afceeb81fc0c7714aad668c847d295d515dd3556bad26db046b",
+		"reason": "Declaration-printer ordering only: the bindable-prop union is re-ordered; the same members are bindable. Today: every `bind:` keeps working. Tomorrow: nothing implied.",
+		"checks": ["src/lib/test/types/props-augmentation.type-test.ts"]
+	},
+	{
+		"key": "declarations:dist/components/stepper/bond.svelte.d.ts",
+		"before": "643fdf3d5f73c7a1f605f2ce5d56af532f9ba951daede44ccf5a68220e9b4b7b",
+		"after": "ba9df30f63daf5a876a37620b4042d81222bc8d2d041c8052f50e299a757f6b3",
+		"reason": "Additive: optional presets carried on StepperBondProps. Today: unchanged. Tomorrow: optional slots.",
+		"checks": ["src/lib/components/stepper/stepper-presets.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/stepper/step/types.d.ts",
+		"before": "fb8b163977b98739f030b1d404bd978d81f7a53d92e327bf69bcb67222ece546",
+		"after": "3c31a9dc01d1b109a47f1ee6ea11d8c2a28d8d9b7eb71ff4a56c7ac19edda1f8",
+		"reason": "Doc-only redeclaration: StepRootProps re-declares as/base/class/preset/presetLayer/variants/motion/oninit with identical types (Exclude<..., undefined> equals the RenderProps member under exactOptionalPropertyTypes) to mark them @deprecated no-ops (Step.Root renders no element), and types children explicitly. Accepted types unchanged. Today: every call site type-checks. Tomorrow: nothing removed.",
+		"checks": ["src/lib/components/stepper/stepper-ssr.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/stepper/types.d.ts",
+		"before": "2632bde637da49206bad1d071a85534d145d72c0b0fc0772de08c6347ace634c",
+		"after": "491059b3187a1e1d7b1dd2b03f14fb803086bd3d4b655da42f97bb91b7b371fc",
+		"reason": "Additive: StepperPresets and optional presets root prop. Today: unchanged. Tomorrow: optional slots.",
+		"checks": ["src/lib/components/stepper/stepper-presets.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/tabs/bond.svelte.d.ts",
+		"before": "9bbcef4f4aa395a54126b412ecaca0a56a8142309820c3e18b5e725ef01f9b37",
+		"after": "10cf288c2265aa32d2f88468f3db8f43a06e9402d815410ebc675914e005a4bc",
+		"reason": "Additive: optional tabStop on ITabs and a tabStop getter, so the first enabled tab is the Tab stop when nothing is selected. Today: existing ITabs implementations conform. Tomorrow: additive.",
+		"checks": ["src/lib/components/tabs/tabs-tab-stop.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/tabs/tab/bond.svelte.d.ts",
+		"before": "6f2285e98ffba05eab785d533b4a02cca32a2adee82c2ec4ee4d9eaca9bb8d51",
+		"after": "74a1132eadb665f52d9ff9eb6ba76fcd2153a89bfa4b203ec551e5872fe44bf1",
+		"reason": "Additive: isTabStop getter. Today: unchanged. Tomorrow: additive.",
+		"checks": ["src/lib/components/tabs/tabs-tab-stop.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/tree/bond.svelte.d.ts",
+		"before": "92f76cbf220e203b6484eaa8a0ec853709226111eb63d9789423679e8ab870cd",
+		"after": "e236032f8b418550ce7124b2c8df6f444faedd8303ef749af26f4a3c7aada509",
+		"reason": "Additive: TreeBond.level (fixed at construction) and optional ITreeNode.level for aria-level. Existing custom nodes still conform. Today: unchanged. Tomorrow: additive.",
+		"checks": ["src/lib/components/tree/tree-aria.svelte.spec.ts"]
+	},
+	{
+		"key": "surfaces:./components/calendar",
+		"before": "47f48738dcb2e58fe518f9aeb526849796f13aa24ad934d46d7e29fbe6a98d01",
+		"after": "a67d80d2bee3ce2ca7c1b31b27276e2b441ede4b316a1002ea10cc3e5c98f05a",
+		"reason": "Additive surface: new CalendarLabels type. No existing export renamed or removed. Today: existing imports unchanged. Tomorrow: additive.",
+		"checks": ["src/lib/public/public-surface.spec.ts"]
+	},
+	{
+		"key": "surfaces:./components/collapsible",
+		"before": "4387d72195c482d1552c07cc7fa07bb0f930a0fd1df37e09b06790cac3a00a7b",
+		"after": "1ab69103922837b1402581892dbd448b6d53d56afc2087a55373bce864ee08a2",
+		"reason": "Additive surface: new CollapsiblePresets type. No existing export renamed or removed. Today: existing imports unchanged. Tomorrow: additive.",
+		"checks": ["src/lib/public/public-surface.spec.ts"]
+	},
+	{
+		"key": "surfaces:./components/datagrid",
+		"before": "6392cc656bbf1790f5d919a3e54743f0ee0ca3ef24e90eb5bf96d04bc5bf80ad",
+		"after": "a90e8089d79a4763df9f4ecf0b15ef48d0c2ee01e0882ced939b8ec9decff0f6",
+		"reason": "Additive surface: new DatagridPresets type. No existing export renamed or removed. Today: existing imports unchanged. Tomorrow: additive.",
+		"checks": ["src/lib/public/public-surface.spec.ts"]
+	},
+	{
+		"key": "surfaces:./components/date-picker",
+		"before": "f2b009183e7cbd8e135d11b7238587d2067a3a58c90e0279c79b515fea94b657",
+		"after": "4a0e26f44cc12e7c10f635fba509633d84fa960dbe62654440ea3ffced230295",
+		"reason": "Additive surface: new DatePickerLabels type and the round-1 Header/Months/Years ExtendProps seams. No existing export renamed or removed. Today: existing imports unchanged. Tomorrow: additive.",
+		"checks": ["src/lib/public/public-surface.spec.ts"]
+	},
+	{
+		"key": "surfaces:./components/stepper",
+		"before": "5d81122fb011f7fd911cafb6d26b34badb9f25e1c6928e8d20ecdbd2499f4733",
+		"after": "af130f7719eee36b9b0b568c69b2b5b3ce41057f9351e94f610f3fdf54dc6bca",
+		"reason": "Additive surface: new StepperPresets type and the round-1 direct Step* part exports. No existing export renamed or removed. Today: existing imports unchanged. Tomorrow: additive.",
+		"checks": ["src/lib/public/public-surface.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/alert/alert-root.svelte.d.ts",
+		"before": "2465ea3aa32061230642d664b7a6316195271010690bf78b48979a71e757dfbe",
+		"after": "97eae900a9dc48d5db4eae57193344e9b3878e7d8ba180fc1152e9fdadc7a540",
+		"reason": "Additive: bindable open (default true) + onopenchange via bindCommit, AlertPresets, AlertLabels, and Bond members (isOpen, open/close, bindCommit, hasTitle/hasDescription) so Alert.Close actually dismisses. Default role=\"alert\" kept; consumer role wins. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/alert/alert-close.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/alert/bond.svelte.d.ts",
+		"before": "cbe77ea92a61c5a509f779837f667c82d7f3b6424944aa407d5be6a736d3855c",
+		"after": "245f7b268fe993291ad4e87280948b1a379ccd408d011fa2050a9899a1f7aac8",
+		"reason": "Additive: bindable open (default true) + onopenchange via bindCommit, AlertPresets, AlertLabels, and Bond members (isOpen, open/close, bindCommit, hasTitle/hasDescription) so Alert.Close actually dismisses. Default role=\"alert\" kept; consumer role wins. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/alert/alert-close.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/alert/types.d.ts",
+		"before": "f6772d0d6d20da8b512271e7a5b3e7001b82cf97ae8fe2177414de305fb86a84",
+		"after": "f748e8dbe0a484c64c8cfd11c241da209927be1af06a7c1bb927a84afb11a594",
+		"reason": "Additive: bindable open (default true) + onopenchange via bindCommit, AlertPresets, AlertLabels, and Bond members (isOpen, open/close, bindCommit, hasTitle/hasDescription) so Alert.Close actually dismisses. Default role=\"alert\" kept; consumer role wins. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/alert/alert-close.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/datagrid/types.d.ts",
+		"before": "a650b0cf5a4cd9364279351e7e340ade346437dba6dc142faab67554fb0e8774",
+		"after": "5ddaf0277085ce17aba038ec5c1f4a64e5d4243da1f27d10b992180c3fe48724",
+		"reason": "Additive: optional selectable root prop (aria-selected on all rows or none, aria-multiselectable) and @internal Bond helpers (activeCell, claimCell, focusCell) for the APG grid single tab stop. role stays grid as at HEAD. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/datagrid/datagrid-aria.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/form/field/bond.svelte.d.ts",
+		"before": "3ede9633ba34380108731585b81d7de403f32c8bbf8aabe24a50763c2223ac57",
+		"after": "28a569467dbdfb68f839582c572784a238401552d47e6adcaec83b8bf0f6f693",
+		"reason": "Additive: FormPresets/FieldPresets and optional presets props with per-part layers. Field root drops aria-describedby/aria-invalid from its group (runtime ARIA fix, no type removal). Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/form/field/field-a11y.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/form/types.d.ts",
+		"before": "17fbb534cd2808e8f3207afa049a64438e5e3a22d2112cda2fb8679700889d14",
+		"after": "dd2c3f0630d6fa0bd7152693abe6c1569594ffb7753a4a5067e47262dd6cf468",
+		"reason": "Additive: FormPresets/FieldPresets and optional presets props with per-part layers. Field root drops aria-describedby/aria-invalid from its group (runtime ARIA fix, no type removal). Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/form/field/field-a11y.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/input/bond.svelte.d.ts",
+		"before": "a2108fe732ee060e4c7c2144151c95c0b76a0c6f0936809990f9337425b2038d",
+		"after": "2e73c89c058c439d0ff51da6e2d7d3a06466f43b2bd58b593837f617b4ee3324",
+		"reason": "Additive: InputPresets, InputLabels and optional labels on the controls that render built-in text (English defaults byte-identical); presets on Root/state. Pin/File controls route id/aria-* to the focusable element. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/input/input-a11y.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/input/color/types.d.ts",
+		"before": "14ee9a6e0dc1d2a86fbbe1da570374fb4b3bc3767c5de729775e5aa9e7833d41",
+		"after": "bce38ab5608bf803e69df4d81642c5c14f96bd535667c2264dd8031ce3a7da4b",
+		"reason": "Additive: InputPresets, InputLabels and optional labels on the controls that render built-in text (English defaults byte-identical); presets on Root/state. Pin/File controls route id/aria-* to the focusable element. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/input/input-a11y.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/input/time/types.d.ts",
+		"before": "8baa401838d61f3095b332ea1ed8e23ddbbadcc004d96625bb613e8923314cf1",
+		"after": "3ae7082d53731babab224b8f678dfcb196f0e7ef6bd3ae3c91d1561caa6e0439",
+		"reason": "Additive: InputPresets, InputLabels and optional labels on the controls that render built-in text (English defaults byte-identical); presets on Root/state. Pin/File controls route id/aria-* to the focusable element. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/input/input-a11y.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/input/types.d.ts",
+		"before": "a200e7fb49844a5a819441e6312978cf4b1a050116f7715eb5705dcde757f1ea",
+		"after": "4c2079c002139a71dd44cf60356439a69d02ddec32fc5849bf9055f00286276c",
+		"reason": "Additive: InputPresets, InputLabels and optional labels on the controls that render built-in text (English defaults byte-identical); presets on Root/state. Pin/File controls route id/aria-* to the focusable element. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/input/input-a11y.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/list/types.d.ts",
+		"before": "e7eebac5a3ddb2432815615294f5dfab6575999a70da282907136c59ccb4d694",
+		"after": "85e80a63bb1d732c5b9eacbb928bf2e32ea1842c829e0639ad828165f469e0a2",
+		"reason": "Additive: ListPresets and optional presets root prop; item/group/title layers only when the slot is set at init (static lane otherwise). Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/list/list-presets.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/qr-code/types.d.ts",
+		"before": "f050d926ca4ca2e3513b3afe9d89ac4304099dc8b48ee05dbbf709116719a5e9",
+		"after": "da30fd2b0ddf9e7afd2d3bf02875d6bd5682ebcee9f0294f4733248fd08804c9",
+		"reason": "Additive: optional label prop naming the QR image (role=img on the wrapper, defaults to the value). Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/qr-code/qr-code-ssr.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/radio/bond.svelte.d.ts",
+		"before": "39ca643fc22963ea6b6a2c03e5cfb0855f6e657bd3b07bfc2df03fb0737efe72",
+		"after": "b73a134ed779c3e3760d505630213568157e6c81fc916364bba97ae8159082a8",
+		"reason": "Additive: RadioItemHandle.isDisabled? and RadioGroupBond.isTabStop() for roving arrow keys; RadioGroup no longer emits a default name (restores HEAD form-submission behaviour). Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/radio/radio-a11y.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/scrollable/bond.svelte.d.ts",
+		"before": "6af38ff194eac84fa09777632f691b9649ddc92ad32ab9465e526509ce51fbe5",
+		"after": "29926e210e2583f4eca3981738960e0ae5557ecb92a41174e884d5f314a28cd9",
+		"reason": "Additive: ScrollablePresets and optional presets; bindable union is only re-ordered by the printer. Container is keyboard-focusable; variantProps narrowed to disabled/open. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/scrollable/scrollable.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/scrollable/scrollable-root.svelte.d.ts",
+		"before": "f505fa8060f92978dbc7b608a70acffbb0f7f46abc40388e39baf6678b3ea990",
+		"after": "9a3b2b0ba143201441a3f9bfa247745e554673b299ba76a63b746bbb5d482dd8",
+		"reason": "Additive: ScrollablePresets and optional presets; bindable union is only re-ordered by the printer. Container is keyboard-focusable; variantProps narrowed to disabled/open. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/scrollable/scrollable.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/scrollable/types.d.ts",
+		"before": "832d0add6e13e2b745210e203189cbee07c64c10adbbdc6238fca804a39e504d",
+		"after": "4bd2e048322a19063dc16874417b36d22c8bedc34c9296137bfad6f41d4c70c8",
+		"reason": "Additive: ScrollablePresets and optional presets; bindable union is only re-ordered by the printer. Container is keyboard-focusable; variantProps narrowed to disabled/open. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/scrollable/scrollable.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/sidebar/bond.svelte.d.ts",
+		"before": "4d6975ba20fc273c8ae02f93d0f7de517dbadcacb9bad974789865f20fc67f87",
+		"after": "ba33024d4bae6ae8b1cf6856e1c7b12f7a467eb74fabf5ea1292bcac318ab272",
+		"reason": "Additive: SidebarPresets and optional presets root prop (plus the round-1 SidebarRootExtendProps seam). Trigger gains aria-expanded/aria-controls, content inert when collapsed. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/sidebar/sidebar-a11y.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/sidebar/types.d.ts",
+		"before": "6882b8d54ed98532ce94bc5dc31a0ac2ebd9e44b7c0c650c2097f44147c5cc1e",
+		"after": "93f68135dacd23db1b0d56dee314ece9a918b6562f6ecea05158467f3c07898e",
+		"reason": "Additive: SidebarPresets and optional presets root prop (plus the round-1 SidebarRootExtendProps seam). Trigger gains aria-expanded/aria-controls, content inert when collapsed. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/sidebar/sidebar-a11y.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/swatch/types.d.ts",
+		"before": "e4d642ef53e91884527afbbf9d689d7cb2902cae273829c867b65f082e019872",
+		"after": "e688c9e4d4dd0ac20ec4daf5100ed23dd2927f18fcc45f3382fbedba2575cc48",
+		"reason": "Additive: SwatchLabels and optional labels prop (English defaults unchanged). Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/swatch/swatch-labels.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/tabs/bond.svelte.d.ts",
+		"before": "9bbcef4f4aa395a54126b412ecaca0a56a8142309820c3e18b5e725ef01f9b37",
+		"after": "4d85ef9e481fc949f35eedfba285ee84a856413dd877aedcea1b52516d5c44e3",
+		"reason": "Additive: TabsBond.settle() so the SSR tab stop is exactly one tab; value-less Tabs select the first enabled tab. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/tabs/tabs-ssr.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/textarea/types.d.ts",
+		"before": "bc49106cc3d243625e62048086702dcb83cd6b553a69cf1d005687f7333efa6e",
+		"after": "86140c04a16ad82e03d9f240d3e5c91036eaf1f379ec3b8bf8738491d02402a6",
+		"reason": "Additive: TextareaPresets, optional presets, and Textarea.Input onvaluechange so it commits inside Field. textarea.input layers over the textarea base; existing themes unchanged. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/textarea/textarea-field.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/toast/bond.svelte.d.ts",
+		"before": "7bd171e6545d18e658e13e4f7fc1689724f7987e30263db691953efe85f9ff21",
+		"after": "5a14de0392bed8802af3e76cb5d2dbaaf2bb169fdfdee1571d897c0a5f67cebd",
+		"reason": "Additive: politeness, presets, labels, onpausechange props; ToastBond.isPaused/hold for pause on hover/focus (WCAG 2.2.1); Toaster.remove deprecated as an alias of dismiss. Items are not live regions by default; the region announces. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/toast/toast-a11y.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/toast/types.d.ts",
+		"before": "46f3943ee082e422b2694dfab3a1b328f5667a71f11961d24fa8b7510f55927d",
+		"after": "565b0cd638281e0be3c9c524d81ee6bac7478df67bd291924a13da40c036bf34",
+		"reason": "Additive: politeness, presets, labels, onpausechange props; ToastBond.isPaused/hold for pause on hover/focus (WCAG 2.2.1); Toaster.remove deprecated as an alias of dismiss. Items are not live regions by default; the region announces. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/toast/toast-a11y.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/preset/manifest.d.ts",
+		"before": "9a07034c99ca19aeade77dd1f6ad3280d5e4ec8765a23ee6b0c2858a008979a1",
+		"after": "955a16d0091504013be99303bfbcfba06da69b6ad3a1e2d8199083d6509c6e91",
+		"reason": "Additive: textarea.input preset key (empty in the shipped default). BuiltInPresetName widens; the preset setters take Partial. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/preset/manifest.spec.ts"]
+	},
+	{
+		"key": "surfaces:./components/alert",
+		"before": "9445f9e607febeeeba57fd772cb36862949f1289fa01028a1cf44ae98f486fe5",
+		"after": "2249b5c954ff49ff0d728576fc2272ef4182a9738dfd7b8b1bbd679ec7882fdb",
+		"reason": "Surface: new exported types only; no existing export renamed or removed. Additive: bindable open (default true) + onopenchange via bindCommit, AlertPresets, AlertLabels, and Bond members (isOpen, open/close, bindCommit, hasTitle/hasDescription) so Alert.Close actually dismisses. Default role=\"alert\" kept; consumer role wins. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/alert/alert-close.svelte.spec.ts"]
+	},
+	{
+		"key": "surfaces:./components/form",
+		"before": "0234d1451e37634401fcd146d4aa939f24cdbf5fa2202e210398175402aab1dc",
+		"after": "504bf742f9cd75a22940841a71a94df5eb4d789570c7bc0f26ced18df26cae70",
+		"reason": "Surface: new exported types only; no existing export renamed or removed. Additive: FormPresets/FieldPresets and optional presets props with per-part layers. Field root drops aria-describedby/aria-invalid from its group (runtime ARIA fix, no type removal). Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/form/field/field-a11y.svelte.spec.ts"]
+	},
+	{
+		"key": "surfaces:./components/input",
+		"before": "d42c395888b730d37334cd4f6e932d8bcc938f8548d50fea58e9fa56b6da9ecc",
+		"after": "75c87c5265955341caa2327497e19243732ae5e44ff95731e3348852a4ef0de1",
+		"reason": "Surface: new exported types only; no existing export renamed or removed. Additive: InputPresets, InputLabels and optional labels on the controls that render built-in text (English defaults byte-identical); presets on Root/state. Pin/File controls route id/aria-* to the focusable element. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/input/input-a11y.svelte.spec.ts"]
+	},
+	{
+		"key": "surfaces:./components/list",
+		"before": "786bf6543d10dada3b56d9e2406fd5d7dc2b7cf8360da3e4f69e38941e17f610",
+		"after": "c0c194f548f10f35977bb9f2dfa423d47a37fe375e763ac7fa47b9540f646a8b",
+		"reason": "Surface: new exported types only; no existing export renamed or removed. Additive: ListPresets and optional presets root prop; item/group/title layers only when the slot is set at init (static lane otherwise). Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/list/list-presets.svelte.spec.ts"]
+	},
+	{
+		"key": "surfaces:./components/scrollable",
+		"before": "005edc106504522c87afa0553f09f1466ff452f8d3af73fa501d65330ce81e28",
+		"after": "36aa4b92d895c13336129608372983f1c4442183b3e392f8bbd622ff76554d2d",
+		"reason": "Surface: new exported types only; no existing export renamed or removed. Additive: ScrollablePresets and optional presets; bindable union is only re-ordered by the printer. Container is keyboard-focusable; variantProps narrowed to disabled/open. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/scrollable/scrollable.svelte.spec.ts"]
+	},
+	{
+		"key": "surfaces:./components/sidebar",
+		"before": "3aa9bc5645f0bbc43660501dd2ae69286501e212101663ac7ece73f5823c5fea",
+		"after": "b1a902252f99485733f3086d8aaa80389a8339bdc52defe7a9e7af81ffa68125",
+		"reason": "Surface: new exported types only; no existing export renamed or removed. Additive: SidebarPresets and optional presets root prop (plus the round-1 SidebarRootExtendProps seam). Trigger gains aria-expanded/aria-controls, content inert when collapsed. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/sidebar/sidebar-a11y.svelte.spec.ts"]
+	},
+	{
+		"key": "surfaces:./components/swatch",
+		"before": "c557e14c00117b2a3dfb44f558756e73db84d9c3d7935f743df97ec2407ae5ba",
+		"after": "764ce9b34fcbd21544593f0c70f14c2a53d181e5b0c7b47cee6aca30b15835bc",
+		"reason": "Surface: new exported types only; no existing export renamed or removed. Additive: SwatchLabels and optional labels prop (English defaults unchanged). Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/swatch/swatch-labels.svelte.spec.ts"]
+	},
+	{
+		"key": "surfaces:./components/textarea",
+		"before": "9dec224f323cac771cd8bb87665fa7dcae989eaae64d4017b290d8481221d077",
+		"after": "620fab70e6174bd578394f72fdaf0b8b4ec85adf5c757c73e954810b1f41c0d6",
+		"reason": "Surface: new exported types only; no existing export renamed or removed. Additive: TextareaPresets, optional presets, and Textarea.Input onvaluechange so it commits inside Field. textarea.input layers over the textarea base; existing themes unchanged. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/textarea/textarea-field.svelte.spec.ts"]
+	},
+	{
+		"key": "surfaces:./components/toast",
+		"before": "eab955caa1e391bb1ee0d89bdd0d31fb15a5213cf3fbac8277718b5605565dcd",
+		"after": "aa1dc5a75a34c990175e5c983d01d4b6fa0a0b79f91f31c7c58df6b94d793e98",
+		"reason": "Surface: new exported types only; no existing export renamed or removed. Additive: politeness, presets, labels, onpausechange props; ToastBond.isPaused/hold for pause on hover/focus (WCAG 2.2.1); Toaster.remove deprecated as an alias of dismiss. Items are not live regions by default; the region announces. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": ["src/lib/components/toast/toast-a11y.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/datagrid/bond.svelte.d.ts",
+		"before": "2d7bd74ea17eb3286d5282d0b84cb2b2e4834af8ed8d0367380cf53630315acb",
+		"after": "f3d4fcd14c0ca82f78a2fbdcdaaf2fd7cf95ca4e2906a3ca923e37f152cd138c",
+		"reason": "Additive: optional selectable root prop (aria-selected on all rows or none, aria-multiselectable) and @internal Bond helpers for the APG grid single tab stop (isStopClaimed, claimStop, isStop, releaseStop, bindRelocate): the first header or cell claims the stop at init, the root moves it in the DOM afterwards, so only one element carries tabindex. role stays grid as at HEAD. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
+		"checks": [
+			"src/lib/components/datagrid/datagrid-aria.svelte.spec.ts",
+			"src/lib/components/datagrid/datagrid-ssr.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/collapsible/bond.svelte.d.ts",
+		"before": "3e0bea9177da4e332f42392f7925ed5e6a09c2c15d6266ba6b495d7dbeb6861e",
+		"after": "30b3e4e355f00b7cc0f6776d71c5ca593526146f02aaed1c9ae7f240ab020500",
+		"reason": "Capability model types are imported through the `$ixirjs/ui/capability` barrel instead of deep module paths (same types; ESLint now forbids the deep paths), plus the optional presets/labels/level/selectable/settle members carded in earlier rounds. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 4).",
+		"checks": ["src/lib/test/contracts/kernel-authoring-audit.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/datagrid/bond.svelte.d.ts",
+		"before": "2d7bd74ea17eb3286d5282d0b84cb2b2e4834af8ed8d0367380cf53630315acb",
+		"after": "41fcacaa679521753c12859f7ec2ffb7c4dfa24f907f21477e89e85b7dc5c136",
+		"reason": "Capability model types are imported through the `$ixirjs/ui/capability` barrel instead of deep module paths (same types; ESLint now forbids the deep paths), plus the optional presets/labels/level/selectable/settle members carded in earlier rounds. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 4).",
+		"checks": ["src/lib/test/contracts/kernel-authoring-audit.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/dropdown-menu/bond.svelte.d.ts",
+		"before": "0ec3808276b4e787ecd4be836f3e2665d8a57ea407352b45804ce286ef833430",
+		"after": "1e02f5066e5fce2e10deed8a1b98eec9a0604e661de7411c4135541566ad026f",
+		"reason": "Additive: committedId(bond) helper export used by the menu parts; no existing member changed. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 4).",
+		"checks": ["src/lib/components/dropdown-menu/dropdown-menu-keyboard.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/form/bond.svelte.d.ts",
+		"before": "9c84b81174f14f5aa63a64d681df63f78bc943f418c78b32874667a435c963c5",
+		"after": "14905e91a48d524b82f123133d2a1535a23430ff66b32a3f1f0b4911eafebf9a",
+		"reason": "Capability model types are imported through the `$ixirjs/ui/capability` barrel instead of deep module paths (same types; ESLint now forbids the deep paths), plus the optional presets/labels/level/selectable/settle members carded in earlier rounds. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 4).",
+		"checks": ["src/lib/test/contracts/kernel-authoring-audit.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/form/field/bond.svelte.d.ts",
+		"before": "3ede9633ba34380108731585b81d7de403f32c8bbf8aabe24a50763c2223ac57",
+		"after": "5ca4af003549fd0ef915610884fc09b468467259339f7a11e463df04ae318b22",
+		"reason": "Capability model types are imported through the `$ixirjs/ui/capability` barrel instead of deep module paths (same types; ESLint now forbids the deep paths), plus the optional presets/labels/level/selectable/settle members carded in earlier rounds. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 4).",
+		"checks": ["src/lib/test/contracts/kernel-authoring-audit.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/form/index.d.ts",
+		"before": "15e1faa28e5e6550bd63f588869f6666b914a42cb6fa96dd6e6b6010fd6ded75",
+		"after": "d89738f4540aca13631b767ab5d0eeb3b4327a862c56525289f5d4c8649ac1f7",
+		"reason": "Capability model types are imported through the `$ixirjs/ui/capability` barrel instead of deep module paths (same types; ESLint now forbids the deep paths), plus the optional presets/labels/level/selectable/settle members carded in earlier rounds. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 4).",
+		"checks": ["src/lib/test/contracts/kernel-authoring-audit.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/form/types.d.ts",
+		"before": "17fbb534cd2808e8f3207afa049a64438e5e3a22d2112cda2fb8679700889d14",
+		"after": "f13b194ac508148e5c8613aca598c24349aba2ff3e410ea4d125bc2b53f41717",
+		"reason": "Capability model types are imported through the `$ixirjs/ui/capability` barrel instead of deep module paths (same types; ESLint now forbids the deep paths), plus the optional presets/labels/level/selectable/settle members carded in earlier rounds. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 4).",
+		"checks": ["src/lib/test/contracts/kernel-authoring-audit.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/input/bond.svelte.d.ts",
+		"before": "a2108fe732ee060e4c7c2144151c95c0b76a0c6f0936809990f9337425b2038d",
+		"after": "28fcc0d86c0b72701eaf855f9fa13498e415cf4701c00004be298f37d271477d",
+		"reason": "Capability model types are imported through the `$ixirjs/ui/capability` barrel instead of deep module paths (same types; ESLint now forbids the deep paths), plus the optional presets/labels/level/selectable/settle members carded in earlier rounds. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 4).",
+		"checks": ["src/lib/test/contracts/kernel-authoring-audit.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/pagination/bond.svelte.d.ts",
+		"before": "eeb2bdd5f905b8be7b5228b80c1f12a65eb9aeb3da0fcef61654c60cc463fe50",
+		"after": "9eb80e021ad3f48c67a210c13490393d39f0a3c2000ba5012498501210ce9545",
+		"reason": "Capability model types are imported through the `$ixirjs/ui/capability` barrel instead of deep module paths (same types; ESLint now forbids the deep paths), plus the optional presets/labels/level/selectable/settle members carded in earlier rounds. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 4).",
+		"checks": ["src/lib/test/contracts/kernel-authoring-audit.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/radio/bond.svelte.d.ts",
+		"before": "39ca643fc22963ea6b6a2c03e5cfb0855f6e657bd3b07bfc2df03fb0737efe72",
+		"after": "d9d22fe16bc8bba545fbabb73bcd6ecd9ddf4cb38b2c683aa1be118f552b47ae",
+		"reason": "Additive: optional RadioItemHandle.isDisabled, and isTabStop/isHeld/hold/settle so a group always has one Tab stop (null, empty or unknown value; disabled checked radio) without per-item reads. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 4).",
+		"checks": ["src/lib/components/radio/radio-a11y.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/tabs/bond.svelte.d.ts",
+		"before": "9bbcef4f4aa395a54126b412ecaca0a56a8142309820c3e18b5e725ef01f9b37",
+		"after": "cf398237f96057bcee1fff20ccf7dccd44debe588083558e63a3a1effe1cd458",
+		"reason": "Capability model types are imported through the `$ixirjs/ui/capability` barrel instead of deep module paths (same types; ESLint now forbids the deep paths), plus the optional presets/labels/level/selectable/settle members carded in earlier rounds. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 4).",
+		"checks": ["src/lib/test/contracts/kernel-authoring-audit.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/toast/bond.svelte.d.ts",
+		"before": "7bd171e6545d18e658e13e4f7fc1689724f7987e30263db691953efe85f9ff21",
+		"after": "1aad0f50398b4eb9f74ea55e5ee5289acbd759dea50f38397cdc6c3571726632",
+		"reason": "Capability model types are imported through the `$ixirjs/ui/capability` barrel instead of deep module paths (same types; ESLint now forbids the deep paths), plus the optional presets/labels/level/selectable/settle members carded in earlier rounds. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 4).",
+		"checks": ["src/lib/test/contracts/kernel-authoring-audit.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/tree/bond.svelte.d.ts",
+		"before": "92f76cbf220e203b6484eaa8a0ec853709226111eb63d9789423679e8ab870cd",
+		"after": "c7a420d1b4f4111396afce086c53574fd5d6bc6ca53906a386c2af3eba141fb8",
+		"reason": "Capability model types are imported through the `$ixirjs/ui/capability` barrel instead of deep module paths (same types; ESLint now forbids the deep paths), plus the optional presets/labels/level/selectable/settle members carded in earlier rounds. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 4).",
+		"checks": ["src/lib/test/contracts/kernel-authoring-audit.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/kernel/resolve/variants.d.ts",
+		"before": "396bb216d1f3bb25a4b403e4f10b0ebb752088cfc46078466245ad42dfadc462",
+		"after": "75e9e83e73ee80a111d10f8e890f6877700371331543c3b4507da648faf680bc",
+		"reason": "Additive: resolveVariants/mergeVariants gain an optional trailing `overrides` lookup layer so the Kernel stops spreading the rest-props proxy inside a derived. Existing callers unchanged. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 4).",
+		"checks": ["src/lib/kernel/resolve/variants.spec.ts"]
 	}
 ]

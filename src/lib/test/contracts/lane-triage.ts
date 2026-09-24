@@ -2,9 +2,10 @@
  * The named allowance for generic-lane parts.
  *
  * A part resolves through the kernel's static lane (L1: the exact attrs served by reference, zero
- * allocation per resolution) when its preset record is class-only AND the part declares no `layer`
- * and no `variantProps`. Anything that trips those preconditions — a preset record with
- * `variants`/`compounds`, a part `layer`, a part `variantProps` — resolves through the generic
+ * allocation per resolution) when its preset record is class-only, the part declares no
+ * `variantProps`, and its `layer` — if any — yields `undefined`. Anything that trips those
+ * preconditions — a preset record with `variants`/`compounds`, a layer that always yields, a part
+ * `variantProps` — resolves through the generic
  * branch (`docs/architecture/kernel-resolve.md` §3), where every resolution re-merges layers and,
  * for a Bond-bearing preset, reads the Bond. It is a real cost change, invisible in rendered
  * output — which is why this table exists and why a new one must be a deliberate, justified change.
@@ -19,14 +20,15 @@
  *
  * - `preset.variants` — the record itself declares a `variant` dimension (button, alert, badge,
  *   toast): resolving the shipped styling API is reactive by design.
- * - `spec.layer` — the family preset-layer cascade: a root hands a sub-surface slot
- *   (`bond.props.presets?.body`, a `presetLayer` prop, a `bond.name`-selected overlay module).
- *   The layer thunk reads family state, so the static lane cannot serve it by reference.
+ * - `spec.layer` — only a layer that always yields (an object literal, a block body building
+ *   state classes). The family preset-layer cascade — a root handing a sub-surface slot
+ *   (`bond.props.presets?.body`, a `presetLayer` prop) — is a plain optional-slot read: unset, it
+ *   keeps the static lane, and a consumer filling it is a runtime fact the audit does not see.
  * - `spec.variantProps` — Bond state mapped to effective variant values
  *   (`variantProps: () => bondProps`).
- * - Infra: `portal-host`/`portal-surface` own no preset slot (a layer arrives with the outer
- *   part's prop packet); `input/shared.ts` is a per-control hub whose lane is decided by each
- *   control's `variantProps`/`instance` options.
+ * - Infra: `input/shared.ts` is a per-control hub whose lane is decided by each control's
+ *   `variantProps`/`instance` options. (A part with no preset key at all — `portal-host`,
+ *   `portal-surface` — has no record to serve statically and is outside the audit's scope.)
  *
  * `<name>` in a `preset` key is the normalized form of a template-literal family key
  * (`preset: \`${bond.name}.body\``): the popup families share parts across Dialog/PopoverDialog,
@@ -58,287 +60,13 @@ export type LaneTriageEntry = {
 
 const CASCADE = 'docs/architecture/kernel-resolve.md#3';
 const VARIANTS = 'docs/architecture/kernel-resolve.md#3';
-const PORTAL_HOST_JUSTIFICATION = 'components/portal/instance/portal-host.svelte';
-const PORTAL_SURFACE_JUSTIFICATION = 'components/portal/surface/portal-surface.svelte';
 const SHARED_CONTROL_JUSTIFICATION = 'components/input/shared.ts';
 
 export const LANE_TRIAGE: LaneTriageEntry[] = [
-	// ── family preset-layer cascade (spec.layer): a root hands a sub-surface slot ────────────
-	// The layer thunk reads family state (`bond.props.presets?.x` / `presetLayer`), so the static
-	// lane cannot serve it by reference. This is the design, not an accident.
-	{
-		part: 'accordion/accordion-root.svelte',
-		preset: 'accordion',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.root) — layer reads the Bond'
-	},
-	{
-		part: 'accordion/item/accordion-item-body.svelte',
-		preset: 'accordion.item.body',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.body) — layer reads the Bond'
-	},
-	{
-		part: 'accordion/item/accordion-item-header.svelte',
-		preset: 'accordion.item.header',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.header) — layer reads the Bond'
-	},
-	{
-		part: 'accordion/item/accordion-item-root.svelte',
-		preset: 'accordion.item',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.root) — layer reads the Bond'
-	},
-	{
-		part: 'calendar/calendar-body.svelte',
-		preset: 'calendar.body',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'consumer presetLayer prop — layer is the composition-root slot'
-	},
-	{
-		part: 'calendar/calendar-day.svelte',
-		preset: 'calendar.day',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'consumer presetLayer prop — layer is the composition-root slot'
-	},
-	{
-		part: 'calendar/calendar-header.svelte',
-		preset: 'calendar.header',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'consumer presetLayer prop — layer is the composition-root slot'
-	},
-	{
-		part: 'checkbox/checkbox.svelte',
-		preset: 'checkbox.indeterminate',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.indeterminate) — layer reads root props'
-	},
-	{
-		part: 'checkbox/checkbox.svelte',
-		preset: 'checkbox.checkmark',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.checkmark) — layer reads root props'
-	},
-	{
-		part: 'date-picker/date-picker-header.svelte',
-		preset: 'datepicker.header',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'consumer presetLayer prop — layer is the composition-root slot'
-	},
-	{
-		part: 'date-picker/date-picker-months.svelte',
-		preset: 'datepicker.months',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'consumer presetLayer prop — layer is the composition-root slot'
-	},
-	{
-		part: 'date-picker/date-picker-trigger.svelte',
-		preset: 'datepicker.trigger',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.trigger) plus restProps preset'
-	},
-	{
-		part: 'date-picker/date-picker-years.svelte',
-		preset: 'datepicker.years',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'consumer presetLayer prop — layer is the composition-root slot'
-	},
-	{
-		part: 'dialog/dialog-body.svelte',
-		preset: '<name>.body',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.body); bond.name chooses the preset module'
-	},
-	{
-		part: 'dialog/dialog-close.svelte',
-		preset: '<name>.close',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.closeButton); bond.name chooses the module'
-	},
-	{
-		part: 'dialog/dialog-description.svelte',
-		preset: '<name>.description',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.description); bond.name chooses the module'
-	},
-	{
-		part: 'dialog/dialog-footer.svelte',
-		preset: '<name>.footer',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.footer); bond.name chooses the module'
-	},
-	{
-		part: 'dialog/dialog-header.svelte',
-		preset: '<name>.header',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.header); bond.name chooses the module'
-	},
-	{
-		part: 'dialog/dialog-title.svelte',
-		preset: '<name>.title',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.title); bond.name chooses the module'
-	},
-	{
-		part: 'drawer/drawer-backdrop.svelte',
-		preset: 'drawer.backdrop',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.backdrop) — layer reads the Bond'
-	},
-	{
-		part: 'drawer/drawer-body.svelte',
-		preset: 'drawer.body',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.body) — layer reads the Bond'
-	},
-	{
-		part: 'drawer/drawer-content.svelte',
-		preset: 'drawer.content',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.content) — layer reads the Bond'
-	},
-	{
-		part: 'drawer/drawer-description.svelte',
-		preset: 'drawer.description',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.description) — layer reads the Bond'
-	},
-	{
-		part: 'drawer/drawer-footer.svelte',
-		preset: 'drawer.footer',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.footer) — layer reads the Bond'
-	},
-	{
-		part: 'drawer/drawer-header.svelte',
-		preset: 'drawer.header',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.header) — layer reads the Bond'
-	},
-	{
-		part: 'drawer/drawer-title.svelte',
-		preset: 'drawer.title',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.title) — layer reads the Bond'
-	},
-	{
-		part: 'dropdown-menu/dropdown-menu-trigger.svelte',
-		preset: '<name>.trigger',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.trigger); bond.name chooses the module'
-	},
-	{
-		part: 'dropdown-menu/item/dropdown-menu-item.svelte',
-		preset: '<name>.item',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.item); bond.name chooses the module'
-	},
-	{
-		part: 'popover/popover-content.svelte',
-		preset: '<name>.content',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presetLayer ?? presets?.content); animate driver is deliberate'
-	},
-	{
-		part: 'popover/popover-indicator.svelte',
-		preset: '<name>.indicator',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.indicator); bond.name chooses the module'
-	},
-	{
-		part: 'popover/popover-tail.svelte',
-		preset: '<name>.tail',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.tail); bond.name chooses the module'
-	},
-	{
-		part: 'popover/popover-trigger.svelte',
-		preset: '<name>.trigger',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.trigger); bond.name chooses the module'
-	},
-	{
-		part: 'select/item/select-item.svelte',
-		preset: 'select.item',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.item) — layer reads the Bond'
-	},
-	{
-		part: 'select/select-placeholder.svelte',
-		preset: '<name>.placeholder',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.placeholder); bond.name chooses the module'
-	},
-	{
-		part: 'select/select-selection.svelte',
-		preset: '<name>.value',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.value); bond.name chooses the module'
-	},
-	{
-		part: 'slider/slider.svelte',
-		preset: 'slider.track',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.track) — layer reads root props'
-	},
-	{
-		part: 'slider/slider.svelte',
-		preset: 'slider.fill',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.fill) — layer reads root props'
-	},
-	{
-		part: 'slider/slider.svelte',
-		preset: 'slider.thumb',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.thumb) — layer reads root props'
-	},
-	{
-		part: 'stack/stack-item.svelte',
-		preset: 'stack.item',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'consumer presetLayer prop — layer is the composition-root slot'
-	},
+	// ── always-on layers (spec.layer): the thunk builds a layer every resolve ─────────────────
+	// Not an optional slot read, so it never yields `undefined` and the static lane cannot serve
+	// the part. An unset family slot (`bond.props.presets?.x`) is not listed: it keeps the static
+	// lane until a consumer fills it.
 	{
 		part: 'stepper/step/step-indicator.svelte',
 		preset: 'stepper.step.indicator',
@@ -354,53 +82,11 @@ export const LANE_TRIAGE: LaneTriageEntry[] = [
 		note: 'state-dependent layer object (open/disabled classes)'
 	},
 	{
-		part: 'tabs/tab/tab-description.svelte',
-		preset: 'tab.description',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.description) — layer reads the Bond'
-	},
-	{
 		part: 'tabs/tab/tab-header.svelte',
 		preset: 'tab.header',
 		verdict: 'justified',
 		ref: CASCADE,
 		note: 'family preset-layer slot (presets?.header) — layer reads the Bond'
-	},
-	{
-		part: 'tabs/tabs-content.svelte',
-		preset: 'tabs.content',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.content) — layer reads the Bond'
-	},
-	{
-		part: 'tabs/tabs-header.svelte',
-		preset: 'tabs.header',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.header) — layer reads the Bond'
-	},
-	{
-		part: 'tree/tree-body.svelte',
-		preset: 'tree.body',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.body) — layer reads the Bond'
-	},
-	{
-		part: 'tree/tree-header.svelte',
-		preset: 'tree.header',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.header) — layer reads the Bond'
-	},
-	{
-		part: 'tree/tree-indicator.svelte',
-		preset: 'tree.indicator',
-		verdict: 'justified',
-		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.indicator) — layer reads the Bond'
 	},
 
 	// ── Bond-driven effective variants (spec.variantProps): Bond state → variant selectors ────
@@ -423,14 +109,14 @@ export const LANE_TRIAGE: LaneTriageEntry[] = [
 		preset: 'field',
 		verdict: 'justified',
 		ref: VARIANTS,
-		note: 'variantProps (disabled/readonly/required) drive effective variants from the Bond'
+		note: 'variantProps (disabled/readonly/required) from the Bond, plus the presets?.root layer'
 	},
 	{
 		part: 'input/input-root.svelte',
 		preset: 'input',
 		verdict: 'justified',
 		ref: VARIANTS,
-		note: 'variantProps (value/checked/files) drive effective variants from the Bond'
+		note: 'variantProps (value/checked/files) from the Bond, plus the presets?.root layer'
 	},
 	{
 		part: 'pagination/pagination-root.svelte',
@@ -444,7 +130,7 @@ export const LANE_TRIAGE: LaneTriageEntry[] = [
 		preset: 'scrollable',
 		verdict: 'justified',
 		ref: VARIANTS,
-		note: 'variantProps (bondProps) drive effective variants from the Bond'
+		note: 'variantProps (disabled/open) plus a family preset-layer slot'
 	},
 	{
 		part: 'stack/stack-root.svelte',
@@ -506,20 +192,6 @@ export const LANE_TRIAGE: LaneTriageEntry[] = [
 	},
 
 	// ── Infra and shared hubs ────────────────────────────────────────────────────────────────
-	{
-		part: 'portal/instance/portal-host.svelte',
-		preset: '<none>',
-		verdict: 'justified',
-		ref: PORTAL_HOST_JUSTIFICATION,
-		note: 'infra surface with no preset slot; layer arrives with the outer part props packet'
-	},
-	{
-		part: 'portal/surface/portal-surface.svelte',
-		preset: '<none>',
-		verdict: 'justified',
-		ref: PORTAL_SURFACE_JUSTIFICATION,
-		note: 'infra surface with no preset slot; layer arrives with the outer part props packet'
-	},
 	{
 		part: 'input/shared.ts',
 		preset: '<none>',

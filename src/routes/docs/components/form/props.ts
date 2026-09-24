@@ -32,6 +32,12 @@ export const fieldRootProps: PropDefinition[] = [
 		description: 'Field name for form data'
 	},
 	{
+		name: 'presets',
+		type: 'FieldPresets | undefined',
+		default: 'undefined',
+		description: 'Per-instance presentation overrides, one layer per part.'
+	},
+	{
 		name: 'readonly',
 		type: 'boolean',
 		default: 'undefined',
@@ -238,6 +244,12 @@ export const formRootProps: PropDefinition[] = [
 		type: 'PresetKey | undefined',
 		default: 'undefined',
 		description: 'Preset key to resolve presentation from. Defaults to this part’s own key.'
+	},
+	{
+		name: 'presets',
+		type: 'FormPresets | undefined',
+		default: 'undefined',
+		description: 'Per-instance presentation override for the rendered `<form>`.'
 	},
 	{
 		name: 'renderless',

@@ -20,6 +20,12 @@ export const paginationRootProps: PropDefinition[] = [
 		description: 'Accessible name for the navigation landmark.'
 	},
 	{
+		name: 'onpagechange',
+		type: 'StateChangeCallback<number, PaginationBond> | undefined',
+		default: 'undefined',
+		description: 'Runs after `page` commits a different value; `bind:page` is already current.'
+	},
+	{
 		name: 'page',
 		type: 'number',
 		default: 'undefined',

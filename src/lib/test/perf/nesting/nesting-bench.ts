@@ -92,8 +92,8 @@ if (shapes.some((s) => s.strippedSha !== shapes[0]!.strippedSha)) {
 	}
 	console.error(
 		'\nComment anchors are the expected difference and are stripped before this comparison.' +
-			'\nA difference in real markup means the fixtures diverged: `nesting-level.svelte` and the' +
-			'\n`level` snippet in `nesting-levels.svelte` must emit identical elements, classes and text.\n'
+			'\nA difference in real markup means the fixtures diverged: `nesting-level.test.svelte` and the' +
+			'\n`level` snippet in `nesting-levels.test.svelte` must emit identical elements, classes and text.\n'
 	);
 	// eslint-disable-next-line no-undef
 	process.exit(1);

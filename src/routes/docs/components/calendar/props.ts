@@ -32,6 +32,20 @@ export const calendarRootProps: PropDefinition[] = [
 		description: 'Replaces the Bond constructor, so a family can be extended or fused.'
 	},
 	{
+		name: 'labels',
+		type: 'Partial<CalendarLabels>',
+		default: 'undefined',
+		description:
+			"Overrides for the calendar's accessible text; missing keys keep their English default."
+	},
+	{
+		name: 'locale',
+		type: 'string',
+		default: 'undefined',
+		description:
+			'BCP 47 locale for month and weekday names. Omitted, the names stay the built-in English ones.'
+	},
+	{
 		name: 'max',
 		type: 'Date',
 		default: 'undefined',

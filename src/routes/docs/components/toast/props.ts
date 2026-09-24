@@ -26,6 +26,12 @@ export const toastRootProps: PropDefinition[] = [
 		description: 'Optional factory to supply a custom bond instance.'
 	},
 	{
+		name: 'labels',
+		type: 'Partial<ToastLabels> | undefined',
+		default: 'undefined',
+		description: 'Accessible-name overrides; a consumer `aria-label` on the part still wins.'
+	},
+	{
 		name: 'onclose',
 		type: '((event: Event) => void) | undefined',
 		default: 'undefined',
@@ -39,10 +45,29 @@ export const toastRootProps: PropDefinition[] = [
 			'Called after a real open-state transition commits; close reasons are included when available.'
 	},
 	{
+		name: 'onpausechange',
+		type: '((paused: boolean) => void) | undefined',
+		default: 'undefined',
+		description:
+			'Called when hover or focus pauses (`true`) or releases (`false`) the auto-dismiss timer. Bridges the pause to a timer the toast does not own, e.g. `toaster.pause(item.id)`.'
+	},
+	{
 		name: 'open',
 		type: 'boolean',
 		default: 'true',
 		description: 'Controls visibility. Bindable.'
+	},
+	{
+		name: 'politeness',
+		type: 'ToastPoliteness | undefined',
+		default: "'polite'",
+		description: 'Whether the item is a live region of its own. See ToastPoliteness.'
+	},
+	{
+		name: 'presets',
+		type: 'ToastPresets | undefined',
+		default: 'undefined',
+		description: 'Per-instance presentation overrides, one layer per part.'
 	},
 	renderPropsRow
 ];

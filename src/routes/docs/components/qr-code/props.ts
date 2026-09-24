@@ -27,6 +27,12 @@ export const qRCodeProps: PropDefinition[] = [
 			'Gradient applied across the code instead of a flat colour. Keep contrast high or scanners fail.'
 	},
 	{
+		name: 'label',
+		type: 'string | undefined',
+		default: 'undefined',
+		description: 'Accessible name for the rendered code. Defaults to `value`.'
+	},
+	{
 		name: 'logo',
 		type: '{ image: string | Buffer; margin?: number; round?: number; scale?: number; } | undefined',
 		default: 'undefined',

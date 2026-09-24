@@ -1,6 +1,15 @@
 import { renderPropsRow, type PropDefinition } from '$docs/types';
 
-export const listRootProps: PropDefinition[] = [renderPropsRow];
+export const listRootProps: PropDefinition[] = [
+	{
+		name: 'presets',
+		type: 'ListPresets | undefined',
+		default: 'undefined',
+		description:
+			"Per-instance presentation overrides for this list's parts. Read by each part at its init: a slot added later reaches parts mounted after it, not the ones already rendered."
+	},
+	renderPropsRow
+];
 
 export const listGroupProps: PropDefinition[] = [renderPropsRow];
 

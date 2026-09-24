@@ -44,8 +44,10 @@
 <ol class="fixed right-4 bottom-4 z-50 flex flex-col-reverse gap-2" aria-live="polite">
 	{#each toaster.toasts as item (item.id)}
 		{@const data = item.data as ToastData}
+		<!-- The list is the live region, so items stay off; errors interrupt as an alert. -->
 		<Toast.Root
 			open={true}
+			politeness={item.type === 'error' ? 'assertive' : 'off'}
 			onopenchange={(open) => {
 				if (!open) toaster.dismiss(item.id);
 			}}

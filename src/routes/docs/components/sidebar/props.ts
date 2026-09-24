@@ -53,6 +53,12 @@ export const sidebarRootProps: PropDefinition[] = [
 		description: 'Portal target when `overlay` is set; defaults through explicit → ambient → root.'
 	},
 	{
+		name: 'presets',
+		type: 'SidebarPresets | undefined',
+		default: 'undefined',
+		description: 'Per-instance presentation overrides, one layer per part.'
+	},
+	{
 		name: 'width',
 		type: 'string | number',
 		default: 'undefined',

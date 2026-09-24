@@ -1,6 +1,14 @@
 import { renderPropsRow, type PropDefinition } from '$docs/types';
 
-export const textareaRootProps: PropDefinition[] = [renderPropsRow];
+export const textareaRootProps: PropDefinition[] = [
+	{
+		name: 'presets',
+		type: 'TextareaPresets | undefined',
+		default: 'undefined',
+		description: 'Per-instance presentation overrides, one layer per part.'
+	},
+	renderPropsRow
+];
 
 export const textareaInputProps: PropDefinition[] = [
 	{
@@ -45,6 +53,13 @@ export const textareaInputProps: PropDefinition[] = [
 		type: 'number',
 		default: 'undefined',
 		description: 'Minimum number of characters required for form validation.'
+	},
+	{
+		name: 'onvaluechange',
+		type: 'StateChangeCallback<string> | undefined',
+		default: 'undefined',
+		description:
+			'Semantic callback; runs after the value commits on input. What `Field.Control` listens to, so `<Field.Control base={Textarea.Input}>` commits and validates like an `Input` control.'
 	},
 	{
 		name: 'placeholder',

@@ -7,7 +7,7 @@
 	// Cross-file on purpose. A same-file snippet cannot be reused, so it is not a substitute for a
 	// component and measuring it would answer a question nobody asks.
 	//
-	// Its markup must stay byte-identical to `nesting-level.svelte` once HTML comments are
+	// Its markup must stay byte-identical to `nesting-level.test.svelte` once HTML comments are
 	// stripped. The harness asserts that; if you edit one, edit both.
 	import type { NestingBody, NestingLevelData } from './types';
 

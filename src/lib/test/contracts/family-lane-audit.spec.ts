@@ -10,12 +10,15 @@ import { LANE_TRIAGE, type LaneTriageEntry } from './lane-triage';
  * in `LANE_TRIAGE` — a `layer` or `variantProps` sliding onto a hot part, or a preset growing a
  * variant dimension, is a test failure, not a silent drift.
  *
- * Classification mirrors the runtime exactly (`kernel.svelte.ts` `staticEntry`, lines 434-439):
- * a part takes the static lane iff its preset record is class-only (`simpleRecord`-resolved from
- * the shipped `defaultPreset`) AND it declares no `layer` and no `variantProps`. Record shape is
- * read live from `defaultPreset` (the shipped baseline the benches measure); consumer-driven
- * causes — a caller's `preset`/`variants`/`defaults` props — are runtime facts no static scan can
- * see and are out of scope by design.
+ * Classification mirrors the runtime (`kernel.svelte.ts` `staticEntry` and `#resolve()`'s
+ * `useStatic`): a part takes the static lane iff its preset record is class-only
+ * (`simpleRecord`-resolved from the shipped `defaultPreset`), it declares no `variantProps`, and its
+ * `layer` — if any — yields `undefined`. A layer that is a plain optional-slot read
+ * (`() => bond.props.presets?.body`, `() => presetLayer`) is unset unless a consumer fills the slot,
+ * so it is NOT a cause: filling it is a consumer-driven runtime fact, like a caller's
+ * `preset`/`variants`/`defaults` props, which no static scan can see and are out of scope by design.
+ * Any other layer — an object literal, a block body, a call — is presumed to always yield, and
+ * stays a cause. Record shape is read live from `defaultPreset` (the baseline the benches measure).
  */
 
 const SOURCE = join(process.cwd(), 'src/lib');
@@ -134,6 +137,48 @@ function hasSpecKey(spec: string, key: string): boolean {
 	return new RegExp(`(^|[,\\{])\\s*${key}\\s*:`).test(withoutComments(spec));
 }
 
+/** The value text of a top-level-ish `key:` in the spec (up to the next comma or closing bracket at
+ * its own depth), or `undefined` when the key is absent. */
+function specValue(spec: string, key: string): string | undefined {
+	const text = withoutComments(spec);
+	const match = new RegExp(`(^|[,\\{])\\s*${key}\\s*:`).exec(text);
+	if (!match) return undefined;
+	let depth = 0;
+	let quote: string | null = null;
+	const start = match.index + match[0].length;
+	for (let i = start; i < text.length; i++) {
+		const ch = text[i];
+		if (quote) {
+			if (ch === '\\') i++;
+			else if (ch === quote) quote = null;
+			continue;
+		}
+		if (ch === '"' || ch === "'" || ch === '`') quote = ch;
+		else if (ch === '(' || ch === '{' || ch === '[') depth++;
+		else if (ch === ')' || ch === '}' || ch === ']') {
+			if (depth-- === 0) return text.slice(start, i).trim();
+		} else if (ch === ',' && depth === 0) return text.slice(start, i).trim();
+	}
+	return text.slice(start).trim();
+}
+
+/**
+ * A layer thunk that only READS an optional slot — `() => a?.b.c`, `() => x ?? y?.z`, optionally
+ * cast — yields `undefined` until a consumer fills that slot, so the part keeps the static lane.
+ */
+function isSlotRead(layer: string): boolean {
+	const body = /^\(\)\s*=>\s*([\s\S]*)$/.exec(layer)?.[1];
+	// A call (`pick(bond)`) computes a value; only grouping parentheses may be stripped below.
+	if (body === undefined || /[\w$\]]\s*\(/.test(body)) return false;
+	const bare = body
+		.replace(/\s+as\s+(\{[^}]*\}|[\w$.]+(\s*\|\s*[\w$.]+)*)/g, '')
+		.replace(/[()]/g, '')
+		.trim();
+	return /^[A-Za-z_$][\w$]*(\??\.[A-Za-z_$][\w$]*)*(\s*\?\?\s*[A-Za-z_$][\w$]*(\??\.[A-Za-z_$][\w$]*)*)*$/.test(
+		bare
+	);
+}
+
 /**
  * A literal `preset: '…'` inside the spec, a template-literal family key
  * (`preset: \`${bond.name}.body\`` → normalized to `<name>.body`), or the file's destructured
@@ -173,7 +218,8 @@ type Classified = {
 
 function classify(call: Call, preset: string | undefined): Classified {
 	const causes: Cause[] = [];
-	if (hasSpecKey(call.spec, 'layer')) causes.push('spec.layer');
+	const layer = specValue(call.spec, 'layer');
+	if (layer !== undefined && !isSlotRead(layer)) causes.push('spec.layer');
 	if (hasSpecKey(call.spec, 'variantProps')) causes.push('spec.variantProps');
 	const record = recordFor(preset);
 	if (record?.variants) causes.push('preset.variants');
@@ -263,3 +309,22 @@ function refResolves(ref: string): boolean {
 	if (path.startsWith(join(process.cwd(), 'docs'))) return true;
 	return /\/\/\s*lane-justification:/.test(readFileSync(path, 'utf8'));
 }
+
+it('treats only an optional-slot read as a layer that can stay unset', () => {
+	for (const read of [
+		'() => bond.props.presets?.body',
+		'() => presetLayer',
+		'() => presetLayer ?? bond.props.presets?.content',
+		'() => restProps.presetLayer as PresetLike | undefined',
+		'() => (restProps as { presetLayer?: PresetLike }).presetLayer'
+	])
+		expect(isSlotRead(read), read).toBe(true);
+	for (const built of [
+		'() => ({ class: bond.isOpen ? "a" : "b" })',
+		'() => {\n return x; }',
+		'options.instance',
+		'() => layers[bond.name]',
+		'() => pick(bond)'
+	])
+		expect(isSlotRead(built), built).toBe(false);
+});

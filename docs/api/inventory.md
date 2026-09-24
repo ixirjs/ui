@@ -428,11 +428,15 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 - `Accordion`
 - `AccordionChildren`
 - `AccordionItem`
+- `AccordionItemBody`
 - `AccordionItemBodyProps`
 - `AccordionItemChildren`
+- `AccordionItemHeader`
 - `AccordionItemHeaderProps`
+- `AccordionItemIndicator`
 - `AccordionItemIndicatorProps`
 - `AccordionItemPresets`
+- `AccordionItemRoot`
 - `AccordionItemRootProps`
 - `AccordionItemSnippetProps`
 - `AccordionPresets`
@@ -453,6 +457,8 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 - `AlertDescriptionProps`
 - `AlertIcon`
 - `AlertIconProps`
+- `AlertLabels`
+- `AlertPresets`
 - `AlertRoot`
 - `AlertRootProps`
 - `AlertSnippetProps`
@@ -496,6 +502,7 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 - `CalendarDay`
 - `CalendarDayProps`
 - `CalendarHeader`
+- `CalendarLabels`
 - `CalendarRange`
 - `CalendarRoot`
 - `CalendarRootProps`
@@ -557,6 +564,7 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 - `CollapsibleIndicator`
 - `CollapsibleIndicatorExtendProps`
 - `CollapsibleIndicatorProps`
+- `CollapsiblePresets`
 - `CollapsibleRoot`
 - `CollapsibleRootExtendProps`
 - `CollapsibleRootProps`
@@ -600,6 +608,7 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 - `ContextMenuDividerProps`
 - `ContextMenuGroupExtendProps`
 - `ContextMenuGroupProps`
+- `ContextMenuIndicatorExtendProps`
 - `ContextMenuIndicatorProps`
 - `ContextMenuItemExtendProps`
 - `ContextMenuItemProps`
@@ -632,6 +641,7 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 - `DatagridFooterProps`
 - `DataGridHeader`
 - `DatagridHeaderProps`
+- `DatagridPresets`
 - `DataGridRoot`
 - `DatagridRootProps`
 - `DataGridRow`
@@ -650,13 +660,17 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 - `DatePickerCalendar`
 - `DatePickerCalendarProps`
 - `DatePickerChildren`
+- `DatePickerHeaderExtendProps`
 - `DatePickerHeaderProps`
+- `DatePickerLabels`
+- `DatePickerMonthsExtendProps`
 - `DatePickerMonthsProps`
 - `DatePickerPresets`
 - `DatePickerRoot`
 - `DatePickerRootProps`
 - `DatePickerSnippetProps`
 - `DatePickerTrigger`
+- `DatePickerYearsExtendProps`
 - `DatePickerYearsProps`
 
 ## ./components/dialog
@@ -729,6 +743,7 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 - `DropdownMenuItemProps`
 - `DropdownMenuPresets`
 - `DropdownMenuRoot`
+- `DropdownMenuRootExtendProps`
 - `DropdownMenuRootProps`
 - `DropdownMenuTrigger`
 - `DropdownMenuTriggerProps`
@@ -762,17 +777,24 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 - `errorRecordSource`
 - `Field`
 - `FieldChildren`
+- `FieldControl`
 - `FieldControlChangeDetails`
 - `FieldControlProps`
+- `FieldError`
 - `FieldErrorProps`
+- `FieldHelperText`
 - `FieldHelperTextProps`
+- `FieldLabel`
 - `FieldLabelProps`
+- `FieldPresets`
+- `FieldRoot`
 - `FieldRootProps`
 - `FieldSnippetProps`
 - `FieldStateProps`
 - `FieldTextProps`
 - `Form`
 - `FormChildren`
+- `FormPresets`
 - `FormRootExtendProps`
 - `FormRootProps`
 - `FormSnippetProps`
@@ -793,10 +815,15 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 
 - `Field`
 - `FieldChildren`
+- `FieldControl`
 - `FieldControlChangeDetails`
 - `FieldControlProps`
+- `FieldError`
+- `FieldHelperText`
 - `FieldHelperTextProps`
+- `FieldLabel`
 - `FieldLabelProps`
+- `FieldRoot`
 - `FieldRootProps`
 - `FieldSnippetProps`
 - `FieldTextProps`
@@ -840,6 +867,7 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 - `InputFileControlOwnProps`
 - `InputFileControlProps`
 - `InputIcon`
+- `InputLabels`
 - `InputLocationControl`
 - `InputLocationControlProps`
 - `InputNumber12HourControlProps`
@@ -856,6 +884,7 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 - `InputPinControl`
 - `InputPinControlProps`
 - `InputPlaceholder`
+- `InputPresets`
 - `InputRoot`
 - `InputRootProps`
 - `InputSnippetProps`
@@ -921,6 +950,7 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 - `ListGroupProps`
 - `ListItem`
 - `ListItemProps`
+- `ListPresets`
 - `ListRoot`
 - `ListRootProps`
 - `ListSnippetProps`
@@ -1035,6 +1065,7 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 - `ScrollableContainerProps`
 - `ScrollableContent`
 - `ScrollableContentProps`
+- `ScrollablePresets`
 - `ScrollableRoot`
 - `ScrollableRootProps`
 - `ScrollableSnippetProps`
@@ -1073,7 +1104,9 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 - `SidebarChildren`
 - `SidebarContent`
 - `SidebarContentProps`
+- `SidebarPresets`
 - `SidebarRoot`
+- `SidebarRootExtendProps`
 - `SidebarRootProps`
 - `SidebarSnippetProps`
 
@@ -1101,11 +1134,15 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 ## ./components/stepper
 
 - `Step`
+- `StepBody`
 - `StepBodyProps`
 - `StepChildren`
 - `StepContentProps`
+- `StepDescription`
 - `StepDescriptionProps`
+- `StepHeader`
 - `StepHeaderProps`
+- `StepIndicator`
 - `StepIndicatorProps`
 - `Stepper`
 - `StepperBody`
@@ -1117,17 +1154,22 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 - `StepperFooterProps`
 - `StepperHeader`
 - `StepperHeaderProps`
+- `StepperPresets`
 - `StepperRoot`
 - `StepperRootProps`
 - `StepperSnippetProps`
+- `StepRoot`
 - `StepRootProps`
+- `StepSeparator`
 - `StepSeparatorProps`
 - `StepSnippetProps`
+- `StepTitle`
 - `StepTitleProps`
 
 ## ./components/swatch
 
 - `Swatch`
+- `SwatchLabels`
 - `SwatchProps`
 
 ## ./components/switch
@@ -1141,11 +1183,15 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 ## ./components/tabs
 
 - `Tab`
+- `TabBody`
 - `TabBodyProps`
 - `TabChildren`
+- `TabDescription`
 - `TabDescriptionProps`
+- `TabHeader`
 - `TabHeaderProps`
 - `TabPresets`
+- `TabRoot`
 - `TabRootProps`
 - `Tabs`
 - `TabsBody`
@@ -1168,6 +1214,7 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 - `TextareaControl`
 - `TextareaInput`
 - `TextareaInputProps`
+- `TextareaPresets`
 - `TextareaRoot`
 - `TextareaRootProps`
 - `TextareaSnippetProps`
@@ -1182,7 +1229,10 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 - `ToastDescriptionProps`
 - `Toaster`
 - `ToastItem`
+- `ToastLabels`
 - `ToastOptions`
+- `ToastPoliteness`
+- `ToastPresets`
 - `ToastRoot`
 - `ToastRootProps`
 - `ToastSnippetProps`
@@ -1200,6 +1250,7 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 - `TooltipContentProps`
 - `TooltipPresets`
 - `TooltipRoot`
+- `TooltipRootExtendProps`
 - `TooltipRootProps`
 - `TooltipSnippetProps`
 - `TooltipTrigger`

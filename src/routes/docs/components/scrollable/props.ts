@@ -44,6 +44,12 @@ export const scrollableRootProps: PropDefinition[] = [
 		description: 'Preset key to resolve presentation from. Defaults to this part’s own key.'
 	},
 	{
+		name: 'presets',
+		type: 'ScrollablePresets | undefined',
+		default: 'undefined',
+		description: 'Per-instance presentation overrides, one layer per part.'
+	},
+	{
 		name: 'scrollHeight',
 		type: 'number',
 		default: '0',

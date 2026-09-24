@@ -2,6 +2,30 @@ import { renderPropsRow, type PropDefinition } from '$docs/types';
 
 export const stepRootProps: PropDefinition[] = [
 	{
+		name: 'as',
+		type: '(string & {}) | Exclude<E, undefined>',
+		default: 'undefined',
+		description: 'No effect: `Step.Root` renders no element. Style `Step.Header` instead.'
+	},
+	{
+		name: 'base',
+		type: 'Exclude<B, undefined>',
+		default: 'undefined',
+		description: 'No effect: `Step.Root` renders no element.'
+	},
+	{
+		name: 'children',
+		type: 'StepChildren',
+		default: 'undefined',
+		description: 'Content of the step: its header, body and the rest of its parts.'
+	},
+	{
+		name: 'class',
+		type: 'ClassValue | ClassValueFunction | ClassValue[]',
+		default: 'undefined',
+		description: 'No effect: `Step.Root` renders no element. Style `Step.Header` instead.'
+	},
+	{
 		name: 'completed',
 		type: 'boolean',
 		default: 'false',
@@ -26,10 +50,40 @@ export const stepRootProps: PropDefinition[] = [
 		description: 'Step index (0-based) in the stepper sequence'
 	},
 	{
+		name: 'motion',
+		type: 'Motion<ElementType<E>> | null',
+		default: 'undefined',
+		description: 'No effect: `Step.Root` renders no element.'
+	},
+	{
+		name: 'oninit',
+		type: 'LifecycleAttachment',
+		default: 'undefined',
+		description: 'No effect: `Step.Root` renders no element.'
+	},
+	{
 		name: 'optional',
 		type: 'boolean',
 		default: 'false',
 		description: 'Whether this step is optional'
+	},
+	{
+		name: 'preset',
+		type: 'PresetKey',
+		default: 'undefined',
+		description: 'No effect: `Step.Root` renders no element.'
+	},
+	{
+		name: 'presetLayer',
+		type: 'PresetLike',
+		default: 'undefined',
+		description: 'No effect: `Step.Root` renders no element.'
+	},
+	{
+		name: 'variants',
+		type: 'Variants',
+		default: 'undefined',
+		description: 'No effect: `Step.Root` renders no element.'
 	},
 	renderPropsRow
 ];
@@ -78,6 +132,12 @@ export const stepperRootProps: PropDefinition[] = [
 		type: '"horizontal" | "vertical"',
 		default: 'undefined',
 		description: 'Layout orientation for the stepper'
+	},
+	{
+		name: 'presets',
+		type: 'StepperPresets | undefined',
+		default: 'undefined',
+		description: 'Per-instance presentation overrides, one layer per part.'
 	},
 	{
 		name: 'step',
