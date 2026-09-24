@@ -11,11 +11,22 @@
 		duration = 0,
 		disabled = false,
 		dismissible = true,
+		politeness = undefined,
+		labels = undefined,
+		onpausechange = undefined,
 		// See the dialog probe: a non-button close control has to grow role and tabindex itself.
 		as = 'button'
 	}: Pick<
 		ToastRootProps,
-		'open' | 'onclose' | 'onopenchange' | 'duration' | 'disabled' | 'dismissible'
+		| 'open'
+		| 'onclose'
+		| 'onopenchange'
+		| 'duration'
+		| 'disabled'
+		| 'dismissible'
+		| 'politeness'
+		| 'labels'
+		| 'onpausechange'
 	> & {
 		as?: 'button' | 'span';
 	} = $props();
@@ -34,6 +45,9 @@
 	{duration}
 	{disabled}
 	{dismissible}
+	{politeness}
+	{labels}
+	{onpausechange}
 >
 	{#snippet children()}
 		<ToastClose {as} data-testid="toast-close" />

@@ -13,6 +13,10 @@
 		disabled = false,
 		duration = 0,
 		dismissible = true,
+		politeness = 'polite',
+		presets = undefined,
+		labels = undefined,
+		onpausechange = undefined,
 		factory = undefined,
 		children = undefined,
 		onopenchange = undefined,
@@ -41,6 +45,12 @@
 		},
 		get duration() {
 			return duration;
+		},
+		get presets() {
+			return presets;
+		},
+		get labels() {
+			return labels;
 		}
 	};
 	// `factory` is read once, at init, by design.
@@ -48,11 +58,37 @@
 	const bond = ToastContext.share(build ? build(bondProps) : ToastBond.create(bondProps));
 	export const getBond = () => bond;
 
+	// Hover and focus hold the auto-dismiss timer (WCAG 2.2.1); the Bond keeps the time left.
+	function hold(source: 'pointer' | 'focus', held: boolean) {
+		const was = bond.isPaused;
+		bond.hold(source, held);
+		if (bond.isPaused !== was) onpausechange?.(bond.isPaused);
+	}
+	const onpointerenter = () => hold('pointer', true);
+	const onpointerleave = () => hold('pointer', false);
+	const onfocusin = () => hold('focus', true);
+	function onfocusout(event: FocusEvent) {
+		// Focus moving between the toast's own controls is not leaving it.
+		const next = event.relatedTarget as Node | null;
+		if (next && (event.currentTarget as HTMLElement).contains(next)) return;
+		hold('focus', false);
+	}
+
+	// A standalone toast is its own polite status region; inside a region that is already live
+	// (see `Toaster`) the item passes `'off'` so regions do not nest. `role="alert"` already
+	// implies assertive + atomic.
+	const LIVE = {
+		off: {},
+		polite: { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
+		assertive: { role: 'alert' }
+	} as const;
+
 	const el = Kernel.element(() => restProps, {
 		preset: 'toast',
 		// No base classes of its own — the preset owns this element's appearance entirely.
 		class: '',
 		state: bond,
+		layer: () => presets?.root,
 		as: () => as,
 		base: () => base,
 		attrs: () => {
@@ -62,12 +98,17 @@
 				'aria-disabled': bond.props.disabled ? 'true' : 'false',
 				'data-open': isOpen,
 				'data-state': isOpen ? 'open' : 'closed',
-				role: 'status',
-				'aria-live': 'polite',
-				'aria-atomic': 'true'
+				...LIVE[politeness],
+				onpointerenter,
+				onpointerleave,
+				onfocusin,
+				onfocusout
 			};
-			if (bond.titleId) attrs['aria-labelledby'] = bond.titleId;
-			if (bond.descriptionId) attrs['aria-describedby'] = bond.descriptionId;
+			// Naming is prohibited on a role-less element, so labelling follows the live role.
+			if (politeness !== 'off') {
+				if (bond.titleId) attrs['aria-labelledby'] = bond.titleId;
+				if (bond.descriptionId) attrs['aria-describedby'] = bond.descriptionId;
+			}
 			return attrs;
 		}
 	});

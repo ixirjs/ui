@@ -19,7 +19,15 @@
 	--destructive-foreground: oklch(1 0 0);
 	--border: oklch(0.922 0 0);
 	--input: oklch(0.99 0 0);
-	--ring: oklch(0.708 0 0);
+	/* 0.556, not 0.708: a focus ring needs 3:1 against the white surface (WCAG 1.4.11). */
+	--ring: oklch(0.556 0 0);
+	/* Status colours: hue-stable across themes, unlike the chart palette they used to borrow. */
+	--success: oklch(0.527 0.154 150.069);
+	--success-foreground: oklch(0.985 0 0);
+	--warning: oklch(0.769 0.188 70.08);
+	--warning-foreground: oklch(0.216 0.006 56.043);
+	--info: oklch(0.546 0.245 262.881);
+	--info-foreground: oklch(0.985 0 0);
 	--chart-1: oklch(0.646 0.222 41.116);
 	--chart-2: oklch(0.6 0.118 184.704);
 	--chart-3: oklch(0.398 0.07 227.392);
@@ -33,7 +41,7 @@
 	--sidebar-accent: oklch(0.97 0 0);
 	--sidebar-accent-foreground: oklch(0.205 0 0);
 	--sidebar-border: oklch(0.922 0 0);
-	--sidebar-ring: oklch(0.708 0 0);
+	--sidebar-ring: oklch(0.556 0 0);
 	--radius: 0.625rem;
 	--shadow-x: 0px;
 	--shadow-y: 1px;
@@ -65,6 +73,12 @@
 	--border: oklch(1 0 0 / 10%);
 	--input: oklch(1 0 0 / 5%);
 	--ring: oklch(0.556 0 0);
+	--success: oklch(0.723 0.219 149.579);
+	--success-foreground: oklch(0.145 0 0);
+	--warning: oklch(0.828 0.189 84.429);
+	--warning-foreground: oklch(0.216 0.006 56.043);
+	--info: oklch(0.707 0.165 254.624);
+	--info-foreground: oklch(0.145 0 0);
 	--chart-1: oklch(0.488 0.243 264.376);
 	--chart-2: oklch(0.696 0.17 162.48);
 	--chart-3: oklch(0.769 0.188 70.08);
@@ -101,6 +115,12 @@
 	--color-border: var(--border);
 	--color-input: var(--input);
 	--color-ring: var(--ring);
+	--color-success: var(--success);
+	--color-success-foreground: var(--success-foreground);
+	--color-warning: var(--warning);
+	--color-warning-foreground: var(--warning-foreground);
+	--color-info: var(--info);
+	--color-info-foreground: var(--info-foreground);
 	--color-chart-1: var(--chart-1);
 	--color-chart-2: var(--chart-2);
 	--color-chart-3: var(--chart-3);

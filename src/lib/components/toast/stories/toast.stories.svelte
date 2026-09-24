@@ -131,6 +131,7 @@
 			<Button onclick={() => (autoDismissOpen = true)}>Trigger 3s toast</Button>
 		</div>
 
+		<!-- No region around these, so each toast is its own polite status (the default). -->
 		<Toast_.Root bind:open={declarativeOpen} duration={0}>
 			<Toast_.Title>Declarative toast</Toast_.Title>
 			<Toast_.Description>Fully owned by markup — no manager required.</Toast_.Description>
@@ -159,8 +160,11 @@
 	<ol class="fixed bottom-4 right-4 flex flex-col-reverse gap-2" aria-live="polite">
 		{#each toaster.toasts as item (item.id)}
 			{@const data = item.data as ToastData}
+			<!-- The list is the live region; hover or focus holds the manager's timer. -->
 			<Toast_.Root
 				open={true}
+				politeness={item.type === 'error' ? 'assertive' : 'off'}
+				onpausechange={(paused) => (paused ? toaster.pause(item.id) : toaster.resume(item.id))}
 				onopenchange={(open) => {
 					if (!open) toaster.dismiss(item.id);
 				}}

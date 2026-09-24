@@ -18,6 +18,7 @@
 		preset: 'toast.title',
 		class: 'border-border',
 		state: bond,
+		layer: () => bond.props.presets?.title,
 		as: () => as ?? 'p',
 		base: () => base,
 		attrs: () => ({ id })

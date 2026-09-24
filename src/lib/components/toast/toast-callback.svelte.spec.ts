@@ -1,7 +1,18 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { userEvent } from '@vitest/browser/context';
 import CallbackFixture from '$ixirjs/ui/test/components/toast/toast-callback.test.svelte';
 import type { ToastBond } from './bond.svelte';
+
+// The browser cursor persists across spec files: park it away from where the toast renders, or a
+// stray pointerenter pauses the auto-dismiss timer (correct behaviour, wrong test). Before fake timers.
+async function parkPointer() {
+	const away = document.createElement('div');
+	away.style.cssText = 'position:fixed;right:0;bottom:0;width:4px;height:4px';
+	document.body.append(away);
+	await userEvent.hover(away);
+	away.remove();
+}
 
 describe('Toast callbacks', () => {
 	it('reports committed transitions and leaves onclose as a native event handler', () => {
@@ -26,6 +37,7 @@ describe('Toast callbacks', () => {
 	});
 
 	it('auto-dismisses through the Bond-owned timeout capability', async () => {
+		await parkPointer();
 		vi.useFakeTimers();
 		try {
 			const onopenchange = vi.fn();

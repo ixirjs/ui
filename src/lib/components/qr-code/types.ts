@@ -21,4 +21,6 @@ export interface QRCodeProps extends PlainPartProps<'div'> {
 	margin?: QRCodeOptions['margin'] | undefined;
 	/** Encoding options: version, error-correction level and mask. */
 	qr?: QRCodeOptions['qr'] | undefined;
+	/** Accessible name for the rendered code. Defaults to `value`. */
+	label?: string | undefined;
 }

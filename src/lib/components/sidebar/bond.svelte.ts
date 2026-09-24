@@ -8,11 +8,13 @@ import {
 	type OverlayLike,
 	type OverlayProps
 } from '$ixirjs/ui/components/overlay/model.svelte';
+import type { SidebarPresets } from './types';
 
 export type SidebarBondProps<T extends Record<string, unknown> = Record<string, unknown>> =
 	OverlayProps & {
 		reversed?: boolean | undefined;
 		extend?: T;
+		presets?: SidebarPresets | undefined;
 	};
 
 export const SidebarContext = Kernel.context<SidebarBond>('sidebar');

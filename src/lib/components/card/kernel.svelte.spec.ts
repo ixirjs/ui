@@ -4,6 +4,7 @@ import type { CardBond } from './bond.svelte';
 import Probe from '$ixirjs/ui/test/components/card/kernel-card-probe.test.svelte';
 import PresetProbe from '$ixirjs/ui/test/components/card/kernel-preset-probe.test.svelte';
 import HeaderPresetProbe from '$ixirjs/ui/test/components/card/kernel-header-preset-probe.test.svelte';
+import BodyPresetProbe from '$ixirjs/ui/test/components/card/kernel-body-preset-probe.test.svelte';
 import FactoryProbe from '$ixirjs/ui/test/components/card/kernel-factory-probe.test.svelte';
 
 it('forwards attributes and preserves clickable keyboard behavior on the leaf', () => {
@@ -41,6 +42,13 @@ it('resolves the Card.Header context handle for a function preset entry', () => 
 	// A truthy id (the root's generated `$props.id()`), not `undefined` — proving the SAME Bond the
 	// root shares reached the entry.
 	expect(header.getAttribute('data-bond-id')).toBeTruthy();
+});
+
+it('layers a card.body preset over the card.content base on Card.Body', () => {
+	render(BodyPresetProbe, {});
+	const body = document.querySelector('[data-testid="body"]') as HTMLElement;
+	expect(body.classList).toContain('kernel-content-base');
+	expect(body.classList).toContain('kernel-body-layer');
 });
 
 it('preserves a custom factory and its Bond identity', () => {

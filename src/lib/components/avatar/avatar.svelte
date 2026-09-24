@@ -6,7 +6,9 @@
 
 	let { src = '', alt = '', ...restProps }: AvatarProps = $props();
 
-	let hasError = $state(false);
+	// The error belongs to the src that failed: a new src clears it without an effect.
+	let failedSrc: unknown = $state();
+	const hasError = $derived(failedSrc !== undefined && failedSrc === src);
 
 	function getInitials(value: string) {
 		return value
@@ -20,7 +22,11 @@
 		preset: 'avatar',
 		class:
 			'border-border bg-card hover:bg-card/95 active:bg-card/90 relative flex aspect-square h-10 items-center justify-center overflow-hidden rounded-full border text-sm font-semibold',
-		attrs: () => ({ 'data-type': 'avatar', 'data-error': hasError })
+		attrs: () => ({
+			'data-type': 'avatar',
+			'data-error': hasError,
+			...(alt ? { role: 'img', 'aria-label': alt } : {})
+		})
 	});
 </script>
 
@@ -39,7 +45,7 @@
 		aria-hidden="true"
 		src={src as string}
 		onerror={() => {
-			hasError = true;
+			failedSrc = src;
 		}}
 	/>
 {/snippet}

@@ -4,7 +4,6 @@
 	import type { ImageProps } from './types';
 
 	let {
-		class: klass = '',
 		src = undefined,
 		alt = undefined,
 		children = undefined,
@@ -13,16 +12,18 @@
 
 	let hasError = $state(false);
 
-	// The error class rides in the consumer's class slot with its own `$preset` sentinel, so the
-	// preset keeps landing between it and the consumer's class.
+	// The error class is the part's own `attrs.class`: merged before the preset, where the old
+	// in-consumer `$preset` sentinel put it. The consumer's props pass through untouched unless their
+	// `class` is the function form, which is called with `{ error }` here as it always was.
 	const el = Kernel.element(
-		() => ({
-			...restProps,
-			class: [hasError && 'bg-foreground/5', '$preset', toClassValue(klass, { error: hasError })]
-		}),
+		() =>
+			typeof restProps.class === 'function'
+				? { ...restProps, class: toClassValue(restProps.class, { error: hasError }) }
+				: restProps,
 		{
 			preset: 'image',
-			class: 'flex items-center justify-center overflow-hidden rounded-lg'
+			class: 'flex items-center justify-center overflow-hidden rounded-lg',
+			attrs: () => ({ class: hasError ? 'bg-foreground/5' : '' })
 		}
 	);
 </script>

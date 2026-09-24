@@ -9,6 +9,7 @@
 		preset: 'alert.actions',
 		class: 'alert-actions border-border mt-3 flex items-center gap-2',
 		state: alert,
+		layer: () => alert?.props.presets?.actions,
 		as: () => props.as,
 		base: () => props.base
 	});

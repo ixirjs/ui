@@ -2,8 +2,9 @@
 	import { Icon } from '$ixirjs/ui/components/icon';
 	import Close from '$ixirjs/ui/icons/icon-close.svelte';
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-	import { shouldSkipPolicy } from '$ixirjs/ui/capability/models/interaction-policies/shared';
+	import { shouldSkipPolicy } from '$ixirjs/ui/capability';
 	import { ToastContext } from './bond.svelte';
+	import { label } from './labels';
 	import type { ToastCloseProps } from './types';
 
 	let {
@@ -42,6 +43,7 @@
 		preset: 'toast.close',
 		class: 'cursor-pointer text-current h-6',
 		state: bond,
+		layer: () => bond.props.presets?.close,
 		as: () => as,
 		base: () => base,
 		attrs: () => {
@@ -50,7 +52,7 @@
 				role: as === 'button' ? undefined : 'button',
 				tabindex: as === 'button' ? undefined : 0,
 				id: bond.closeId,
-				'aria-label': 'Dismiss notification',
+				'aria-label': label(bond.props.labels, 'close'),
 				onclick: onclick_,
 				onkeydown: onkeydown_
 			};

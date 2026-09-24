@@ -13,6 +13,7 @@
 		class:
 			'alert-icon border-border inline-flex aspect-square h-5 items-center justify-center rounded-full text-sm font-medium',
 		state: alert,
+		layer: () => alert?.props.presets?.icon,
 		as: () => restProps.as,
 		base: () => base,
 		attrs: () => (alert ? { id: alert.iconId, 'aria-hidden': true } : { 'aria-hidden': true })

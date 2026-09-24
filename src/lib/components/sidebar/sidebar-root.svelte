@@ -15,6 +15,7 @@
 		portal = undefined,
 		class: klass = '',
 		factory = undefined,
+		presets = undefined,
 		onopenchange = undefined,
 		children = undefined
 	}: SidebarRootProps = $props();
@@ -32,6 +33,9 @@
 		},
 		get disabled() {
 			return disabled;
+		},
+		get presets() {
+			return presets;
 		}
 	};
 	// `factory` is read once, at init, by design.

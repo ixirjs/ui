@@ -19,6 +19,7 @@
 		logo = undefined,
 		margin = undefined,
 		qr = undefined,
+		label = undefined,
 		...restProps
 	}: QRCodeProps = $props();
 
@@ -29,8 +30,20 @@
 	let render: Render | undefined = $state();
 	let computedColor = $state('black');
 
-	import('@qrcode-js/browser').then((result) => {
-		render = result.QRCodeBrowser;
+	// Loaded client-side only: an effect never runs on the server, and `alive` drops a result that
+	// lands after unmount instead of writing state on a destroyed component.
+	$effect(() => {
+		let alive = true;
+		import('@qrcode-js/browser')
+			.then((result) => {
+				if (alive) render = result.QRCodeBrowser;
+			})
+			.catch((error) => {
+				if (alive) console.warn('[ixirjs] QRCode could not load @qrcode-js/browser.', error);
+			});
+		return () => {
+			alive = false;
+		};
 	});
 
 	$effect(() => {
@@ -62,7 +75,7 @@
 </script>
 
 <div {...el.attrs}>
-	<div bind:clientWidth class="size-full">
+	<div bind:clientWidth class="size-full" role="img" aria-label={label ?? value}>
 		<canvas
 			{@attach (node) => {
 				canvasElement = node;

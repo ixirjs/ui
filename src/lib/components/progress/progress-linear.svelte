@@ -15,7 +15,8 @@
 			role: 'progressbar',
 			'aria-valuemin': 0,
 			'aria-valuemax': max,
-			'aria-valuenow': isIndeterminate ? undefined : (value ?? undefined),
+			// Clamped like the fill: an out-of-range value must not announce past the bounds.
+			'aria-valuenow': isIndeterminate ? undefined : clamp(value!, 0, max),
 			'aria-valuetext': isIndeterminate ? undefined : `${Math.round(percent!)}%`,
 			'data-indeterminate': isIndeterminate,
 			'data-value': isIndeterminate ? undefined : (value ?? undefined),
@@ -73,5 +74,19 @@
 
 	:global(.animate-progress-indeterminate) {
 		animation: progress-indeterminate 1.8s ease-in-out infinite;
+	}
+
+	/* Reduced motion: no sweep. A full-width bar pulsing in place still says "working". */
+	@keyframes progress-indeterminate-pulse {
+		50% {
+			opacity: 0.4;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:global(.animate-progress-indeterminate) {
+			width: 100%;
+			animation: progress-indeterminate-pulse 2.4s ease-in-out infinite;
+		}
 	}
 </style>

@@ -22,7 +22,8 @@
 			role: 'progressbar',
 			'aria-valuemin': 0,
 			'aria-valuemax': max,
-			'aria-valuenow': isIndeterminate ? undefined : (value ?? undefined),
+			// Clamped like the fill: an out-of-range value must not announce past the bounds.
+			'aria-valuenow': isIndeterminate ? undefined : clamp(value!, 0, max),
 			'aria-valuetext': isIndeterminate ? undefined : `${Math.round(percent!)}%`,
 			'data-indeterminate': isIndeterminate,
 			'data-value': isIndeterminate ? undefined : (value ?? undefined),
@@ -103,5 +104,19 @@
 			progress-circular-spin 1.4s linear infinite,
 			progress-circular-dash 1.4s ease-in-out infinite;
 		transform-origin: center;
+	}
+
+	/* Reduced motion: no spin or dash sweep. A still arc pulsing in place still says "working". */
+	@keyframes progress-circular-pulse {
+		50% {
+			opacity: 0.4;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:global(.animate-progress-circular-indeterminate) {
+			stroke-dashoffset: 90;
+			animation: progress-circular-pulse 2.4s ease-in-out infinite;
+		}
 	}
 </style>

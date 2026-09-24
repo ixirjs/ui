@@ -13,6 +13,10 @@
 		disabled = false,
 		extend = {},
 		factory = undefined,
+		open = $bindable(true),
+		onopenchange = undefined,
+		presets = undefined,
+		labels = undefined,
 		children = undefined,
 		...restProps
 	}: AlertRootProps = $props();
@@ -27,11 +31,28 @@
 		},
 		get extend() {
 			return extend;
+		},
+		get open() {
+			return open;
+		},
+		set open(next: boolean | undefined) {
+			open = next ?? true;
+		},
+		get presets() {
+			return presets;
+		},
+		get labels() {
+			return labels;
 		}
 	};
 	// `factory` is read once, at init, by design.
 	const build = untrack(() => factory);
 	const alert = AlertContext.share(build ? build(bondProps) : AlertBond.create(bondProps));
+	// Controlled state: the Bond decides, the root writes, the callback fires after the write.
+	alert.bindCommit((next, context) => {
+		open = next;
+		onopenchange?.(next, context);
+	});
 	export const getBond = () => alert;
 
 	const el = Kernel.element(() => restProps, {
@@ -43,18 +64,23 @@
 		// contract (a live region a consumer may retag or animate), unlike `Card.Root`.
 		as: () => as,
 		base: () => base,
+		layer: () => presets?.root,
 		variantProps: () => ({ disabled }),
 		// `role="alert"` already implies assertive + atomic, so no `aria-live`/`aria-atomic` beside it.
+		// It stays the default for compatibility; a consumer `role` (`"status"` for a polite,
+		// non-urgent message, `"none"` for static content) wins, as consumer props always do.
 		attrs: () => ({
 			class: ['bg-background text-foreground', disabled && 'pointer-events-none opacity-50'],
 			id: alert.rootId,
 			'aria-disabled': disabled ? 'true' : 'false',
-			role: 'alert'
+			role: 'alert',
+			'aria-labelledby': alert.hasTitle ? alert.titleId : undefined,
+			'aria-describedby': alert.hasDescription ? alert.descriptionId : undefined
 		})
 	});
-	// Bound once, in the script: `{@render leaf(...)}` with a plain identifier compiles to a direct
-	// call on both platforms — no snippet block, no hydration anchor.
+	// Bound once, in the script. The open gate below costs one render block and anchor — the price
+	// of a closed alert rendering nothing (`bind:open` brings it back).
 	const leaf = Kernel.render(el);
 </script>
 
-{@render leaf(el, children, { alert })}
+{@render (open ? leaf : undefined)?.(el, children, { alert })}

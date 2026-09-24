@@ -9,6 +9,7 @@
 		preset: 'alert.content',
 		class: 'alert-content border-border flex-1 space-y-1',
 		state: alert,
+		layer: () => alert?.props.presets?.content,
 		as: () => props.as,
 		base: () => props.base
 	});

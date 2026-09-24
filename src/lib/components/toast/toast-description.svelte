@@ -20,6 +20,7 @@
 		preset: 'toast.description',
 		class: 'border-border',
 		state: bond,
+		layer: () => bond.props.presets?.description,
 		as: () => as ?? 'p',
 		base: () => base,
 		attrs: () => ({ id })

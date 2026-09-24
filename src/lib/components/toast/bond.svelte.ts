@@ -5,8 +5,9 @@
  * one effect here.
  */
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-import { createDisclosure, type Disclosure } from '$ixirjs/ui/capability/models/disclosure.svelte';
+import { createDisclosure, type Disclosure } from '$ixirjs/ui/capability';
 import type { StateChangeContext } from '$ixirjs/ui/types';
+import type { ToastLabels, ToastPresets } from './types';
 
 export type ToastBondProps = {
 	id?: string;
@@ -14,6 +15,8 @@ export type ToastBondProps = {
 	disabled: boolean;
 	dismissible?: boolean;
 	duration?: number;
+	presets?: ToastPresets | undefined;
+	labels?: Partial<ToastLabels> | undefined;
 };
 
 export const ToastContext = Kernel.context<ToastBond>('bond/toast');
@@ -28,6 +31,13 @@ export class ToastBond {
 	titleId = $state<string | undefined>();
 	/** The Description's element id, once one has rendered. */
 	descriptionId = $state<string | undefined>();
+	// Hover and focus hold the timer independently: leaving with the pointer must not resume a
+	// toast that still has focus inside it (WCAG 2.2.1).
+	#hovered = $state(false);
+	#focused = $state(false);
+	// Time left on the running countdown, and the duration it was armed for.
+	#remaining = 0;
+	#armed = 0;
 
 	constructor(props: ToastBondProps) {
 		this.props = props;
@@ -35,15 +45,27 @@ export class ToastBond {
 			get: () => this.props.open,
 			set: (v) => (this.props.open = v)
 		});
-		// Closes an open toast after its configured duration.
+		// Closes an open toast after its configured duration; a pause keeps the time left.
 		$effect(() => {
 			const duration = this.props.duration ?? 0;
-			if (!this.isOpen || duration <= 0) return;
+			if (!this.isOpen || duration <= 0) {
+				this.#armed = 0;
+				return;
+			}
+			if (this.#armed !== duration) {
+				this.#armed = duration;
+				this.#remaining = duration;
+			}
+			if (this.isPaused) return;
+			const start = Date.now();
 			const handle = setTimeout(() => {
 				this.stageOpenChange({ reason: 'timeout' });
 				this.close();
-			}, duration);
-			return () => clearTimeout(handle);
+			}, this.#remaining);
+			return () => {
+				clearTimeout(handle);
+				this.#remaining = Math.max(0, this.#remaining - (Date.now() - start));
+			};
 		});
 	}
 
@@ -76,6 +98,17 @@ export class ToastBond {
 
 	get isOpen(): boolean {
 		return this.disclosure.isOpen;
+	}
+
+	/** Whether hover or focus is holding the auto-dismiss timer. */
+	get isPaused(): boolean {
+		return this.#hovered || this.#focused;
+	}
+
+	/** Holds (`true`) or releases the timer for one source; the root wires pointer and focus. */
+	hold(source: 'pointer' | 'focus', held: boolean): void {
+		if (source === 'pointer') this.#hovered = held;
+		else this.#focused = held;
 	}
 
 	get isDisabled() {

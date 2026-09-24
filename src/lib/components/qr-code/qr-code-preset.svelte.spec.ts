@@ -17,3 +17,12 @@ describe('QRCode presentation seam', () => {
 		await expect.element(qrCode).toHaveClass(/preset-active/);
 	});
 });
+
+describe('QRCode accessibility', () => {
+	it('exposes the canvas as an image named after its value', async () => {
+		render(QRCodePresetTest);
+		await expect
+			.element(page.getByRole('img', { name: 'https://example.com' }))
+			.toBeInTheDocument();
+	});
+});

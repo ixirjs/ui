@@ -53,11 +53,23 @@ const [get, set] = createContext<Toaster>();
  *     aria-live="polite"
  *   >
  *     {#each toaster.toasts as item (item.id)}
- *       <Toast.Root open onopenchange={(open) => !open && toaster.dismiss(item.id)}>…</Toast.Root>
+ *       <Toast.Root
+ *         open
+ *         politeness={item.type === 'error' ? 'assertive' : 'off'}
+ *         onpausechange={(paused) => (paused ? toaster.pause(item.id) : toaster.resume(item.id))}
+ *         onopenchange={(open) => !open && toaster.dismiss(item.id)}
+ *       >…</Toast.Root>
  *     {/each}
  *   </ol>
  * </Teleport>
  * ```
+ *
+ * The region is the live region, and it must exist before the first toast is added: an item
+ * inserted already filled into a region created with it is often not announced. A standalone
+ * toast defaults to `politeness="polite"` (its own `role="status"`); inside this region, items
+ * pass `politeness="off"` so live regions do not nest and nothing is announced twice. An error
+ * opts into `role="alert"` with `politeness="assertive"`. `onpausechange` holds this store's
+ * timer while the toast is hovered or focused (WCAG 2.2.1).
  *
  * Do NOT teleport an individual `<Toast.Root>` — it would tear out of the region's stack
  * layout. Elevation belongs to the region, not the item.
@@ -139,11 +151,9 @@ export class Toaster {
 		}
 	}
 
+	/** @deprecated Same as {@link Toaster.dismiss}; kept as an alias. */
 	remove(...ids: string[]) {
-		for (const id of ids) {
-			this.#clearTimer(id);
-			this.#toasts.delete(id);
-		}
+		this.dismiss(...ids);
 	}
 
 	clear() {

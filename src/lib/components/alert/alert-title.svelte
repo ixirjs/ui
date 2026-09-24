@@ -6,10 +6,19 @@
 	const props: AlertTitleProps = $props();
 	// Optional context: a bare <Alert.Title> renders without a root.
 	const alert = AlertContext.getOptional();
+	// Written at init so the server names it too; cleared on teardown so the root stops naming a
+	// title that is gone.
+	if (alert) {
+		alert.hasTitle = true;
+		$effect(() => () => {
+			alert.hasTitle = false;
+		});
+	}
 	const el = Kernel.element(() => props, {
 		preset: 'alert.title',
 		class: 'alert-title border-border text-sm leading-tight font-medium',
 		state: alert,
+		layer: () => alert?.props.presets?.title,
 		as: () => props.as ?? 'h4',
 		base: () => props.base,
 		attrs: () => (alert ? { id: alert.titleId } : {})
