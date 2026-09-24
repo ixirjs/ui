@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import { DatePickerContext } from './bond.svelte';
+	import { label } from './labels';
 	import { CalendarBond } from '$ixirjs/ui/components/calendar/bond.svelte';
 	import { Icon } from '$ixirjs/ui/components/icon';
 	import type { DatePickerHeaderProps } from './types';
@@ -19,7 +20,10 @@
 
 	const pivote = $derived(calendarBondProps?.pivote ?? new Date());
 
-	const monthName = $derived(pivote.toLocaleDateString('en-US', { month: 'long' }));
+	const monthName = $derived(
+		pivote.toLocaleDateString(calendarBondProps?.locale ?? 'en-US', { month: 'long' })
+	);
+	const labels = $derived(calendarBondProps?.textLabels);
 	const year = $derived(pivote.getFullYear());
 
 	function handlePreviousMonth() {
@@ -56,25 +60,13 @@
 		type="button"
 		class="hover:bg-foreground/10 active:bg-foreground/20 flex size-8 cursor-pointer items-center justify-center rounded-md transition-colors"
 		onclick={handlePreviousMonth}
-		aria-label="Previous month"
+		aria-label={label(labels, 'previousMonth')}
 	>
-		<Icon class="size-5">
-			<svg
-				xmlns="http://www.w3.org/2000/svg"
-				class="size-full"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-			>
-				<path d="M15 18l-6-6 6-6" />
-			</svg>
-		</Icon>
+		{@render (calendarBondProps?.previousIcon ?? previousIcon)()}
 	</button>
 
 	<button
+		type="button"
 		class="text-foreground h-full flex-1 cursor-pointer text-center text-sm font-semibold"
 		onclick={handleMonthPicker}
 	>
@@ -86,21 +78,42 @@
 		type="button"
 		class="hover:bg-foreground/10 active:bg-foreground/20 flex size-8 cursor-pointer items-center justify-center rounded-md transition-colors"
 		onclick={handleNextMonth}
-		aria-label="Next month"
+		aria-label={label(labels, 'nextMonth')}
 	>
-		<Icon class="size-5">
-			<svg
-				xmlns="http://www.w3.org/2000/svg"
-				class="size-full"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-			>
-				<path d="M9 18l6-6-6-6" />
-			</svg>
-		</Icon>
+		{@render (calendarBondProps?.nextIcon ?? nextIcon)()}
 	</button>
+{/snippet}
+
+{#snippet previousIcon()}
+	<Icon class="size-5">
+		<svg
+			xmlns="http://www.w3.org/2000/svg"
+			class="size-full"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+		>
+			<path d="M15 18l-6-6 6-6" />
+		</svg>
+	</Icon>
+{/snippet}
+
+{#snippet nextIcon()}
+	<Icon class="size-5">
+		<svg
+			xmlns="http://www.w3.org/2000/svg"
+			class="size-full"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+		>
+			<path d="M9 18l6-6-6-6" />
+		</svg>
+	</Icon>
 {/snippet}

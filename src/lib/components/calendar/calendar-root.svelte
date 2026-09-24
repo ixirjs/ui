@@ -4,6 +4,7 @@
 	import { addMonths, format, isToday, startOfDay, subMonths } from '$ixirjs/ui/utils/date';
 	import type { CalendarRange, CalendarRootProps, Day, Month } from './types';
 	import { CalendarBond, CalendarContext } from './bond.svelte';
+	import { label } from './labels';
 
 	import './calendar.css';
 
@@ -18,6 +19,8 @@
 		min = undefined,
 		max = undefined,
 		type = 'single',
+		locale = undefined,
+		labels = undefined,
 		// swallowed: kept out of the props spread (not forwarded to the element)
 		extend: _extend = {},
 		onvaluechange = undefined,
@@ -39,13 +42,15 @@
 	const monthCurrent: Month = $derived.by(() => {
 		const start = monthCurrentDays.at(0) as Day;
 		const end = monthCurrentDays.at(-1) as Day;
+		// Named after its first in-month day: the grid's first cell is usually the previous month's.
+		const named = monthCurrentDays.find((day) => !day.offmonth);
 
 		return {
 			start: start?.date,
 			end: end?.date,
 			days: monthCurrentDays,
-			name: start ? format(start.date, 'MM') : '',
-			fullname: start ? format(start.date, 'MMM') : ''
+			name: named ? format(named.date, 'MM') : '',
+			fullname: named ? format(named.date, 'MMM', locale) : ''
 		};
 	});
 
@@ -53,13 +58,15 @@
 	const monthPrevious: Month = $derived.by(() => {
 		const start = monthPreviousDays.at(0) as Day;
 		const end = monthPreviousDays.at(-1) as Day;
+		// Named after its first in-month day: the grid's first cell is usually the previous month's.
+		const named = monthPreviousDays.find((day) => !day.offmonth);
 
 		return {
 			start: start?.date,
 			end: end?.date,
 			days: monthPreviousDays,
-			name: start ? format(start.date, 'MM') : '',
-			fullname: start ? format(start.date, 'MMM') : ''
+			name: named ? format(named.date, 'MM') : '',
+			fullname: named ? format(named.date, 'MMM', locale) : ''
 		};
 	});
 
@@ -68,13 +75,15 @@
 	const monthNext: Month = $derived.by(() => {
 		const start = monthNextDays.at(0) as Day;
 		const end = monthNextDays.at(-1) as Day;
+		// Named after its first in-month day: the grid's first cell is usually the previous month's.
+		const named = monthNextDays.find((day) => !day.offmonth);
 
 		return {
 			start: start?.date,
 			end: end?.date,
 			days: monthNextDays,
-			name: start ? format(start.date, 'MM') : '',
-			fullname: start ? format(start.date, 'MMM') : ''
+			name: named ? format(named.date, 'MM') : '',
+			fullname: named ? format(named.date, 'MMM', locale) : ''
 		};
 	});
 
@@ -111,8 +120,8 @@
 				month: sample.getMonth(),
 				disabled: disabled,
 				weekend: sample.getDay() == 0,
-				name: format(sample, 'iii'),
-				fullname: format(sample, 'iiiii'),
+				name: format(sample, 'iii', locale),
+				fullname: format(sample, 'iiiii', locale),
 				get fromNextMonth() {
 					return next;
 				},
@@ -162,6 +171,12 @@
 		get type() {
 			return type ?? 'single';
 		},
+		get locale() {
+			return locale;
+		},
+		get labels() {
+			return labels;
+		},
 		get nextMonth() {
 			return monthNext;
 		},
@@ -208,13 +223,19 @@
 		preset: 'calendar',
 		class: 'h-fit w-full gap-px',
 		state: bond,
-		attrs: () => ({
-			id: bond.rootId,
-			role: 'application',
-			'aria-label': 'Calendar',
-			'aria-disabled': bond.props.disabled ?? false,
-			'data-atom': 'calendar-root'
-		})
+		attrs: () => {
+			// A labelled group, not `application`: the grid inside does its own keyboard handling (APG
+			// date picker). A role or name the consumer passes (DatePicker's `dialog`) is echoed back
+			// rather than contested, so the merge has nothing to warn about.
+			const own = restProps as Record<string, unknown>;
+			return {
+				id: bond.rootId,
+				role: own.role ?? 'group',
+				'aria-label': own['aria-label'] ?? label(labels, 'calendar'),
+				'aria-disabled': bond.props.disabled ?? false,
+				'data-atom': 'calendar-root'
+			};
+		}
 	});
 </script>
 

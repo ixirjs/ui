@@ -11,6 +11,7 @@
 		value = undefined,
 		data = undefined,
 		disabled = false,
+		presets = undefined,
 		factory = undefined,
 		onopenchange = undefined,
 		children = undefined,
@@ -36,6 +37,9 @@
 		},
 		get data() {
 			return data;
+		},
+		get presets() {
+			return presets;
 		}
 	};
 	// `factory` is read once, at init, by design. The Bond reads its parent from context BEFORE
@@ -55,6 +59,7 @@
 		preset: 'collapsible',
 		class: 'border-border flex w-full flex-col overflow-hidden',
 		state: bond,
+		layer: () => presets?.root,
 		variantProps: () => ({ open, disabled }),
 		attrs: () => ({ id: bond.rootId })
 	});

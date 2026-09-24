@@ -1,5 +1,3 @@
-import type { ClassValue } from '$ixirjs/ui/utils';
-
 /**
  * What a `List.Item` renders as, in one place.
  *
@@ -10,22 +8,25 @@ import type { ClassValue } from '$ixirjs/ui/utils';
  */
 export const LIST_ITEM_AS = 'li';
 
-/** The shared base classes. `List.Item` hands this to its spec; the wrappers below compose it. */
+/**
+ * The shared base class. `List.Item`, `Select.Item`, `DropdownMenu.Item` and `Combobox.Item` each pass
+ * it as their part's `class`; the seam then places the preset after it and the consumer's last.
+ */
 export const LIST_ITEM_CLASS = 'flex w-full gap-2 px-4 py-1';
 
 /**
- * The class array `List.Item` hands the element seam.
- *
- * `own` is the calling part's own item classes and lands between the shared base and the `$preset`
- * sentinel; `klass` stays last so the consumer wins. That is exactly where a wrapper's classes
- * landed when it mounted `<List.Item>`: the wrapper joined its own classes plus a `$preset` into one
- * string, which became `List.Item`'s `klass` — and since `mergeClassesWithPreset` places on the LAST
- * sentinel and strips every earlier one (`atom/resolve/classes.ts`), the wrapper's sentinel always
- * won and `List.Item`'s never did. Collapsing to a single sentinel here is the same placement.
- *
- * `own` may be an array or contain falsy entries; `clsx` drops them, so a caller can pass
- * `[isSelected && '…']` directly rather than pre-filtering.
+ * Whether an item's props ask for the Kernel-owned motion path (`onmount`/`ondestroy` or a motion
+ * prop). Declaring motion unconditionally would put EVERY item on the motion leaf, so an item asks
+ * once, at init (`untrack(() => declaresMotion(restProps))`), and only one that declares it pays.
  */
-export function listItemClass(own: ClassValue, klass: ClassValue): ClassValue[] {
-	return [LIST_ITEM_CLASS, own, '$preset', klass];
+export function declaresMotion(props: Record<string, unknown>): boolean {
+	return Boolean(
+		props.onmount ??
+		props.ondestroy ??
+		props.animate ??
+		props.enter ??
+		props.exit ??
+		props.initial ??
+		props.motion
+	);
 }

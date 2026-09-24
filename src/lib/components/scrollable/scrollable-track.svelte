@@ -1,10 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-	import {
-		shouldSkipPolicy,
-		trackPressDetail
-	} from '$ixirjs/ui/capability/models/interaction-policies/shared';
+	import { shouldSkipPolicy, trackPressDetail } from '$ixirjs/ui/capability';
 	import { ScrollableContext } from './bond.svelte';
 	import type { ScrollableTrackProps } from './types';
 
@@ -37,6 +34,7 @@
 		preset: 'scrollable.track',
 		class: `scrollable-track bg-foreground/10 hover:bg-foreground/15 absolute z-10 rounded transition-opacity ${axis === 'y' ? 'inset-y-0 right-0 w-2' : 'inset-x-0 bottom-0 h-2'}`,
 		state: bond,
+		layer: () => bond.props.presets?.track,
 		as: () => as,
 		base: () => base,
 		attrs: () => ({

@@ -73,7 +73,7 @@ describe('DataGrid callbacks', () => {
 		let nativeInputEvent: Event | undefined;
 		input.addEventListener('input', (event) => (nativeInputEvent = event));
 
-		checkboxRender.container.querySelector<HTMLElement>('[role="checkbox"]')!.click();
+		checkboxRender.container.querySelector<HTMLElement>('input[type="checkbox"]')!.click();
 
 		expect(nativeInputEvent).toBeInstanceOf(Event);
 		expect(onvalueschange).toHaveBeenCalledWith(['alpha'], {

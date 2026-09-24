@@ -2,6 +2,7 @@
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import { clickTrigger, triggerAttrs } from '$ixirjs/ui/components/overlay/behavior.svelte';
 	import { DatePickerContext } from './bond.svelte';
+	import { label } from './labels';
 	import type { PopoverTriggerProps } from '$ixirjs/ui/components/popover/types';
 
 	const bond = DatePickerContext.getOrThrow(
@@ -54,7 +55,7 @@
 			id,
 			...triggerAttrs(bond),
 			role: 'combobox',
-			'aria-label': 'Date picker',
+			'aria-label': label(bond.props.textLabels, 'trigger'),
 			placeholder: bond.props.placeholder ?? 'Select a date',
 			disabled: bond.props.disabled ?? false,
 			readonly: true,

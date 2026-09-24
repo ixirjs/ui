@@ -8,7 +8,7 @@ import Probe from '$ixirjs/ui/test/components/accordion/accordion-keyboard.test.
 describe('Accordion keyboard navigation', () => {
 	const setup = () => {
 		const { container, unmount } = render(Probe);
-		const headers = [...container.querySelectorAll<HTMLElement>('[aria-selected]')];
+		const headers = [...container.querySelectorAll<HTMLElement>('[aria-expanded]')];
 		const key = async (key: string) => {
 			(document.activeElement ?? headers[0]!).dispatchEvent(
 				new KeyboardEvent('keydown', { key, bubbles: true })

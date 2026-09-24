@@ -30,6 +30,15 @@ export type Month = {
 };
 export type CalendarRange = [Date | undefined, Date | undefined];
 
+/** Accessible text Calendar renders. Pass any subset through `labels`; the rest stay English. */
+export interface CalendarLabels {
+	/**
+	 * Accessible name of the calendar root.
+	 * @default 'Calendar'
+	 */
+	calendar: string;
+}
+
 // Snippet props
 
 export interface CalendarSnippetProps extends SnippetProps {
@@ -70,6 +79,13 @@ export interface CalendarRootProps {
 
 	/** Selection mode: pick a single date or a date range. */
 	type?: 'range' | 'single';
+
+	/**
+	 * BCP 47 locale for month and weekday names. Omitted, the names stay the built-in English ones.
+	 */
+	locale?: string;
+	/** Overrides for the calendar's accessible text; missing keys keep their English default. */
+	labels?: Partial<CalendarLabels>;
 
 	/** Extra capabilities composed onto this Bond at construction. */
 	extend?: Record<string, unknown>;

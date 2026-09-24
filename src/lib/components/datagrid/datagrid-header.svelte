@@ -26,6 +26,7 @@
 		state: bond,
 		as: () => props.as,
 		base: () => props.base,
+		layer: () => bond.props.presets?.header,
 		attrs: rowgroup
 	});
 	const leaf = Kernel.render(el);

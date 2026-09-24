@@ -39,6 +39,7 @@
 		preset: 'collapsible.indicator',
 		class: 'border-border flex size-4 items-center justify-center',
 		state: bond,
+		layer: () => bond.props.presets?.indicator,
 		as: () => as,
 		base: () => base,
 		attrs: () => ({ [motionKey]: animate, id: bond.indicatorId, role: 'icon' })

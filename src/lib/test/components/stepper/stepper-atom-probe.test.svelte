@@ -38,7 +38,7 @@
 						<Step.Description>Account details</Step.Description>
 					</Step.Header>
 					<Step.Separator />
-					<Step.Body>
+					<Step.Body class="probe-step-body">
 						<span>Body</span>
 					</Step.Body>
 				{/snippet}

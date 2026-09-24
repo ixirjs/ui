@@ -17,6 +17,7 @@
 		base = undefined,
 		disabled = false,
 		open = true,
+		presets = undefined,
 		factory = undefined,
 		children,
 		...restProps
@@ -71,6 +72,9 @@
 		get open() {
 			return open;
 		},
+		get presets() {
+			return presets;
+		},
 		set open(v: boolean) {
 			open = v;
 		},
@@ -92,7 +96,10 @@
 		preset: 'scrollable',
 		class: 'scrollable-root relative box-content overflow-hidden',
 		state: bond,
-		variantProps: () => bondProps,
+		// Only the two flags a variant can mean: the scroll measurements change on every scroll
+		// and would re-resolve the root's variants for nothing.
+		variantProps: () => ({ disabled: bondProps.disabled, open: bondProps.open }),
+		layer: () => presets?.root,
 		as: () => as,
 		base: () => base,
 		attrs: () => ({

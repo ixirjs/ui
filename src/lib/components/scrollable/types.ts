@@ -1,7 +1,8 @@
 import type { Snippet } from 'svelte';
 import type { RenderProps, Base, SnippetProps, HtmlElementTagName } from '$ixirjs/ui/authoring';
 import type { Factory, Override } from '$ixirjs/ui/types';
-import type { PresetKey } from '$ixirjs/ui/preset';
+import type { PresetKey, PresetLike } from '$ixirjs/ui/preset';
+import type { BondPresetLayers } from '$ixirjs/ui/authoring';
 import type { ScrollableBond } from './bond.svelte';
 
 // `Override` collapses RenderProps' named props into its index signature, so
@@ -12,6 +13,15 @@ export interface ScrollableSnippetProps extends SnippetProps {
 }
 
 export type ScrollableChildren = Snippet<[ScrollableSnippetProps]>;
+
+/** Per-instance presentation layers for the Scrollable parts. */
+export interface ScrollablePresets extends BondPresetLayers {
+	root?: PresetLike;
+	container?: PresetLike;
+	content?: PresetLike;
+	track?: PresetLike;
+	thumb?: PresetLike;
+}
 
 export interface ScrollableRootProps<
 	E extends HtmlElementTagName = 'div',
@@ -65,6 +75,8 @@ export interface ScrollableRootProps<
 	 * @default false
 	 */
 	open?: boolean;
+	/** Per-instance presentation overrides, one layer per part. */
+	presets?: ScrollablePresets | undefined;
 	/** Preset key to resolve presentation from. Defaults to this part’s own key. */
 	preset?: PresetKey;
 }

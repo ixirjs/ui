@@ -1,6 +1,8 @@
 import type { Snippet } from 'svelte';
 import type { RenderProps, Base, SnippetProps } from '$ixirjs/ui/authoring';
 import type { Factory, StateChangeCallback } from '$ixirjs/ui/types';
+import type { PresetLike } from '$ixirjs/ui/preset';
+import type { BondPresetLayers } from '$ixirjs/ui/authoring';
 import type { CollapsibleBond } from './bond.svelte';
 
 // Extension points: merge custom props into collapsible parts by augmenting these interfaces.
@@ -11,6 +13,14 @@ export interface CollapsibleHeaderExtendProps {}
 export interface CollapsibleBodyExtendProps {}
 
 export interface CollapsibleIndicatorExtendProps {}
+
+/** Per-instance presentation layers for a Collapsible root and its parts. */
+export interface CollapsiblePresets extends BondPresetLayers {
+	root?: PresetLike;
+	header?: PresetLike;
+	body?: PresetLike;
+	indicator?: PresetLike;
+}
 
 // Snippet props
 export interface CollapsibleSnippetProps extends SnippetProps {
@@ -38,6 +48,8 @@ export type CollapsibleRootProps = RenderProps<'div', Base, CollapsibleChildren>
 		disabled?: boolean;
 		/** Replaces the Bond constructor, so a family can be extended or fused. */
 		factory?: Factory<CollapsibleBond>;
+		/** Per-instance presentation overrides, one layer per part. */
+		presets?: CollapsiblePresets | undefined;
 		/** Semantic callback; runs after the open state commits, not when the toggle is clicked. */
 		onopenchange?: StateChangeCallback<boolean, CollapsibleBond>;
 	};

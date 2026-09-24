@@ -4,6 +4,7 @@
 	import { getYear, setYear } from '$ixirjs/ui/utils/date';
 	import { cn } from '$ixirjs/ui/utils';
 	import { DatePickerContext } from './bond.svelte';
+	import { label } from './labels';
 	import type { DatePickerYearsProps } from './types';
 	import { Icon } from '$ixirjs/ui/components/icon';
 
@@ -16,6 +17,7 @@
 	let pivoteYear = $derived(pivote.getFullYear());
 
 	const currentYear = $derived(getYear(pivote));
+	const labels = $derived(datePicker.props.textLabels);
 
 	// 12-year grid: pivot −5 through pivot +6.
 	const yearsGrid = $derived.by(() => {
@@ -148,22 +150,9 @@
 			type="button"
 			class="hover:bg-foreground/10 active:bg-foreground/20 flex size-8 cursor-pointer items-center justify-center rounded-md transition-colors"
 			onclick={handlePreviousYear}
-			aria-label="Previous year"
+			aria-label={label(labels, 'previousYear')}
 		>
-			<Icon class="size-5">
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					class="size-full"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-				>
-					<path d="M15 18l-6-6 6-6" />
-				</svg>
-			</Icon>
+			{@render (datePicker.props.previousIcon ?? previousIcon)()}
 		</button>
 
 		<div class="flex-1"></div>
@@ -172,22 +161,9 @@
 			type="button"
 			class="hover:bg-foreground/10 active:bg-foreground/20 flex size-8 cursor-pointer items-center justify-center rounded-md transition-colors"
 			onclick={handleNextYear}
-			aria-label="Next year"
+			aria-label={label(labels, 'nextYear')}
 		>
-			<Icon class="size-5">
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					class="size-full"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-				>
-					<path d="M9 18l6-6-6-6" />
-				</svg>
-			</Icon>
+			{@render (datePicker.props.nextIcon ?? nextIcon)()}
 		</button>
 	</nav>
 
@@ -203,11 +179,45 @@
 					isCurrent && !isSelected && 'ring-foreground/20 ring-1'
 				)}
 				onclick={() => handleYearSelect(year)}
-				aria-label="Select year {year}"
+				aria-label={label(labels, 'selectYear')(year)}
 				aria-current={isSelected ? 'date' : undefined}
 			>
 				{year}
 			</button>
 		{/each}
 	</div>
+{/snippet}
+
+{#snippet previousIcon()}
+	<Icon class="size-5">
+		<svg
+			xmlns="http://www.w3.org/2000/svg"
+			class="size-full"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+		>
+			<path d="M15 18l-6-6 6-6" />
+		</svg>
+	</Icon>
+{/snippet}
+
+{#snippet nextIcon()}
+	<Icon class="size-5">
+		<svg
+			xmlns="http://www.w3.org/2000/svg"
+			class="size-full"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+		>
+			<path d="M9 18l6-6-6-6" />
+		</svg>
+	</Icon>
 {/snippet}

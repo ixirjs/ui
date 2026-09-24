@@ -21,6 +21,7 @@
 	let callbacksReady = false;
 	onMount(() => {
 		callbacksReady = true;
+		bond.settle?.();
 	});
 
 	// Live props; the `value` setter is the commit: the callback fires after the write, never for

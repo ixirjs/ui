@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { TabBond, TabContext } from './bond.svelte';
 	import { TabsContext } from '$ixirjs/ui/components/tabs/bond.svelte';
 	import type { TabRootProps } from '$ixirjs/ui/components/tabs/types';
@@ -39,8 +39,10 @@
 	const build = untrack(() => factory);
 	const bond = TabContext.share(build ? build(bondProps) : TabBond.create(bondProps));
 	// Registered at init — document order — and released on teardown.
+	// `onDestroy` over `$effect.pre(() => unmount)`: a teardown-only callback needs no effect.
+	// On the server it runs once the whole render is done, so no sibling sees the release.
 	const unmount = bond.mount();
-	$effect.pre(() => unmount);
+	if (unmount) onDestroy(unmount);
 	export const getBond = () => bond;
 </script>
 

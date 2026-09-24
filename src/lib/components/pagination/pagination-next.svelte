@@ -26,7 +26,7 @@
 				'aria-disabled': model.hasNext ? undefined : 'true',
 				'data-disabled': model.hasNext ? undefined : '',
 				type: as === 'button' ? 'button' : undefined,
-				onclick: () => model.nextPage()
+				onclick: (event: MouseEvent) => bond.next({ event, reason: 'next' })
 			};
 		}
 	});

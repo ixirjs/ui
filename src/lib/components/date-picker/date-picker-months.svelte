@@ -4,6 +4,7 @@
 	import { getYear, getMonth, setMonth } from '$ixirjs/ui/utils/date';
 	import { cn } from '$ixirjs/ui/utils';
 	import { DatePickerContext } from './bond.svelte';
+	import { label } from './labels';
 	import type { DatePickerMonthsProps } from './types';
 
 	const datePicker = DatePickerContext.getOrThrow(
@@ -15,7 +16,7 @@
 	const currentYear = $derived(getYear(pivote));
 	const currentMonth = $derived(getMonth(pivote));
 
-	const monthsGrid = [
+	const ENGLISH_MONTHS = [
 		'Jan',
 		'Feb',
 		'Mar',
@@ -29,6 +30,15 @@
 		'Nov',
 		'Dec'
 	];
+
+	// Localised short names when a locale is given; the built-in English ones otherwise.
+	const monthsGrid = $derived.by(() => {
+		const locale = datePicker.props.locale;
+		if (!locale) return ENGLISH_MONTHS;
+		const formatter = new Intl.DateTimeFormat(locale, { month: 'short' });
+		return ENGLISH_MONTHS.map((_, month) => formatter.format(new Date(2000, month, 1)));
+	});
+	const labels = $derived(datePicker.props.textLabels);
 
 	let {
 		as = undefined,
@@ -128,6 +138,7 @@
 		class="border-border text-foreground flex h-12 items-center justify-center gap-2 border-b px-2 py-2"
 	>
 		<button
+			type="button"
 			class="text-foreground cursor-pointer text-center text-sm font-semibold"
 			onclick={handleYearPicker}
 		>
@@ -145,7 +156,7 @@
 					isSelected && 'bg-primary text-primary-foreground hover:bg-primary/90'
 				)}
 				onclick={() => handleMonthSelect(index)}
-				aria-label="Select {month}"
+				aria-label={label(labels, 'selectMonth')(month)}
 				aria-current={isSelected ? 'date' : undefined}
 			>
 				{month}

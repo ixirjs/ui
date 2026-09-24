@@ -20,7 +20,8 @@
 	const leaf = Kernel.render(el);
 </script>
 
-{@render leaf(el, props.children ?? fallback)}
+<!-- Decorative: hidden from assistive tech, and a list item so the list stays valid. -->
+<li class="contents" aria-hidden="true">{@render leaf(el, props.children ?? fallback)}</li>
 
 {#snippet fallback()}
 	/

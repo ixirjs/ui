@@ -7,11 +7,12 @@
  * activation), so it is controlled by `props.value`; tab bodies register their content for
  * `Tabs.Content`.
  */
+import { untrack } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
 import type { Snippet } from 'svelte';
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 import type { PresetLike } from '$ixirjs/ui/preset';
-import { createRovingFocus, type RovingFocus } from '$ixirjs/ui/capability/models/roving.svelte';
+import { createRovingFocus, type RovingFocus } from '$ixirjs/ui/capability';
 import type { TabBond } from './tab/bond.svelte';
 
 export type TabsBondProps = {
@@ -33,6 +34,8 @@ export interface ITabs<T = unknown> {
 	readonly id: string;
 	readonly activeValue: string | undefined;
 	readonly headerElement: HTMLElement | undefined;
+	/** The tab that takes the tablist's single tab stop. Optional: older implementers omit it. */
+	readonly tabStop?: string | undefined;
 	mountItem(value: string, tab: TabBond<T>): () => void;
 	unmountItem(id: string): void;
 	select(value: string): void;
@@ -48,6 +51,19 @@ export class TabsBond<T = unknown> implements ITabs<T> {
 	readonly items = new Map<string, TabBond<T>>();
 	readonly #contents = new SvelteMap<string, TabContent>();
 	readonly #roving: RovingFocus<TabBond<T>>;
+	// Membership, as the tab stop needs it, through two equality-gated cells rather than a
+	// reactive map every header reads: each flips O(1) times while the tabs register, so the
+	// headers re-read them O(n) times in total (see `bench:growth`).
+	/** The selected tab, once it has registered. */
+	#mountedValue = $state<string | undefined>();
+	/** The first enabled tab in document order. ponytail: not recomputed when `disabled` toggles. */
+	#firstEnabled = $state<string | undefined>();
+	/**
+	 * Whether every tab has registered (set by the root once mounted). Until then a value no tab
+	 * has claimed yet may still be a later sibling's, so it keeps the stop — otherwise the server
+	 * would render both the first tab and the selected one with `tabindex="0"`.
+	 */
+	#settled = $state(false);
 
 	constructor(props: TabsBondProps) {
 		this.props = props;
@@ -96,8 +112,14 @@ export class TabsBond<T = unknown> implements ITabs<T> {
 	onkeydown(event: KeyboardEvent): void {
 		if (event.defaultPrevented) return;
 		let moved: string | null;
-		if (event.key === 'ArrowRight') moved = this.#roving.next();
-		else if (event.key === 'ArrowLeft') moved = this.#roving.previous();
+		// Right-to-left tablists run the other way: ArrowLeft moves to the next tab (APG).
+		const rtl =
+			event.currentTarget instanceof Element &&
+			getComputedStyle(event.currentTarget).direction === 'rtl';
+		const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+		const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
+		if (event.key === forward) moved = this.#roving.next();
+		else if (event.key === backward) moved = this.#roving.previous();
 		else if (event.key === 'Home') moved = this.#roving.first();
 		else if (event.key === 'End') moved = this.#roving.last();
 		else return;
@@ -113,6 +135,22 @@ export class TabsBond<T = unknown> implements ITabs<T> {
 
 	get activeValue() {
 		return this.props.value;
+	}
+
+	/**
+	 * The tab that holds the tablist's one tab stop: the selected tab, or — with nothing (or an
+	 * unknown value) selected — the first enabled one, so Tab can still enter the tablist.
+	 */
+	get tabStop(): string | undefined {
+		const value = this.props.value;
+		if (value === undefined) return this.#firstEnabled;
+		if (!this.#settled || value === this.#mountedValue || this.items.has(value)) return value;
+		return this.#firstEnabled;
+	}
+
+	/** Called by the root once its tabs have mounted: an unknown value now falls back to the first tab. */
+	settle(): void {
+		this.#settled = true;
 	}
 
 	get headerElement(): HTMLElement | undefined {
@@ -134,15 +172,26 @@ export class TabsBond<T = unknown> implements ITabs<T> {
 	}
 
 	mountItem<I extends T>(id: string, item: TabBond<I>) {
-		if (this.items.size && !this.props.value) {
+		// Nothing selected: the first enabled tab to register takes the selection.
+		if (!this.props.value && !item.props.disabled) {
 			this.props.value = item.props.value;
 		}
 		this.items.set(id, item as unknown as TabBond<T>);
+		// Untracked: a tab registers from its root's init, and these reads must not subscribe the
+		// block that is rendering it.
+		untrack(() => {
+			if (id === this.props.value) this.#mountedValue = id;
+			if (this.#firstEnabled === undefined && !item.props.disabled) this.#firstEnabled = id;
+		});
 		return () => this.unmountItem(id);
 	}
 
 	unmountItem(id: string) {
 		this.items.delete(id);
+		untrack(() => {
+			if (this.#mountedValue === id) this.#mountedValue = undefined;
+			if (this.#firstEnabled === id) this.#firstEnabled = this.#enabledValues()[0];
+		});
 	}
 
 	select(id: string) {

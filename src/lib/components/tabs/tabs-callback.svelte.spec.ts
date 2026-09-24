@@ -45,12 +45,13 @@ describe('Tabs callbacks', () => {
 		const onclick = vi.fn((event: MouseEvent) => event.preventDefault());
 		render(CallbackFixture, { onclick, onvaluechange });
 
-		const firstTab = page.getByRole('tab', { name: 'One' });
-		const selectedTab = page.getByRole('tab', { name: 'Two' });
+		// With no value, the first tab takes the selection; the prevented click on the second keeps it.
+		const selectedTab = page.getByRole('tab', { name: 'One' });
+		const otherTab = page.getByRole('tab', { name: 'Two' });
 		expect(onvaluechange).not.toHaveBeenCalled();
 		await expect.element(selectedTab).toHaveAttribute('aria-selected', 'true');
 
-		await firstTab.click();
+		await otherTab.click();
 
 		expect(onclick).toHaveBeenCalledOnce();
 		expect(onclick.mock.calls[0]).toHaveLength(1);

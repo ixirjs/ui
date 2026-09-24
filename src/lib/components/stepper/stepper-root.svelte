@@ -13,6 +13,7 @@
 		linear = false,
 		disabled = false,
 		orientation = 'horizontal',
+		presets = undefined,
 		onstepchange = undefined,
 		children = undefined,
 		factory = undefined,
@@ -41,6 +42,9 @@
 		},
 		get orientation() {
 			return orientation;
+		},
+		get presets() {
+			return presets;
 		}
 	};
 	// `factory` is read once, at init, by design.
@@ -52,6 +56,7 @@
 		preset: 'stepper',
 		class: 'flex flex-col',
 		state: bond,
+		layer: () => presets?.root,
 		variantProps: () => bondProps,
 		as: () => as,
 		base: () => base,

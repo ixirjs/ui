@@ -6,7 +6,7 @@
 		dragDetail,
 		releasePointer,
 		shouldSkipPolicy
-	} from '$ixirjs/ui/capability/models/interaction-policies/shared';
+	} from '$ixirjs/ui/capability';
 	import { ScrollableContext } from './bond.svelte';
 	import type { ScrollableThumbProps } from './types';
 
@@ -38,8 +38,10 @@
 	function onpointermove(event: PointerEvent) {
 		if (!start || event.pointerId !== start.pointerId) return;
 		if (shouldSkipPolicy(disabled, bond as never, event)) {
+			// Disabled mid-drag: finish the drag too, or `isScrolling` pins the scrollbars open.
 			releasePointer(event);
 			start = undefined;
+			bond.endThumbDrag();
 			return;
 		}
 		bond.dragThumbBy(axis, delta(event));
@@ -48,7 +50,7 @@
 		if (!start || event.pointerId !== start.pointerId) return;
 		releasePointer(event);
 		start = undefined;
-		if (shouldSkipPolicy(disabled, bond as never, event)) return;
+		// Always ends: the drag began, so a release that the policy would skip still closes it.
 		bond.endThumbDrag();
 	}
 	function onpointercancel(event: PointerEvent) {
@@ -62,6 +64,7 @@
 		preset: 'scrollable.thumb',
 		class: `scrollable-thumb bg-foreground/10 hover:bg-foreground/20 absolute cursor-grab rounded-md active:cursor-grabbing ${axis === 'x' ? 'scrollable-thumb-x h-full' : 'scrollable-thumb-y w-full'}`,
 		state: bond,
+		layer: () => bond.props.presets?.thumb,
 		as: () => as,
 		base: () => base,
 		attrs: () => {

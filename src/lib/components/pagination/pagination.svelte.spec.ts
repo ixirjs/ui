@@ -51,6 +51,49 @@ describe('Pagination', () => {
 		unmount();
 	});
 
+	it('reports each committed page once, with the bond, the event and the reason', async () => {
+		const calls: Array<{
+			page: number;
+
+			reason: string | undefined;
+			event: boolean;
+			bond: boolean;
+		}> = [];
+		const { unmount } = render(PaginationTest, {
+			pageSize: 10,
+			total: 25,
+			onpagechange: (page, context) =>
+				calls.push({
+					page,
+					reason: context.reason,
+					event: context.event instanceof MouseEvent,
+					bond: context.bond?.name === 'pagination'
+				})
+		});
+		const { previous, next } = parts();
+
+		// Equality-gated: Previous on the first page is not a change and reports nothing.
+		previous.click();
+		await Promise.resolve();
+		expect(calls).toEqual([]);
+
+		next.click();
+		await Promise.resolve();
+		expect(calls).toHaveLength(1);
+		expect(calls[0]).toMatchObject({ page: 2, reason: 'next', event: true, bond: true });
+
+		next.click();
+		next.click(); // clamped at the last page: no second report for page 3
+		await Promise.resolve();
+		expect(calls.map((c) => c.page)).toEqual([2, 3]);
+
+		previous.click();
+		await Promise.resolve();
+		expect(calls.at(-1)).toMatchObject({ page: 2, reason: 'previous' });
+
+		unmount();
+	});
+
 	it('stays put while disabled', async () => {
 		const { unmount } = render(PaginationTest, { pageSize: 10, total: 25, disabled: true });
 		const { next, page } = parts();

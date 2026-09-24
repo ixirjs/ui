@@ -17,6 +17,7 @@
 		preset: 'stepper.body',
 		class: 'stepper-body w-full',
 		state: bond,
+		layer: () => bond.props.presets?.body,
 		as: () => as,
 		base: () => base
 	});

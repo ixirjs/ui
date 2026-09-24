@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import Fixture from '$ixirjs/ui/test/components/datagrid/datagrid-ssr.test.svelte';
+import AriaFixture from '$ixirjs/ui/test/components/datagrid/datagrid-aria.test.svelte';
 
 describe('DataGrid SSR', () => {
 	it('renders body content without JavaScript and applies initial hidden-column projection', () => {
@@ -24,5 +25,34 @@ describe('DataGrid SSR', () => {
 
 	it('is deterministic across independent server renders', () => {
 		expect(render(Fixture).body).toBe(render(Fixture).body);
+	});
+});
+
+describe('DataGrid SSR grid semantics', () => {
+	const count = (body: string, pattern: RegExp) => body.match(pattern)?.length ?? 0;
+
+	it('writes aria-selected on every body row when selectable, and on none otherwise', () => {
+		const selectable = render(AriaFixture, { props: { rows: ['a', 'b', 'c'], selectable: true } });
+		expect(count(selectable.body, /aria-selected="false"/g)).toBe(3);
+		expect(selectable.body).toContain('aria-multiselectable="true"');
+
+		// A checkbox alone no longer marks the grid selectable mid-render (row 1 would miss it).
+		const plain = render(AriaFixture, { props: { rows: ['a', 'b', 'c'], checkbox: true } });
+		expect(plain.body).not.toContain('aria-selected');
+		expect(plain.body).not.toContain('aria-multiselectable');
+	});
+
+	it('renders one tab stop, the first column header', () => {
+		const { body } = render(AriaFixture, { props: { rows: ['a', 'b'] } });
+		expect(count(body, /tabindex="0"/g)).toBe(1);
+		expect(body).toMatch(/role="columnheader"[^>]*tabindex="0"/);
+		// Every other cell is focusable only once the root gives it a tabindex, just in time.
+		expect(count(body, /tabindex=/g)).toBe(1);
+	});
+
+	it('renders one tab stop on the first visible cell when there is no header', () => {
+		const { body } = render(AriaFixture, { props: { rows: ['a', 'b'], header: false } });
+		expect(count(body, /tabindex=/g)).toBe(1);
+		expect(body).toMatch(/role="gridcell"[^>]*tabindex="0"[^>]*>(<!---->)*\s*a/);
 	});
 });

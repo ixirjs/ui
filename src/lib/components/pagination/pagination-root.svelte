@@ -15,6 +15,7 @@
 		total = undefined,
 		label = 'Pagination',
 		factory = undefined,
+		onpagechange = undefined,
 		children = undefined,
 		...restProps
 	}: PaginationRootProps<'nav'> = $props();
@@ -43,6 +44,11 @@
 	// `factory` is read once, at init, by design.
 	const build = untrack(() => factory);
 	const bond = PaginationContext.share(build ? build(bondProps) : PaginationBond.create(bondProps));
+	// Controlled state: the Bond decides, the root writes, the callback fires after the write.
+	bond.bindCommit((next, context) => {
+		page = next;
+		onpagechange?.(next, context);
+	});
 	export const getBond = () => bond;
 
 	const el = Kernel.element(() => restProps, {

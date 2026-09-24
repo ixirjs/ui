@@ -61,6 +61,12 @@ export class TabBond<T = unknown> {
 		return this.#parent?.activeValue === this.props.value;
 	}
 
+	/** Whether this tab holds the tablist's tab stop (roving tabindex 0). */
+	get isTabStop() {
+		const parent = this.#parent;
+		return parent?.tabStop === undefined ? this.isActive : parent.tabStop === this.props.value;
+	}
+
 	get isDisabled() {
 		return (
 			this.props.disabled ?? this.#parent?.headerElement?.getAttribute?.('aria-disabled') === 'true'
@@ -72,7 +78,7 @@ export class TabBond<T = unknown> {
 	}
 
 	unmount() {
-		this.#parent?.unmountItem(this.id);
+		this.#parent?.unmountItem(this.value);
 	}
 
 	select() {

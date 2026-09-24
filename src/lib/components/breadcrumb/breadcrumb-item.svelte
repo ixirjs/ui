@@ -4,7 +4,7 @@
 	import type { BreadcrumbItemProps } from './types';
 
 	let {
-		href = '',
+		href = undefined,
 		as = undefined,
 		base = undefined,
 		children = undefined,
@@ -16,9 +16,14 @@
 		class: 'border-border text-foreground/70 hover:text-foreground flex gap-2 rounded-lg px-2 py-1',
 		as: () => as ?? 'a',
 		base: () => base,
-		attrs: () => ({ href, 'data-kind': 'breadcrumb-item' })
+		// A link-less `<a>` is the current page (APG): `aria-current` says where the user is.
+		attrs: () => ({
+			href,
+			'aria-current': href === undefined && (as ?? 'a') === 'a' ? 'page' : undefined,
+			'data-kind': 'breadcrumb-item'
+		})
 	});
 	const leaf = Kernel.render(el);
 </script>
 
-{@render leaf(el, children)}
+<li class="contents">{@render leaf(el, children)}</li>

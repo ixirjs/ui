@@ -76,6 +76,69 @@ describe('Scrollable', () => {
 		await settleLayout();
 		expect(viewport.scrollTop).toBe(maxScroll);
 	});
+
+	it('ends a thumb drag released after the root became disabled', async () => {
+		const { rerender } = render(ScrollableTest);
+		await settleLayout();
+		const thumb = document.querySelector<HTMLElement>('[data-testid="thumb"]')!;
+
+		thumb.dispatchEvent(pointerEvent('pointerdown', { clientX: 0, clientY: 0 }));
+		await expect.element(page.getByTestId('bond-is-scrolling')).toHaveTextContent('true');
+
+		await rerender({ disabled: true });
+		thumb.dispatchEvent(pointerEvent('pointerup', { clientX: 0, clientY: 10 }));
+		await expect.element(page.getByTestId('bond-is-scrolling')).toHaveTextContent('false');
+	});
+
+	it('ends a thumb drag moved after the root became disabled', async () => {
+		const { rerender } = render(ScrollableTest);
+		await settleLayout();
+		const thumb = document.querySelector<HTMLElement>('[data-testid="thumb"]')!;
+
+		thumb.dispatchEvent(pointerEvent('pointerdown', { clientX: 0, clientY: 0 }));
+		await rerender({ disabled: true });
+		thumb.dispatchEvent(pointerEvent('pointermove', { clientX: 0, clientY: 10 }));
+		await expect.element(page.getByTestId('bond-is-scrolling')).toHaveTextContent('false');
+	});
+
+	it('makes the viewport a keyboard focus stop, and a region only when named', async () => {
+		const unnamed = render(ScrollableTest);
+		const viewport = page.getByTestId('viewport');
+		await expect.element(viewport).toHaveAttribute('tabindex', '0');
+		await expect.element(viewport).not.toHaveAttribute('role');
+		unnamed.unmount();
+
+		render(ScrollableTest, { label: 'Messages' });
+		await expect.element(page.getByRole('region', { name: 'Messages' })).toBeInTheDocument();
+	});
+
+	it('is a focus stop only while its content overflows and it is enabled', async () => {
+		const fits = render(ScrollableTest, { contentHeight: 50 });
+		await settleLayout();
+		await expect.element(page.getByTestId('viewport')).not.toHaveAttribute('tabindex');
+		fits.unmount();
+
+		const view = render(ScrollableTest);
+		await expect.element(page.getByTestId('viewport')).toHaveAttribute('tabindex', '0');
+		await view.rerender({ disabled: true });
+		await expect.element(page.getByTestId('viewport')).not.toHaveAttribute('tabindex');
+	});
+
+	it('applies per-instance preset layers to each part', async () => {
+		render(ScrollableTest, {
+			presets: {
+				root: { class: 'layer-root' },
+				container: { class: 'layer-container' },
+				track: { class: 'layer-track' },
+				thumb: { class: 'layer-thumb' }
+			}
+		});
+		await settleLayout();
+		await expect.element(page.getByTestId('root')).toHaveClass(/layer-root/);
+		await expect.element(page.getByTestId('viewport')).toHaveClass(/layer-container/);
+		await expect.element(page.getByTestId('track')).toHaveClass(/layer-track/);
+		await expect.element(page.getByTestId('thumb')).toHaveClass(/layer-thumb/);
+	});
 });
 
 function pointerEvent(type: string, init: { clientX: number; clientY: number }): PointerEvent {

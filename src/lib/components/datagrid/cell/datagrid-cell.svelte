@@ -1,5 +1,8 @@
 <script lang="ts" module>
+	// No `tabindex` but on the grid's one roving tab stop: the root gives a cell one just in time
+	// (keypress, click, focus). A key that is absent, not `undefined`, so a re-run never strips it.
 	const CELL_ATTRS = { role: 'gridcell' };
+	const ACTIVE_CELL_ATTRS = { role: 'gridcell', tabindex: 0 };
 	const HIDDEN_CELL_ATTRS = { role: 'gridcell', hidden: true };
 </script>
 
@@ -13,6 +16,11 @@
 	const rowRender = getDatagridRowRenderContext();
 	const bond = rowRender?.datagrid as DataGridBond<T> | undefined;
 	const initialIndex = rowRender?.claimCellIndex();
+	const isHidden = () =>
+		!!bond && initialIndex !== undefined && (bond.columnAt(initialIndex)?.props.hidden ?? false);
+	// Init-only: a non-zero ticket when this cell is the initial tab stop (no header claimed it).
+	// Every later cell stops at the plain `isStopClaimed` read.
+	const ticket = bond && !bond.isStopClaimed && !isHidden() ? bond.claimStop() : 0;
 
 	const props: DatagridCellProps<T> = $props();
 
@@ -24,10 +32,13 @@
 		preset: 'datagrid.cell',
 		class: 'border-border flex h-full items-center py-2 text-left',
 		state: bond,
+		layer: () => bond?.presets?.cell,
 		attrs: () =>
-			!bond || initialIndex === undefined || !(bond.columnAt(initialIndex)?.props.hidden ?? false)
-				? CELL_ATTRS
-				: HIDDEN_CELL_ATTRS
+			isHidden()
+				? HIDDEN_CELL_ATTRS
+				: ticket !== 0 && bond!.isStop(ticket)
+					? ACTIVE_CELL_ATTRS
+					: CELL_ATTRS
 	});
 </script>
 

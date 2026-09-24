@@ -15,6 +15,7 @@
 		preset: 'stepper.header',
 		class: 'stepper-header w-full',
 		state: bond,
+		layer: () => bond.props.presets?.header,
 		as: () => as,
 		base: () => base
 	});

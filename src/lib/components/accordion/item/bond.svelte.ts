@@ -15,7 +15,9 @@ export type AccordionItemBondProps = {
 	value?: string | undefined;
 	disabled?: boolean | undefined;
 	data?: unknown;
-	presets?: { root?: PresetLike; header?: PresetLike; body?: PresetLike } | undefined;
+	presets?:
+		| { root?: PresetLike; header?: PresetLike; body?: PresetLike; indicator?: PresetLike }
+		| undefined;
 };
 
 export const AccordionItemContext = Kernel.context<AccordionItemBond>('bond/accordion-item');

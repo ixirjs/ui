@@ -11,10 +11,12 @@
 	}: ScrollableContentProps = $props();
 
 	// Inert: it contributes no id, and nothing resolves one.
+	const bond = ScrollableContext.get();
 	const el = Kernel.element(() => restProps, {
 		preset: 'scrollable.content',
 		class: 'scrollable-content border-border h-full max-h-full',
-		state: ScrollableContext,
+		state: bond,
+		layer: () => bond?.props.presets?.content,
 		as: () => as,
 		base: () => base
 	});

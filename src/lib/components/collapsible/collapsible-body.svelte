@@ -19,6 +19,7 @@
 		preset: 'collapsible.body',
 		class: 'border-border',
 		state: bond,
+		layer: () => bond.props.presets?.body,
 		attrs: () => ({
 			[motionKey]: motion,
 			id: bond.bodyId,

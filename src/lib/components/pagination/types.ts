@@ -1,6 +1,6 @@
 import type { Snippet } from 'svelte';
 import type { RenderProps, Base, SnippetProps, HtmlElementTagName } from '$ixirjs/ui/authoring';
-import type { Factory } from '$ixirjs/ui/types';
+import type { Factory, StateChangeCallback } from '$ixirjs/ui/types';
 import type { PaginationBond } from './bond.svelte';
 
 // Extension points: merge custom props into pagination parts by augmenting these interfaces.
@@ -41,6 +41,8 @@ export type PaginationRootProps<
 		as?: E;
 		/** Replaces the Bond constructor, so a family can be extended or fused. */
 		factory?: Factory<PaginationBond>;
+		/** Runs after `page` commits a different value; `bind:page` is already current. */
+		onpagechange?: StateChangeCallback<number, PaginationBond> | undefined;
 	};
 
 export type PaginationPreviousProps<

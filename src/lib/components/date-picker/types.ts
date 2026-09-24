@@ -1,7 +1,7 @@
 import type { Snippet } from 'svelte';
 import type { Placement } from '@floating-ui/dom';
 import type { ComponentBase, RenderProps, SnippetProps } from '$ixirjs/ui/authoring';
-import type { Day, CalendarRange } from '$ixirjs/ui/components/calendar/types';
+import type { Day, CalendarLabels, CalendarRange } from '$ixirjs/ui/components/calendar/types';
 import type { DatePickerBond } from './bond.svelte';
 import type { StateChangeCallback } from '$ixirjs/ui/types';
 import type { PresetLike } from '$ixirjs/ui/preset';
@@ -32,6 +32,26 @@ export interface DatePickerPresets extends BondPresetLayers {
 	years?: PresetLike;
 }
 
+/** Accessible text DatePicker renders. Pass any subset through `labels`; the rest stay English. */
+export interface DatePickerLabels extends CalendarLabels {
+	/** @default 'Choose date' — the calendar dialog's name. */
+	chooseDate: string;
+	/** @default 'Date picker' — the trigger's name. */
+	trigger: string;
+	/** @default 'Previous month' */
+	previousMonth: string;
+	/** @default 'Next month' */
+	nextMonth: string;
+	/** @default 'Previous year' */
+	previousYear: string;
+	/** @default 'Next year' */
+	nextYear: string;
+	/** Names a month-picker cell. @default (month) => `Select ${month}` */
+	selectMonth: (month: string) => string;
+	/** Names a year-picker cell. @default (year) => `Select year ${year}` */
+	selectYear: (year: number) => string;
+}
+
 export interface DatePickerCalendarProps extends RenderProps<
 	'div',
 	never,
@@ -51,9 +71,16 @@ export interface DatePickerCalendarProps extends RenderProps<
 	years?: ComponentBase;
 }
 
-export type DatePickerHeaderProps = RenderProps<'nav'>;
-export type DatePickerMonthsProps = RenderProps<'div'>;
-export type DatePickerYearsProps = RenderProps<'div'>;
+// Extension points: a type alias cannot be merged, so augment these to add consumer props.
+export interface DatePickerHeaderExtendProps {}
+
+export interface DatePickerMonthsExtendProps {}
+
+export interface DatePickerYearsExtendProps {}
+
+export type DatePickerHeaderProps = RenderProps<'nav'> & DatePickerHeaderExtendProps;
+export type DatePickerMonthsProps = RenderProps<'div'> & DatePickerMonthsExtendProps;
+export type DatePickerYearsProps = RenderProps<'div'> & DatePickerYearsExtendProps;
 
 export interface DatePickerRootProps {
 	/** Bindable open state of the picker popover. */
@@ -97,6 +124,17 @@ export interface DatePickerRootProps {
 	format?: string;
 	/** Per-instance presentation overrides for DatePicker's parts. */
 	presets?: DatePickerPresets | undefined;
+	/**
+	 * BCP 47 locale for month and weekday names, passed through to the calendar.
+	 * @default 'en-US'
+	 */
+	locale?: string;
+	/** Overrides for the picker's accessible text; missing keys keep their English default. */
+	labels?: Partial<DatePickerLabels>;
+	/** Content of the "previous" navigation buttons (month and year). Defaults to a chevron. */
+	previousIcon?: Snippet;
+	/** Content of the "next" navigation buttons (month and year). Defaults to a chevron. */
+	nextIcon?: Snippet;
 	/** Compose Trigger + Calendar inside Root. */
 	children?: DatePickerChildren;
 	/** Fired after open state commits. */

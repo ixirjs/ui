@@ -15,10 +15,10 @@
 <Tabs.Root {onvaluechange}>
 	<Tabs.Header>
 		<Tab.Root value="one">
-			<Tab.Header {onclick}>One</Tab.Header>
+			<Tab.Header>One</Tab.Header>
 		</Tab.Root>
 		<Tab.Root value="two">
-			<Tab.Header>Two</Tab.Header>
+			<Tab.Header {onclick}>Two</Tab.Header>
 		</Tab.Root>
 	</Tabs.Header>
 </Tabs.Root>

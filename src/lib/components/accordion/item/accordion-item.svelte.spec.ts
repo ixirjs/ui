@@ -35,6 +35,7 @@ describe('AccordionItem', () => {
 		expect(body.getAttribute('role')).toBe('region');
 		expect(body.getAttribute('aria-labelledby')).toBe(header.id);
 		expect(indicator.getAttribute('data-controled-by')).toBe(parent.id);
+		expect(indicator.getAttribute('data-controlled-by')).toBe(parent.id);
 
 		unmount();
 		expect(parent.items.get('one')).toBeUndefined();

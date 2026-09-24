@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-	import { isBefore, isSameDay, isWithinInterval } from '$ixirjs/ui/utils/date';
+	import { addDays, addMonths, isBefore, isSameDay, isWithinInterval } from '$ixirjs/ui/utils/date';
 	import { cn } from '$ixirjs/ui/utils';
 	import type { PresetLike } from '$ixirjs/ui/preset';
 	import { CalendarBond } from './bond.svelte';
@@ -29,6 +29,53 @@
 
 		return !!(selectedDateStart && isSameDay(day.date, selectedDateStart));
 	});
+
+	// Roving tabindex: one scalar compared per day, so a focus move re-renders two days, not the grid.
+	const isTabStop = $derived(calendarBond?.tabStop === day.id);
+
+	// APG date-picker grid keys. Weeks start on Sunday, as the grid does.
+	function keyTarget(event: KeyboardEvent, date: Date, rtl: boolean): Date | undefined {
+		switch (event.key) {
+			case 'ArrowLeft':
+				return addDays(date, rtl ? 1 : -1);
+			case 'ArrowRight':
+				return addDays(date, rtl ? -1 : 1);
+			case 'ArrowUp':
+				return addDays(date, -7);
+			case 'ArrowDown':
+				return addDays(date, 7);
+			case 'Home':
+				return addDays(date, -date.getDay());
+			case 'End':
+				return addDays(date, 6 - date.getDay());
+			case 'PageUp':
+				return addMonths(date, event.shiftKey ? -12 : -1);
+			case 'PageDown':
+				return addMonths(date, event.shiftKey ? 12 : 1);
+		}
+	}
+
+	function onkeydown(event: KeyboardEvent) {
+		if (event.defaultPrevented || !calendarBond) return;
+		const node = event.currentTarget as HTMLElement;
+		if (event.key === 'Enter' || event.key === ' ') {
+			// A disabled day is focusable (APG) but never selectable; a native button clicks itself.
+			if (day.disabled) event.preventDefault();
+			else if (!(node instanceof HTMLButtonElement)) {
+				event.preventDefault();
+				node.click();
+			}
+			return;
+		}
+		const target = keyTarget(event, day.date, getComputedStyle(node).direction === 'rtl');
+		if (!target) return;
+		event.preventDefault();
+		calendarBond.moveFocus(target, node.getRootNode() as Document | ShadowRoot);
+	}
+
+	function onfocus() {
+		calendarBond?.focusDay(day.date);
+	}
 
 	function handleClick() {
 		if (day.disabled) return;
@@ -85,7 +132,9 @@
 						role: 'gridcell',
 						'aria-selected': calendarBond.isDaySelected(day),
 						'aria-disabled': day.disabled,
-						tabindex: day.disabled ? -1 : 0
+						tabindex: isTabStop ? 0 : -1,
+						onkeydown,
+						onfocus
 					}
 				: {}),
 			onclick

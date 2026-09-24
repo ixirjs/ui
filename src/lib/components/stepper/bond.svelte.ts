@@ -6,6 +6,7 @@ import type { Snippet } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 import type { StepBond } from './step/bond.svelte';
+import type { StepperPresets } from './types';
 
 export type StepperBondProps = {
 	id?: string;
@@ -13,6 +14,7 @@ export type StepperBondProps = {
 	linear?: boolean;
 	disabled?: boolean;
 	orientation?: 'horizontal' | 'vertical';
+	presets?: StepperPresets | undefined;
 };
 
 export type StepContentSnippet = {

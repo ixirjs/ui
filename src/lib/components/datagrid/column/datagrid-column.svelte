@@ -6,6 +6,7 @@
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import type { Base, BasePropsOf, HtmlElementTagName } from '$ixirjs/ui/authoring';
 	import { DataGridColumnBond, DataGridColumnContext } from './bond.svelte';
+	import type { DataGridBond } from '$ixirjs/ui/components/datagrid/bond.svelte';
 	import type { DatagridColumnProps } from '$ixirjs/ui/components/datagrid/types';
 
 	const ID = $props.id();
@@ -70,13 +71,23 @@
 	const unmount = bond.mount();
 	$effect(() => unmount);
 
+	// The first visible column header is the grid's initial tab stop; see `DataGridBond.claimStop`.
+	const dataGrid = grid as DataGridBond<T>;
+	const ticket = untrack(() => hidden) ? 0 : dataGrid.claimStop();
+	// Hiding keeps the column mounted, so no unmount checks the stop: its header and cells may
+	// have held it. The root relocates it to the first visible cell if so.
+	$effect(() => {
+		if (hidden) dataGrid.checkStop();
+	});
+
 	function handleClick(event: MouseEvent) {
 		(onclick as ((event: MouseEvent) => void) | undefined)?.(event);
 		if (event.defaultPrevented || !bond.isSortable) return;
 		bond.activate(event, 'click');
 	}
 	function handleKeydown(event: KeyboardEvent) {
-		if (event.defaultPrevented || !bond.isSortable) return;
+		// Keys on a control inside the header (a select-all checkbox) are that control's.
+		if (event.defaultPrevented || !bond.isSortable || event.target !== event.currentTarget) return;
 		if (event.repeat || (event.key !== 'Enter' && event.key !== ' ')) return;
 		event.preventDefault();
 		bond.activate(event, 'keyboard');
@@ -88,22 +99,31 @@
 		state: bond,
 		as: () => as,
 		base: () => base,
+		layer: () => grid.presets?.column,
 		attrs: () => {
 			const sorted = grid.sort.directionFor(bond.id);
-			return {
+			const attrs: Record<string, unknown> = {
 				id: bond.elementId,
 				class: sortable ? 'sortable' : undefined,
 				'data-sortable': sortable ? 'true' : undefined,
 				'data-direction': direction,
 				role: 'columnheader',
-				'aria-sort': sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined,
-				tabindex: 0,
+				'aria-sort': !sortable
+					? undefined
+					: sorted === 'asc'
+						? 'ascending'
+						: sorted === 'desc'
+							? 'descending'
+							: undefined,
 				'data-sort': sorted,
 				'data-sort-field': bond.id,
 				'data-sort-priority': sorted ? grid.sort.priority : undefined,
 				onclick: handleClick,
 				onkeydown: handleKeydown
 			};
+			// Absent, never `undefined`: an `undefined` key would strip the stop the root moved here.
+			if (dataGrid.isStop(ticket)) attrs.tabindex = 0;
+			return attrs;
 		}
 	});
 	const leaf = Kernel.render(el);

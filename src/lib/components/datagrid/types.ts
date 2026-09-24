@@ -10,6 +10,8 @@ import type { DataGridColumnBond } from './column/bond.svelte';
 import type { RenderProps, Base, SnippetProps, PlainPartProps } from '$ixirjs/ui/authoring';
 import type { HtmlElementTagName } from '$ixirjs/ui/components/element';
 import type { Direction, SortableType, Override } from '$ixirjs/ui/types';
+import type { PresetLike } from '$ixirjs/ui/preset';
+import type { BondPresetLayers } from '$ixirjs/ui/authoring';
 
 // Shared types
 
@@ -46,6 +48,21 @@ export interface DatagridRowSnippetProps<T = unknown> extends SnippetProps {
 
 export type DatagridRowChildren<T = unknown> = Snippet<[DatagridRowSnippetProps<T>]>;
 
+/**
+ * Per-instance presentation layers for a DataGrid and its parts. A row, column or cell layer is
+ * read once, at that part's init: a part mounted while its slot is unset keeps the static lane (no
+ * per-row layer merge) and does not pick up a slot added later.
+ */
+export interface DatagridPresets extends BondPresetLayers {
+	root?: PresetLike;
+	header?: PresetLike;
+	body?: PresetLike;
+	footer?: PresetLike;
+	row?: PresetLike;
+	column?: PresetLike;
+	cell?: PresetLike;
+}
+
 // Component prop types
 
 export interface DatagridRootProps<
@@ -66,6 +83,20 @@ export interface DatagridRootProps<
 	factory?: Factory<DataGridBond<T>>;
 	/** Semantic callback fired after selected row IDs commit. */
 	onvalueschange?: StateChangeCallback<string[], DataGridBond<T>>;
+	/**
+	 * Whether rows carry `aria-selected` and the grid `aria-multiselectable`. Known at the root, so
+	 * server rendering writes it on every row or on none.
+	 * @default true when `values` (or `bind:values`) or `onvalueschange` is passed, otherwise while
+	 * any row is selected
+	 */
+	selectable?: boolean | undefined;
+	/**
+	 * Marks the grid as updating (`aria-busy`).
+	 * @default false
+	 */
+	loading?: boolean;
+	/** Per-instance presentation overrides, one layer per part. */
+	presets?: DatagridPresets | undefined;
 }
 
 export interface DatagridHeaderProps<
@@ -78,7 +109,10 @@ export interface DatagridBodyProps<
 	T = unknown,
 	E extends HtmlElementTagName = 'div',
 	B extends Base = Base
-> extends RenderProps<E, B, DatagridChildren<T>> {}
+> extends RenderProps<E, B, DatagridChildren<T>> {
+	/** Rendered as one full-width row when the grid has no body rows. */
+	empty?: Snippet;
+}
 
 export interface DatagridFooterProps<
 	T = unknown,

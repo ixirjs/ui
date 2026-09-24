@@ -16,7 +16,9 @@
 		state: bond,
 		// DatePicker hands this row its `presets.weekdays` layer as a prop.
 		layer: () => presetLayer,
-		attrs: () => ({ id: bond.headerId, role: 'row' })
+		// Hidden from assistive tech: this row is a sibling of the grid, not inside it, so the grid
+		// carries its own column headers (see `calendar-body.svelte`) and this one is visual only.
+		attrs: () => ({ id: bond.headerId, role: 'row', 'aria-hidden': 'true' })
 	});
 </script>
 

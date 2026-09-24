@@ -7,8 +7,9 @@
  * registry, so the header names the body on the server too. `docs/research/whiteboard-2026-08.md`.
  */
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-import { createDisclosure, type Disclosure } from '$ixirjs/ui/capability/models/disclosure.svelte';
+import { createDisclosure, type Disclosure } from '$ixirjs/ui/capability';
 import type { StateChangeContext } from '$ixirjs/ui/types';
+import type { CollapsiblePresets } from './types';
 
 export type CollapsibleBondProps = {
 	id?: string | undefined;
@@ -16,6 +17,7 @@ export type CollapsibleBondProps = {
 	disabled?: boolean | undefined;
 	value?: string | undefined;
 	data?: unknown;
+	presets?: CollapsiblePresets | undefined;
 };
 
 export const CollapsibleContext = Kernel.context<CollapsibleBond>('bond/collapsible');

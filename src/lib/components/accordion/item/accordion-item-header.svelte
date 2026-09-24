@@ -8,18 +8,15 @@
 		'<AccordionItem.Header /> must be used within an <AccordionItem.Root />'
 	);
 
-	// APG accordion: pointer and Enter/Space toggle; arrows and Home/End move focus and nothing else.
-	function onpointerdown(event: PointerEvent) {
+	// APG accordion: the button's click toggles — a primary press, or Enter/Space through the
+	// button's own activation — so a right-click or a touch that scrolls does not. Arrows and
+	// Home/End move focus and nothing else.
+	function onclick(event: MouseEvent) {
 		if (event.defaultPrevented || bond.isDisabled) return;
 		bond.toggle();
 	}
 	function onkeydown(event: KeyboardEvent) {
 		if (event.defaultPrevented) return;
-		if (event.key === 'Enter' || event.key === ' ') {
-			event.preventDefault();
-			if (!bond.isDisabled) bond.toggle();
-			return;
-		}
 		if (bond.parent.move(bond, event.key)) event.preventDefault();
 	}
 	function onfocus() {
@@ -38,10 +35,9 @@
 				id: bond.headerId,
 				type: 'button',
 				'aria-expanded': open,
-				'aria-selected': bond.isActive,
 				'data-state': open ? 'open' : 'closed',
 				tabindex: bond.parent.isTabStop(bond) ? 0 : -1,
-				onpointerdown,
+				onclick,
 				onkeydown,
 				onfocus
 			};

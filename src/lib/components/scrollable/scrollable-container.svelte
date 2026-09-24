@@ -41,10 +41,17 @@
 		preset: 'scrollable.container',
 		class: 'scrollable-container h-full max-h-full w-full overflow-auto',
 		state: bond,
+		layer: () => bond.props.presets?.container,
 		as: () => as,
 		base: () => base,
 		attrs: () => ({
 			id: bond.partId('container'),
+			// The native scrollbars are hidden, so the viewport itself takes focus for arrow/page
+			// keys — while there is something to scroll and it is enabled. The server measures
+			// nothing, so it emits no stop; the client adds it once the viewport measures overflow.
+			// Named (`aria-label`/`aria-labelledby`), it is a region; unnamed, a plain focus stop.
+			tabindex: (bond.canScrollX || bond.canScrollY) && !bond.props.disabled ? 0 : undefined,
+			...(restProps['aria-label'] || restProps['aria-labelledby'] ? { role: 'region' } : {}),
 			onscroll: () => bond.updateScrollState(),
 			[measureKey]: measure
 		})

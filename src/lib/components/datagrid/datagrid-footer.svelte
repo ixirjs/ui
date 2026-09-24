@@ -19,7 +19,8 @@
 		class: 'contents',
 		state: bond,
 		as: () => props.as,
-		base: () => props.base
+		base: () => props.base,
+		layer: () => bond.props.presets?.footer
 	});
 	const leaf = Kernel.render(el);
 </script>

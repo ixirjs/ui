@@ -7,6 +7,7 @@
 		Day as CalendarDay
 	} from '$ixirjs/ui/components/calendar/atoms';
 	import { DatePickerContext } from './bond.svelte';
+	import { label } from './labels';
 	import DatePickerHeader from './date-picker-header.svelte';
 	import DatePickerMonths from './date-picker-months.svelte';
 	import DatePickerYears from './date-picker-years.svelte';
@@ -32,8 +33,8 @@
 
 	// The calendar IS the popover content: `Popover.Content` renders `Calendar.Root` as its element
 	// (`base`), so the panel and the calendar are one element, as they always were. `role="dialog"`
-	// and the label are what `DatePickerContentAtom` projected; a consumer attribute wins over the
-	// part's own, so they override Calendar.Root's `application`/`Calendar`.
+	// and the label are what `DatePickerContentAtom` projected; Calendar.Root echoes a role and name
+	// it is handed instead of its own `group`/`Calendar`, and a consumer attribute wins over both.
 	const calendarLayer = $derived(datePickerBond?.props.presets?.calendar);
 	const headerLayer = $derived(datePickerBond?.props.presets?.header);
 	const weekdaysLayer = $derived(datePickerBond?.props.presets?.weekdays);
@@ -59,10 +60,10 @@
 	class={['relative overflow-hidden p-0 max-w-[96svw] md:max-w-xs', klass]}
 	base={CalendarRoot}
 	preset={preset ?? 'datepicker.calendar'}
-	{...restProps}
 	presetLayer={calendarLayer}
 	role="dialog"
-	aria-label="Choose date"
+	aria-label={label(datePickerBond?.props.textLabels, 'chooseDate')}
+	{...restProps}
 	value={datePickerBond?.props.value}
 	range={datePickerBond?.props.range ?? [undefined, undefined]}
 	pivote={datePickerBond?.props.pivote ?? new Date()}
@@ -71,6 +72,8 @@
 	min={datePickerBond?.props.min}
 	max={datePickerBond?.props.max}
 	type={datePickerBond?.props.type ?? 'single'}
+	locale={datePickerBond?.props.locale}
+	labels={datePickerBond?.props.textLabels}
 	onvaluechange={handleValueChange}
 	onrangechange={handleRangeChange}
 	onpivotechange={handlePivoteChange}

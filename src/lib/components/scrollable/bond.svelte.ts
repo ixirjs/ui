@@ -5,6 +5,7 @@
  */
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 import { clamp } from '$ixirjs/ui/utils/math';
+import type { ScrollablePresets } from './types';
 
 export type ScrollableBondProps = {
 	id?: string;
@@ -18,6 +19,8 @@ export type ScrollableBondProps = {
 	// Whether custom scrollbars are visible.
 	open: boolean;
 	isScrolling?: boolean | undefined;
+	/** Per-instance presentation layers, one per part. */
+	presets?: ScrollablePresets | undefined;
 };
 
 export type ScrollableBondElements = {

@@ -6,9 +6,11 @@
  * wires how a new range or pivote is written through `bindCommit`; the parts read the element ids
  * from here — the historic `calendar-month-*` / `calendar-weekdays-*` names included.
  */
+import { tick } from 'svelte';
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 import type { BondStateProps } from '$ixirjs/ui/authoring';
-import type { CalendarRange, Day, Month } from './types';
+import { startOfDay } from '$ixirjs/ui/utils/date';
+import type { CalendarLabels, CalendarRange, Day, Month } from './types';
 
 export type CalendarBondProps = BondStateProps & {
 	value?: Date | undefined;
@@ -24,6 +26,8 @@ export type CalendarBondProps = BondStateProps & {
 	previousMonth?: Month | undefined;
 	nextMonth?: Month | undefined;
 	extend?: Record<string, unknown> | undefined;
+	locale?: string | undefined;
+	labels?: Partial<CalendarLabels> | undefined;
 };
 
 export const CalendarContext = Kernel.context<CalendarBond>('bond/calendar');
@@ -49,6 +53,32 @@ export class CalendarBond {
 	readonly name = 'calendar';
 	readonly props: CalendarBondProps;
 	#commit: CalendarCommit | undefined;
+	/** The day keyboard focus last landed on (its `Day.id`), if any. One scalar, equality-gated. */
+	#focused = $state<number | undefined>(undefined);
+	/**
+	 * The grid's single Tab stop (roving tabindex): the focused day while it is in view, else the
+	 * selected day, else today, else the first enabled day of the month. Computed once here; each day
+	 * compares its own id against it, so no day reads the month's array.
+	 */
+	readonly #tabStop = $derived.by(() => {
+		const days = this.props.currentMonth?.days;
+		if (!days?.length) return undefined;
+		const focused = this.#focused;
+		if (focused !== undefined && days.some((day) => day.id === focused)) return focused;
+		const selected = this.props.range?.[0];
+		const selectedId = selected ? startOfDay(selected).getTime() : undefined;
+		let today: number | undefined;
+		let enabled: number | undefined;
+		let first: number | undefined;
+		for (const day of days) {
+			if (day.offmonth) continue;
+			if (day.id === selectedId) return day.id;
+			first ??= day.id;
+			if (day.today) today = day.id;
+			if (!day.disabled) enabled ??= day.id;
+		}
+		return today ?? enabled ?? first;
+	});
 
 	constructor(props: CalendarBondProps) {
 		this.props = props;
@@ -115,6 +145,36 @@ export class CalendarBond {
 	}
 	previousMonth(): void {
 		this.#shiftMonth(-1);
+	}
+
+	/** The `Day.id` that takes Tab in the grid. */
+	get tabStop(): number | undefined {
+		return this.#tabStop;
+	}
+
+	/** Records that `date` holds keyboard focus, so it stays the grid's Tab stop. */
+	focusDay(date: Date): void {
+		this.#focused = startOfDay(date).getTime();
+	}
+
+	/**
+	 * Moves keyboard focus to `date`: shows its month if it is not the one in view, makes it the Tab
+	 * stop, then focuses its cell once the grid has rendered it.
+	 */
+	moveFocus(date: Date, root: Document | ShadowRoot): void {
+		const target = startOfDay(date);
+		const pivote = this.props.pivote;
+		if (
+			!pivote ||
+			pivote.getFullYear() !== target.getFullYear() ||
+			pivote.getMonth() !== target.getMonth()
+		) {
+			// eslint-disable-next-line svelte/prefer-svelte-reactivity -- replaced wholesale, never mutated
+			this.#commit?.pivote(new Date(target.getFullYear(), target.getMonth(), 1));
+		}
+		this.#focused = target.getTime();
+		const id = Kernel.id(this.id, `calendar-day-${target.getTime()}`);
+		void tick().then(() => (root.getElementById(id) as HTMLElement | null)?.focus());
 	}
 
 	isDaySelected(day: Day): boolean {

@@ -47,6 +47,8 @@
 	const detach = bond.attachToParent();
 	$effect(() => detach);
 	export const getBond = () => bond;
+	// Fixed at construction: a node never changes parent.
+	const nested = bond.parent !== undefined;
 
 	const el = Kernel.element(() => restProps, {
 		preset: 'tree',
@@ -54,12 +56,18 @@
 		state: bond,
 		layer: () => presets?.root,
 		variantProps: () => ({ open, disabled }),
-		// The root is labelled by its header; `aria-expanded` lives on the header (treeitem).
-		attrs: () => ({
-			id: bond.rootId,
-			'aria-labelledby': bond.headerId,
-			'aria-disabled': disabled
-		})
+		// The outermost node is the `tree`, labelled by its header; a nested node's wrapper is
+		// presentational, so its header (treeitem) and body (group, owned by the header) sit directly
+		// in the parent's group. `aria-expanded` lives on the header.
+		attrs: () =>
+			nested
+				? { id: bond.rootId, role: 'none' }
+				: {
+						id: bond.rootId,
+						role: 'tree',
+						'aria-labelledby': bond.headerId,
+						'aria-disabled': disabled
+					}
 	});
 </script>
 

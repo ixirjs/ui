@@ -8,8 +8,12 @@
  * `docs/research/whiteboard-2026-08.md`.
  */
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-import { createDisclosure, type Disclosure } from '$ixirjs/ui/capability/models/disclosure.svelte';
-import { createRovingFocus, type RovingFocus } from '$ixirjs/ui/capability/models/roving.svelte';
+import {
+	createDisclosure,
+	createRovingFocus,
+	type Disclosure,
+	type RovingFocus
+} from '$ixirjs/ui/capability';
 import type { PresetLike } from '$ixirjs/ui/preset';
 import type { StateChangeContext } from '$ixirjs/ui/types';
 
@@ -44,6 +48,8 @@ export interface ITreeNode extends ITreeKeyboard {
 	readonly isOpen: boolean;
 	readonly visibleHeaderIds: readonly string[];
 	readonly firstVisibleHeaderId?: string | undefined;
+	/** 1-based nesting depth (`aria-level`). Optional so existing custom nodes still conform. */
+	readonly level?: number;
 }
 
 export const TreeContext = Kernel.context<TreeBond>('bond/tree');
@@ -65,6 +71,8 @@ export class TreeBond implements ITreeNode {
 	/** Child nodes in mount order. */
 	readonly items = new Map<string, ITreeNode>();
 	readonly disclosure: Disclosure;
+	/** 1-based nesting depth, fixed at construction from the parent: `aria-level` on the header. */
+	readonly level: number;
 	/** The header's element id, once one has rendered. */
 	headerId = $state<string | undefined>();
 	/** The body's element id, once one has rendered. */
@@ -84,6 +92,7 @@ export class TreeBond implements ITreeNode {
 		this.props = props;
 		this.#parent = parent ?? optionalParent();
 		this.#owner = this.#parent?.keyboardOwner ?? this;
+		this.level = (this.#parent?.level ?? 0) + 1;
 		this.disclosure = createDisclosure({
 			get: () => this.props.open,
 			set: (open) => this.#set(open)

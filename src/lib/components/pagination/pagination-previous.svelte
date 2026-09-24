@@ -26,7 +26,7 @@
 				'aria-disabled': model.hasPrevious ? undefined : 'true',
 				'data-disabled': model.hasPrevious ? undefined : '',
 				type: as === 'button' ? 'button' : undefined,
-				onclick: () => model.previousPage()
+				onclick: (event: MouseEvent) => bond.previous({ event, reason: 'previous' })
 			};
 		}
 	});

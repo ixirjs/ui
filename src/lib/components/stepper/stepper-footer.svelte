@@ -15,6 +15,7 @@
 		preset: 'stepper.footer',
 		class: 'stepper-footer w-full',
 		state: bond,
+		layer: () => bond.props.presets?.footer,
 		as: () => as,
 		base: () => base
 	});

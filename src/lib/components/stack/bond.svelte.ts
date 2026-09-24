@@ -2,7 +2,8 @@
  * Stack's shared object — a plain state class on the redesigned `Kernel`. Same surface
  * (`getBond`, `factory`, the z-order methods, `items`, `getZIndex`), none of the runtime.
  */
-import { tick, untrack } from 'svelte';
+import { untrack } from 'svelte';
+import { SvelteMap } from 'svelte/reactivity';
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 
 export type StackStateProps = {
@@ -15,7 +16,11 @@ export const StackContext = Kernel.context<StackBond>('bond/stack');
 export class StackBond {
 	readonly name = 'stack';
 	readonly props: StackStateProps;
-	#order = $state<{ id: string; index: number }[]>([]);
+	#order = $state.raw<{ id: string; index: number }[]>([]);
+	// Each item's z-index as its own per-key cell, so an item reads only its own value: `#order`
+	// is replaced on every registration, and an item reading it re-ran on every sibling's
+	// (`bench:growth` defect class). `SvelteMap.set` is equality-gated per key.
+	readonly #z = new SvelteMap<string, number>();
 
 	constructor(props: StackStateProps) {
 		this.props = props;
@@ -44,14 +49,22 @@ export class StackBond {
 		if (!order.find((item) => item.id === value)) {
 			// Start z-index at 1 so items are always above the stacking context baseline
 			this.#order = [...order, { id: value, index: order.length + 1 }];
+			this.#z.set(value, order.length + 1);
 		}
 	}
 
+	// Filters the CURRENT order: the old version deferred a filter of a pre-`tick()` snapshot, so
+	// several items unmounting in one flush each wrote back a list still holding the others.
 	unregisterItem(value: string) {
 		const order = untrack(() => this.#order);
-		tick().then(() => {
-			this.#order = order.filter((i) => i.id !== value);
-		});
+		if (!order.some((i) => i.id === value)) return;
+		this.#order = order.filter((i) => i.id !== value);
+		this.#z.delete(value);
+	}
+
+	#commit(order: { id: string; index: number }[]) {
+		this.#order = order;
+		for (const item of order) this.#z.set(item.id, item.index);
 	}
 
 	raise(value: string) {
@@ -59,9 +72,11 @@ export class StackBond {
 	}
 
 	#reorder(order: { id: string; index: number }[], compare: (a: string, b: string) => number) {
-		this.#order = [...order]
-			.sort((a, b) => compare(a.id, b.id) || a.index - b.index)
-			.map((item, i) => ({ ...item, index: i + 1 }));
+		this.#commit(
+			[...order]
+				.sort((a, b) => compare(a.id, b.id) || a.index - b.index)
+				.map((item, i) => ({ ...item, index: i + 1 }))
+		);
 		// Update value to the new top item
 		const topValue = this.#order.at(-1)?.id;
 		if (topValue) this.props.value = topValue;
@@ -106,8 +121,7 @@ export class StackBond {
 	}
 
 	getZIndex(value: string): number {
-		const item = this.#order.find((item) => item.id === value);
-		return item ? item.index : 0;
+		return this.#z.get(value) ?? 0;
 	}
 
 	get items() {

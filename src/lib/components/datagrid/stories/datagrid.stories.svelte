@@ -182,7 +182,8 @@
 </script>
 
 <!-- Row selection: `<Checkbox>` in the header toggles all rows (indeterminate when partial),
-     per-row checkboxes toggle one; selected row ids flow through `bind:values`. -->
+     per-row checkboxes toggle one; selected row ids flow through `bind:values`. `selectable` puts
+     `aria-selected` on every row from the first render. Arrow keys rove one tab stop across cells. -->
 <Story name="Basic" args={{ template: undefined, fallbackTemplate: 'auto' }}>
 	{#snippet template(args)}
 		<div class="flex w-xl flex-col gap-2">
@@ -190,7 +191,7 @@
 				bind:values -> [{values.map((v) => `"${v}"`).join(', ')}]
 			</code>
 
-			<DataGridCmp.Root bind:values {@attach datagridContainer.attach} {...args}>
+			<DataGridCmp.Root bind:values selectable {@attach datagridContainer.attach} {...args}>
 				<DataGridCmp.Header>
 					<DataGridCmp.Row>
 						<DataGridCmp.Column width="auto">

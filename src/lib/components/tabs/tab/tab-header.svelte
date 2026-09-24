@@ -52,7 +52,8 @@
 				'data-controler-id': bond.tabs?.id,
 				'data-active': active,
 				// Roving tabindex (APG tabs): Tab enters the tablist once, arrows move between tabs.
-				tabindex: active ? 0 : -1,
+				// With nothing selected, the first enabled tab keeps the stop.
+				tabindex: bond.isTabStop ? 0 : -1,
 				'aria-selected': active,
 				'data-selected': active ? '' : undefined,
 				role: 'tab',

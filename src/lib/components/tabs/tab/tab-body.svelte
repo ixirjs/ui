@@ -1,7 +1,9 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { onDestroy, type Snippet } from 'svelte';
 	import { createAttachmentKey } from 'svelte/attachments';
-	import { Stack } from '$ixirjs/ui/components/stack';
+	// Imported directly: `<Stack.Item>` is a member expression, i.e. a dynamic component with its
+	// own fragment boundary, and this renders once per tab.
+	import { StackItem } from '$ixirjs/ui/components/stack';
 	import { TabsContext } from '$ixirjs/ui/components/tabs/bond.svelte';
 	import { TabContext } from './bond.svelte';
 	import type { TabBodyProps } from '$ixirjs/ui/components/tabs/types';
@@ -24,16 +26,14 @@
 	// it left every panel's body empty until hydration (`value` is this instance's keyed identity
 	// and never changes post-mount, so a one-time registration is exactly as live as the effect
 	// version was).
+	// `onDestroy` over a teardown-only `$effect.pre`: no per-tab effect signal for a value that
+	// never changes after init — just a client-only teardown callback (see datagrid-row).
 	// svelte-ignore state_referenced_locally
 	if (value && tabsBond) {
-		tabsBond.registerTabContent(value, { render: body, props: { children } });
+		const id = value;
+		tabsBond.registerTabContent(id, { render: body, props: { children } });
+		onDestroy(() => tabsBond.unregisterTabContent(id));
 	}
-
-	$effect.pre(() => {
-		return () => {
-			if (value && tabsBond) tabsBond.unregisterTabContent(value);
-		};
-	});
 </script>
 
 <!-- Content is teleported to Tabs.Content; nothing rendered here. -->
@@ -49,7 +49,7 @@
 	class?: string;
 	[key: string]: unknown;
 } = {})}
-	<Stack.Item
+	<StackItem
 		class={[
 			'tab-body pointer-events-none flex h-auto w-full min-w-full flex-1 flex-col',
 			selected && 'pointer-events-auto',
@@ -70,5 +70,5 @@
 		{...{ [panelKey]: panel }}
 	>
 		{@render children?.({ tab: tabBond, ...(tabsBond ? { tabs: tabsBond } : {}) })}
-	</Stack.Item>
+	</StackItem>
 {/snippet}

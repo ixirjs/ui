@@ -31,6 +31,10 @@
 		placeholder = 'Select a date',
 		format = 'MM/dd/yyyy',
 		presets = undefined,
+		locale = undefined,
+		labels = undefined,
+		previousIcon = undefined,
+		nextIcon = undefined,
 		children,
 		onopenchange = undefined,
 		onvaluechange = undefined,
@@ -168,6 +172,18 @@
 		},
 		get presets() {
 			return presets;
+		},
+		get locale() {
+			return locale;
+		},
+		get textLabels() {
+			return labels;
+		},
+		get previousIcon() {
+			return previousIcon;
+		},
+		get nextIcon() {
+			return nextIcon;
 		}
 	};
 	const bond = DatePickerContext.share(PopupBond.mount('date-picker', bondProps));

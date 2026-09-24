@@ -58,8 +58,9 @@
 	// `untrack`ed: registering reads the collection's version, and a tracked read here would
 	// subscribe the registering effect to the signal it bumps.
 	const unmount = row.isHeader ? undefined : untrack(() => row.mount());
-	// `onDestroy` over `$effect(() => unmount)`: no per-row effect signal for a value that never
-	// changes after init — just a client-only teardown callback. No-op on the server.
+	// `onDestroy` is not cheaper than `$effect(() => unmount)`: in Svelte 5 it is
+	// `onMount(() => () => untrack(fn))`, an effect per row all the same, and on the server it runs
+	// after the render (releasing the SSR registration). Kept for the untracked teardown.
 	if (unmount) onDestroy(unmount);
 
 	// The two steady-state (non-header, `rows === 'auto'`) shapes a row ever renders, cached once
@@ -68,19 +69,23 @@
 	let cachedElementId: string | undefined;
 	let selectedAttrs: Record<string, unknown> | undefined;
 	let unselectedAttrs: Record<string, unknown> | undefined;
+	let plainAttrs: Record<string, unknown> | undefined;
 
 	const el = Kernel.element(() => restProps, {
 		preset: 'datagrid.row',
 		class: 'border-border datagrid-row items-center border-b bg-transparent',
 		state: row,
+		layer: () => grid.presets?.row,
 		attrs: () => {
 			const header = row.isHeader;
 			const selected = !header && row.isSelected;
+			// `aria-selected` only once the grid is selectable: one equality-gated boolean per grid.
+			const selectable = !header && grid.isSelectable;
 			if (!header && rows === 'auto') {
 				const elementId = row.elementId;
 				if (cachedElementId !== elementId) {
 					cachedElementId = elementId;
-					selectedAttrs = unselectedAttrs = undefined;
+					selectedAttrs = unselectedAttrs = plainAttrs = undefined;
 				}
 				return selected
 					? (selectedAttrs ??= Object.freeze({
@@ -91,12 +96,19 @@
 							'aria-selected': true,
 							'data-selected': ''
 						}))
-					: (unselectedAttrs ??= Object.freeze({
-							id: elementId,
-							role: 'row',
-							class: 'hover:bg-foreground/2 active:bg-foreground/4 transition-colors duration-100',
-							'aria-selected': false
-						}));
+					: !selectable
+						? (plainAttrs ??= Object.freeze({
+								id: elementId,
+								role: 'row',
+								class: 'hover:bg-foreground/2 active:bg-foreground/4 transition-colors duration-100'
+							}))
+						: (unselectedAttrs ??= Object.freeze({
+								id: elementId,
+								role: 'row',
+								class:
+									'hover:bg-foreground/2 active:bg-foreground/4 transition-colors duration-100',
+								'aria-selected': false
+							}));
 			}
 			const attrs: Record<string, unknown> = {
 				id: row.elementId,
@@ -108,7 +120,7 @@
 						: 'hover:bg-foreground/2 active:bg-foreground/4 transition-colors duration-100'
 			};
 			if (header) attrs['data-header'] = 'true';
-			else {
+			else if (selectable) {
 				attrs['aria-selected'] = selected;
 				if (selected) attrs['data-selected'] = '';
 			}

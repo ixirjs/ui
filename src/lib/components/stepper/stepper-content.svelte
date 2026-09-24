@@ -30,6 +30,7 @@
 			preset: 'stepper.content',
 			class: 'stepper-content w-full',
 			state: bond,
+			layer: () => bond?.props.presets?.content,
 			as: () => as,
 			base: () => base
 		}

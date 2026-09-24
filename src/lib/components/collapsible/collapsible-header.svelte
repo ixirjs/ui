@@ -32,6 +32,7 @@
 		preset: 'collapsible.header',
 		class: 'border-border flex cursor-pointer items-center gap-2',
 		state: bond,
+		layer: () => bond.props.presets?.header,
 		as: () => as,
 		base: () => base,
 		attrs: () => {
