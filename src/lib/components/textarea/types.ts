@@ -1,5 +1,19 @@
-import type { RenderProps, Base, SnippetProps, HtmlElementTagName } from '$ixirjs/ui/authoring';
+import type {
+	RenderProps,
+	Base,
+	BondPresetLayers,
+	SnippetProps,
+	HtmlElementTagName
+} from '$ixirjs/ui/authoring';
 import type { Snippet } from 'svelte';
+import type { PresetLike } from '$ixirjs/ui/preset';
+import type { StateChangeCallback } from '$ixirjs/ui/types';
+
+/** Per-instance presentation layers for a Textarea root and its input. */
+export interface TextareaPresets extends BondPresetLayers {
+	root?: PresetLike;
+	input?: PresetLike;
+}
 
 export interface TextareaSnippetProps extends SnippetProps {}
 
@@ -8,7 +22,10 @@ export type TextareaChildren = Snippet<[TextareaSnippetProps]>;
 export interface TextareaRootProps<
 	E extends HtmlElementTagName = 'div',
 	B extends Base = Base
-> extends RenderProps<E, B, TextareaChildren> {}
+> extends RenderProps<E, B, TextareaChildren> {
+	/** Per-instance presentation overrides, one layer per part. */
+	presets?: TextareaPresets | undefined;
+}
 
 export interface TextareaInputProps {
 	/** The current text value of the textarea. Bindable for two-way sync. */
@@ -51,4 +68,9 @@ export interface TextareaInputProps {
 	spellcheck?: boolean;
 	/** How the textarea wraps text during form submission. "hard" inserts newlines; "soft" does not. */
 	wrap?: 'soft' | 'hard' | 'off';
+	/**
+	 * Semantic callback; runs after the value commits on input. What `Field.Control` listens to, so
+	 * `<Field.Control base={Textarea.Input}>` commits and validates like an `Input` control.
+	 */
+	onvaluechange?: StateChangeCallback<string> | undefined;
 }

@@ -23,6 +23,7 @@
 		state: bond,
 		as: () => as,
 		base: () => base,
+		layer: () => bond?.props.presets?.placeholder,
 		motion: () =>
 			initial || enter || exit || animate ? { initial, enter, exit, animate } : undefined,
 		// The real control carries the accessible name; this is a purely visual stand-in and would

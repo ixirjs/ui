@@ -152,15 +152,20 @@
 			state: bond,
 			as: () => as,
 			base: () => base,
+			layer: () => bond.props.presets?.control,
 			attrs: () => {
 				const disabled = bond.props.disabled;
 				const readonly = bond.props.readonly;
 				const required = bond.props.required ?? false;
 				const invalid = bond.isInvalid;
+				// The helper text always; the error only while it is on the page (`aria-errormessage`
+				// alone is not announced by every screen reader, so it is described as well).
+				const errorId = invalid ? bond.errorId : undefined;
+				const describedBy = [bond.descriptionId, errorId].filter(Boolean).join(' ') || undefined;
 				return {
 					id,
 					'aria-labelledby': bond.labelId,
-					'aria-describedby': bond.descriptionId,
+					'aria-describedby': describedBy,
 					disabled: disabled || undefined,
 					'data-disabled': disabled ? '' : undefined,
 					'aria-disabled': disabled ? 'true' : 'false',
@@ -177,7 +182,7 @@
 					'data-dirty': bond.isDirty ? '' : undefined,
 					'data-validating': bond.isValidating ? '' : undefined,
 					// Points at the error text only while it is actually on the page.
-					'aria-errormessage': invalid && bond.errorId ? bond.errorId : undefined
+					'aria-errormessage': errorId
 				};
 			}
 		}

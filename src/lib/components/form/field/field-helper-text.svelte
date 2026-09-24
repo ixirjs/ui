@@ -17,6 +17,7 @@
 		state: bond,
 		as: () => props.as ?? 'p',
 		base: () => props.base,
+		layer: () => bond.props.presets?.helperText,
 		attrs: () => ({ id })
 	});
 	// Bound once, in the script: `{@render leaf(...)}` with a plain identifier compiles to a direct

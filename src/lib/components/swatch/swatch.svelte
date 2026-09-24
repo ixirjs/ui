@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
+	import { label } from './labels';
 	import type { SwatchProps } from './types';
 
-	let { color = '', ...restProps }: SwatchProps = $props();
+	let { color = '', labels = undefined, ...restProps }: SwatchProps = $props();
 
 	const isEmpty = $derived(!color.trim());
 
@@ -12,7 +13,7 @@
 		as: 'span',
 		attrs: () => ({
 			role: 'img',
-			'aria-label': isEmpty ? 'No color' : `Color: ${color}`,
+			'aria-label': isEmpty ? label(labels, 'empty') : label(labels, 'color')(color),
 			title: color || undefined
 		})
 	});

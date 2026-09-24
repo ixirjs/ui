@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useControl, toFiniteNumber } from './shared';
+	import { label } from './labels';
 	import type { InputChangeReason, InputNumberControlProps } from './types';
 
 	let {
@@ -15,6 +16,7 @@
 		preset: presetKey = 'input.number',
 		decrement = undefined,
 		increment = undefined,
+		labels = undefined,
 		onchange = undefined,
 		oninput = undefined,
 		onnumberchange = undefined,
@@ -109,7 +111,7 @@
 		type="button"
 		onclick={dec}
 		disabled={dis}
-		aria-label="Decrement"
+		aria-label={label(labels, 'decrement')}
 		class="input-number-decrement text-foreground hover:bg-muted disabled:text-muted-foreground flex h-full w-8 shrink-0 cursor-pointer items-center justify-center transition-colors disabled:cursor-not-allowed"
 	>
 		<svg viewBox="0 0 16 16" fill="none" class="h-3 w-3" aria-hidden="true">
@@ -129,7 +131,7 @@
 		type="button"
 		onclick={inc}
 		disabled={dis}
-		aria-label="Increment"
+		aria-label={label(labels, 'increment')}
 		class="input-number-increment text-foreground hover:bg-muted disabled:text-muted-foreground flex h-full w-8 shrink-0 cursor-pointer items-center justify-center transition-colors disabled:cursor-not-allowed"
 	>
 		<svg viewBox="0 0 16 16" fill="none" class="h-3 w-3" aria-hidden="true">

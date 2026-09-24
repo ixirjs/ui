@@ -20,6 +20,7 @@
 		animate = undefined,
 		children = undefined,
 		factory = undefined,
+		presets = undefined,
 		...restProps
 	}: InputRootProps = $props();
 
@@ -46,6 +47,9 @@
 		},
 		set files(v) {
 			files = [...(v ?? [])];
+		},
+		get presets() {
+			return presets;
 		}
 	};
 	// `factory` is read once, at init, by design.
@@ -63,6 +67,7 @@
 		variantProps: () => ({ value, checked, files }),
 		as: () => as,
 		base: () => base,
+		layer: () => presets?.root,
 		motion: () =>
 			initial || enter || exit || animate ? { initial, enter, exit, animate } : undefined,
 		attrs: () => ({ id: bond.rootId, role: 'group' })

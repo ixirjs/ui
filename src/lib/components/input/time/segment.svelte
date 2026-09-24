@@ -14,6 +14,7 @@
 		max,
 		digits = 2,
 		placeholder,
+		label,
 		disabled = false,
 		readonly = false,
 		class: klass = '',
@@ -153,7 +154,7 @@
 	aria-valuemax={max}
 	aria-valuenow={value}
 	aria-valuetext={display}
-	aria-label={placeholder}
+	aria-label={label ?? placeholder}
 	aria-disabled={disabled}
 	data-empty={isEmpty}
 	class={[

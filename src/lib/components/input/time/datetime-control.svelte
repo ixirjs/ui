@@ -7,6 +7,7 @@
 	import { createParsedValue } from '../parsed-value.svelte';
 	import type { DateTimeControlImplProps } from './types';
 	import Segment from './segment.svelte';
+	import { label } from '../labels';
 	import {
 		parseDateTimeString,
 		parseDateString,
@@ -29,6 +30,7 @@
 		disabled = false,
 		readonly = false,
 		preset: presetKey = undefined,
+		labels = undefined,
 		onchange = undefined,
 		oninput = undefined,
 		onvaluechange = undefined,
@@ -172,7 +174,7 @@
 		control.class
 	)}
 	role="group"
-	aria-label={mode === 'date' ? 'Date' : 'Date and time'}
+	aria-label={label(labels, mode === 'date' ? 'date' : 'dateTime')}
 	{...control.attrs}
 	onpaste={handlePaste}
 	{oninput}
@@ -186,6 +188,7 @@
 		max={12}
 		digits={2}
 		placeholder="MM"
+		label={label(labels, 'month')}
 		{disabled}
 		{readonly}
 		onvaluechange={emitPart('month')}
@@ -203,6 +206,7 @@
 		max={maxDay}
 		digits={2}
 		placeholder="DD"
+		label={label(labels, 'day')}
 		{disabled}
 		{readonly}
 		onvaluechange={emitPart('day')}
@@ -222,6 +226,7 @@
 		max={9999}
 		digits={4}
 		placeholder="YYYY"
+		label={label(labels, 'year')}
 		{disabled}
 		{readonly}
 		onvaluechange={emitPart('year')}
@@ -248,6 +253,7 @@
 		max={23}
 		digits={2}
 		placeholder="HH"
+		label={label(labels, 'hours')}
 		{disabled}
 		{readonly}
 		onvaluechange={emitPart('hours')}
@@ -263,6 +269,7 @@
 		max={59}
 		digits={2}
 		placeholder="MM"
+		label={label(labels, 'minutes')}
 		{disabled}
 		{readonly}
 		onvaluechange={emitPart('minutes')}
@@ -282,6 +289,7 @@
 		max={59}
 		digits={2}
 		placeholder="SS"
+		label={label(labels, 'seconds')}
 		{disabled}
 		{readonly}
 		onvaluechange={emitPart('seconds')}

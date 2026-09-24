@@ -20,6 +20,9 @@
 		oninput = undefined,
 		onvaluechange = undefined,
 		children = undefined,
+		'aria-label': ariaLabel = undefined,
+		'aria-labelledby': ariaLabelledby = undefined,
+		'aria-describedby': ariaDescribedby = undefined,
 		...restProps
 	}: SliderProps = $props();
 
@@ -50,7 +53,7 @@
 		variantProps
 	});
 	const fill = Kernel.element(
-		() => ({ class: isVertical ? 'bottom-0 left-0 w-full' : 'left-0 top-0 h-full' }),
+		() => ({ class: isVertical ? 'bottom-0 left-0 w-full' : 'start-0 top-0 h-full' }),
 		{
 			preset: 'slider.fill',
 			class: 'slider-fill bg-foreground absolute rounded-full',
@@ -63,14 +66,16 @@
 		() => ({
 			class: isVertical
 				? 'left-1/2 -translate-x-1/2 translate-y-1/2'
-				: 'top-1/2 -translate-x-1/2 -translate-y-1/2'
+				: 'top-1/2 -translate-x-1/2 -translate-y-1/2 rtl:translate-x-1/2'
 		}),
 		{
 			preset: 'slider.thumb',
 			class: 'slider-thumb pointer-events-none absolute h-5 w-5',
 			layer: () => presets?.thumb,
 			variantProps,
-			attrs: () => ({ style: isVertical ? `bottom: ${percent}%` : `left: ${percent}%` })
+			attrs: () => ({
+				style: isVertical ? `bottom: ${percent}%` : `inset-inline-start: ${percent}%`
+			})
 		}
 	);
 
@@ -151,7 +156,8 @@
 		props: track.attrs
 	})}
 
-	<!-- Native range input — invisible, full coverage, handles all a11y + keyboard -->
+	<!-- Native range input — invisible, full coverage, handles all a11y + keyboard. It is the `peer`
+	     the thumb (its next sibling) draws the focus ring from. -->
 	<input
 		{id}
 		{name}
@@ -164,7 +170,7 @@
 		oninput={handleInput}
 		onchange={handleChange}
 		class={[
-			'slider-input absolute inset-0 h-full w-full cursor-pointer opacity-0',
+			'slider-input peer absolute inset-0 h-full w-full cursor-pointer opacity-0',
 			disabled && 'cursor-not-allowed'
 		]}
 		style={isVertical
@@ -175,6 +181,9 @@
 		aria-valuenow={normalizedValue}
 		aria-orientation={orientation}
 		aria-disabled={disabled || undefined}
+		aria-label={ariaLabel}
+		aria-labelledby={ariaLabelledby}
+		aria-describedby={ariaDescribedby}
 	/>
 
 	<div {...thumb.attrs}>

@@ -1,11 +1,17 @@
-import type { Base, RenderProps, SnippetProps, HtmlElementTagName } from '$ixirjs/ui/authoring';
+import type {
+	Base,
+	BondPresetLayers,
+	RenderProps,
+	SnippetProps,
+	HtmlElementTagName
+} from '$ixirjs/ui/authoring';
 import type { Snippet } from 'svelte';
 import type { HTMLInputAttributes } from 'svelte/elements';
 import type { Override, StateChangeCallback } from '$ixirjs/ui/types';
 import type { ClassValue } from '$ixirjs/ui/utils';
 import type { Factory } from '$ixirjs/ui/types';
 import type { InputBond, InputStateProps } from './bond.svelte';
-import type { PresetKey } from '$ixirjs/ui/preset';
+import type { PresetKey, PresetLike } from '$ixirjs/ui/preset';
 
 // Input Snippet Props
 
@@ -76,6 +82,60 @@ export interface InputRootProps<
 	// Mirrors `FieldRootProps.factory`: the bond is constructed from the input's state props.
 	/** Replaces the Bond constructor, so a family can be extended or fused. */
 	factory?: ((props: InputStateProps) => InputBond) | Factory<InputBond>;
+	/** Per-instance presentation overrides for the root and its non-control parts. */
+	presets?: InputPresets | undefined;
+}
+
+/**
+ * Per-instance presentation layers for an Input root and its non-control parts. Controls take their
+ * own `presetLayer` instead: one control is one part, so a family slot would only duplicate it.
+ */
+export interface InputPresets extends BondPresetLayers {
+	root?: PresetLike;
+	placeholder?: PresetLike;
+	icon?: PresetLike;
+}
+
+/** Accessible text the Input controls render. Pass any subset through `labels`; the rest stay English. */
+export interface InputLabels {
+	/** @default 'Show password' — the password toggle while the value is hidden. */
+	showPassword: string;
+	/** @default 'Hide password' — the password toggle while the value is shown. */
+	hidePassword: string;
+	/** @default 'Decrement' — the number control's step-down button. */
+	decrement: string;
+	/** @default 'Increment' — the number control's step-up button. */
+	increment: string;
+	/** @default 'Choose file…' — the file control's empty prompt when no `placeholder` is given. */
+	chooseFile: string;
+	/** @default 'Clear file selection' — the file control's clear button. */
+	clearFiles: string;
+	/** The file control's multi-file summary. @default (count) => `${count} files selected` */
+	filesSelected: (count: number) => string;
+	/** @default 'One-time password' — the pin control's name when nothing else names it. */
+	oneTimePassword: string;
+	/** @default 'Color' — the color control's group. */
+	color: string;
+	/** @default 'Time' — the time control's group. */
+	time: string;
+	/** @default 'Date' — the date control's group. */
+	date: string;
+	/** @default 'Date and time' — the datetime control's group. */
+	dateTime: string;
+	/** @default 'Month' — the month segment. */
+	month: string;
+	/** @default 'Day' — the day segment. */
+	day: string;
+	/** @default 'Year' — the year segment. */
+	year: string;
+	/** @default 'Hours' — the hours segment. */
+	hours: string;
+	/** @default 'Minutes' — the minutes segment. */
+	minutes: string;
+	/** @default 'Seconds' — the seconds segment. */
+	seconds: string;
+	/** @default 'AM/PM' — the 12-hour period segment. */
+	period: string;
 }
 
 // Derive richer input contexts from the package-wide callback contract while retaining
@@ -217,6 +277,8 @@ export interface InputNumberControlOwnProps {
 	decrement?: Snippet<[{ action: (event?: MouseEvent) => void; disabled: boolean }]>;
 	/** Replaces the increment button. Receives the action to call and whether the step is available. */
 	increment?: Snippet<[{ action: (event?: MouseEvent) => void; disabled: boolean }]>;
+	/** Overrides for the control's accessible text; missing keys keep their English default. */
+	labels?: Partial<InputLabels> | undefined;
 	/** Semantic number callback; native `oninput` and `onchange` are event-only. */
 	onvaluechange?: InputStateChangeCallback<number | undefined>;
 	/**
@@ -252,6 +314,8 @@ export interface InputTimeControlBaseProps extends ControlPropsBase<'min' | 'max
 	// HH:MM, e.g. "18:00"
 	/** Highest accepted value. Values above it are rejected. */
 	max?: string;
+	/** Overrides for the control's accessible text; missing keys keep their English default. */
+	labels?: Partial<InputLabels> | undefined;
 	/** Semantic value callback with the synchronized `date` in context. */
 	onvaluechange?: InputStateChangeCallback<string, { date: Date | undefined }>;
 }
@@ -272,6 +336,8 @@ export interface InputDateTimeControlProps extends ControlPropsBase {
 	date?: Date | undefined;
 	/** Renders date and time segments together rather than a date alone. */
 	mode?: 'datetime';
+	/** Overrides for the control's accessible text; missing keys keep their English default. */
+	labels?: Partial<InputLabels> | undefined;
 	// default false
 	/**
 	 * Show seconds segment.
@@ -289,6 +355,8 @@ export interface InputDateControlProps extends ControlPropsBase {
 	// bindable, derived from value
 	/** Bindable Date object. */
 	date?: Date | undefined;
+	/** Overrides for the control's accessible text; missing keys keep their English default. */
+	labels?: Partial<InputLabels> | undefined;
 	/** Semantic value callback with `date` in context. `ondatechange` belongs to native-type `Input.Control`. */
 	onvaluechange?: InputStateChangeCallback<string, { date: Date | undefined }>;
 }
@@ -316,6 +384,8 @@ export interface InputFileControlOwnProps {
 	 * @default built-in
 	 */
 	triggerContent?: Snippet<[{ files: File[]; hasFiles: boolean; open: () => void }]>;
+	/** Overrides for the control's accessible text; missing keys keep their English default. */
+	labels?: Partial<InputLabels> | undefined;
 	/** Semantic file-list callback; native `oninput` and `onchange` are event-only. */
 	onfileschange?: InputStateChangeCallback<File[]>;
 }
@@ -354,6 +424,8 @@ export interface InputPasswordControlProps extends TextControlPropsBase {
 	toggleContent?: Snippet<
 		[{ visible: boolean; toggle: (event?: MouseEvent) => void; disabled: boolean }]
 	>;
+	/** Overrides for the control's accessible text; missing keys keep their English default. */
+	labels?: Partial<InputLabels> | undefined;
 	/** Semantic visibility callback. Context includes the current password value. */
 	onvisiblechange?: InputStateChangeCallback<boolean, { value: string }, MouseEvent>;
 }
@@ -457,9 +529,13 @@ export interface InputPinControlProps extends ControlPropsBase {
 	type?: 'numeric' | 'alpha' | 'alphanumeric';
 	/**
 	 * Accessible name for the field. The cells are decoration, so this names the whole control.
-	 * @default 'One-time password'
+	 * Unset, the field falls back to `labels.oneTimePassword` — but only when nothing else names it
+	 * (an `aria-labelledby` from `Field.Control`, or a consumer `aria-label`).
+	 * @default undefined
 	 */
 	ariaLabel?: string;
+	/** Overrides for the control's accessible text; missing keys keep their English default. */
+	labels?: Partial<InputLabels> | undefined;
 	// separator every N slots (e.g. 3 for "123—456")
 	/** Visual grouping (gap every N slots). */
 	groupSize?: number;

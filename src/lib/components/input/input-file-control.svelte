@@ -1,19 +1,21 @@
 <script lang="ts">
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import { useControl } from './shared';
+	import { label } from './labels';
 	import type { InputFileControlProps } from './types';
 
-	// The control identity goes on the hidden native input, not the visible trigger: that input is
-	// the control the bond should hold, and it is what reports `type === 'file'` to
-	// Input.Placeholder. The trigger is a preset-driven presentational element — the Button shape,
-	// not a bonded part.
+	// The native input is the form control (`name`, `required`, the files a POST carries) but not
+	// the thing a user reaches: it is `sr-only` and out of the tab order. The visible trigger is the
+	// focusable, named element, so the control identity (`id`, which `<label for>` names) and every
+	// `aria-*` land on it. `type === 'file'` is declared to the bond through `useControl`.
 	let {
 		class: klass = '',
 		files = $bindable<File[]>([]),
 		accept = undefined,
 		multiple = false,
 		disabled = false,
-		placeholder = 'Choose file…',
+		placeholder = undefined,
+		labels = undefined,
 		triggerContent = undefined,
 		preset = undefined,
 		onchange = undefined,
@@ -22,10 +24,9 @@
 		...restProps
 	}: InputFileControlProps = $props();
 
-	// restProps belongs to the hidden native input — that is the real form control, and what
-	// consumers target with `name`, `required`, `data-testid` and friends. The visible trigger is
-	// presentation, so it gets the preset only; spreading restProps onto both put the consumer's
-	// `id`/`aria-*`/`data-*` on two elements at once.
+	// restProps is split, never duplicated: `id`, `aria-*` and `onblur` (Field.Control marks the
+	// field touched from it) go to the trigger, everything else — `name`, `required`,
+	// `data-testid` and friends — stays on the native input.
 	const control = useControl({
 		preset: () => undefined,
 		restProps: () => restProps,
@@ -33,6 +34,16 @@
 	});
 
 	let inputEl = $state<HTMLInputElement>();
+
+	const split = $derived.by(() => {
+		const trigger: Record<string, unknown> = {};
+		const native: Record<string, unknown> = {};
+		for (const [key, value] of Object.entries(control.attrs)) {
+			const toTrigger = key === 'id' || key === 'onblur' || key.startsWith('aria-');
+			(toTrigger ? trigger : native)[key] = value;
+		}
+		return { trigger, native };
+	});
 
 	const hasFiles = $derived(files.length > 0);
 
@@ -82,22 +93,32 @@
 	{multiple}
 	{disabled}
 	class="sr-only"
-	{...control.attrs}
+	tabindex={-1}
+	aria-hidden="true"
+	{...split.native}
 	onchange={handleChange}
 	{oninput}
 />
 
-<button {...el.attrs}>
+<button {...el.attrs} {...split.trigger}>
 	{@render triggerContentSnippet({ files, hasFiles, open: openPicker })}
 </button>
 
+<!-- A sibling of the trigger, never inside it: a button nested in a button is invalid markup and
+     neither is reachable on its own. Only the default summary gets one, as before. -->
+{@render (!triggerContent && hasFiles ? clearButton : undefined)?.()}
+
 {#snippet filesSummary()}
 	{@render (files.length === 1 ? singleFile : multipleFiles)()}
+{/snippet}
+
+{#snippet clearButton()}
 	<button
 		type="button"
 		onclick={clearFiles}
-		aria-label="Clear file selection"
-		class="text-muted-foreground hover:text-foreground shrink-0 transition-colors"
+		{disabled}
+		aria-label={label(labels, 'clearFiles')}
+		class="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer pr-2 transition-colors disabled:cursor-not-allowed"
 	>
 		<svg viewBox="0 0 16 16" fill="none" class="h-3.5 w-3.5" aria-hidden="true">
 			<path
@@ -121,7 +142,8 @@
 {/snippet}
 
 {#snippet multipleFiles()}
-	<span class="min-w-0 flex-1 truncate text-sm">{files.length} files selected</span>
+	<span class="min-w-0 flex-1 truncate text-sm">{label(labels, 'filesSelected')(files.length)}</span
+	>
 	<span class="text-muted-foreground shrink-0 text-xs">
 		{formatSize(files.reduce((a, f) => a + f.size, 0))}
 	</span>
@@ -142,5 +164,7 @@
 		/>
 		<circle cx="11" cy="4" r="1.5" stroke="currentColor" stroke-width="1.2" />
 	</svg>
-	<span class="text-muted-foreground flex-1 text-sm">{placeholder}</span>
+	<span class="text-muted-foreground flex-1 text-sm"
+		>{placeholder ?? label(labels, 'chooseFile')}</span
+	>
 {/snippet}

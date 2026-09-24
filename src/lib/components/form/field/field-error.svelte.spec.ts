@@ -44,30 +44,37 @@ describe('Field.Error', () => {
 		unmount();
 	});
 
-	it('describes the group by the error rather than the helper text once invalid', async () => {
-		const { field, error, unmount } = await setup();
+	// `aria-errormessage` alone is not announced by every screen reader, so the control is also
+	// described by the error — after the helper text, and only while the error is on the page.
+	it('describes the control by the helper text, then the error once invalid', async () => {
+		const { field, error, control, unmount } = await setup();
 		const root = document.querySelector('[id^="field-root-"]')!;
 		const helper = document.querySelector('[id^="field-description-"]')!;
 
-		expect(root.getAttribute('aria-describedby')).toBe(helper.id);
+		expect(control().getAttribute('aria-describedby')).toBe(helper.id);
 
 		field.validate();
 		await tick();
-		expect(root.getAttribute('aria-describedby')).toBe(error()!.id);
+		expect(control().getAttribute('aria-describedby')).toBe(`${helper.id} ${error()!.id}`);
+		// The group carries neither: the control already says it all.
+		expect(root.hasAttribute('aria-describedby')).toBe(false);
+		expect(root.hasAttribute('aria-invalid')).toBe(false);
+
+		field.clear();
+		await tick();
+		expect(control().getAttribute('aria-describedby')).toBe(helper.id);
 
 		unmount();
 	});
 
-	// The helper text no longer doubles as the error target, so a field with no `Field.Error` must
-	// still describe itself — it falls back to the helper text instead of going silent.
-	it('falls back to the helper text when no error part is rendered', async () => {
-		const { field, unmount } = await setup({ renderError: false });
-		const root = document.querySelector('[id^="field-root-"]')!;
+	it('never names an error that is not rendered', async () => {
+		const { field, control, unmount } = await setup({ renderError: false });
 		const helper = document.querySelector('[id^="field-description-"]')!;
 
 		field.validate();
 		await tick();
-		expect(root.getAttribute('aria-describedby')).toBe(helper.id);
+		expect(control().getAttribute('aria-describedby')).toBe(helper.id);
+		expect(control().hasAttribute('aria-errormessage')).toBe(false);
 
 		unmount();
 	});

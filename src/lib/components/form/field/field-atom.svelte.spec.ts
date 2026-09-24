@@ -26,7 +26,10 @@ describe('Field parts wear the field ARIA contract', () => {
 
 		expect(root.getAttribute('role')).toBe('group');
 		expect(root.getAttribute('aria-labelledby')).toBe(label.id);
-		expect(root.getAttribute('aria-describedby')).toBe(description.id);
+		// The group is named, not described: the helper text belongs to the control alone, so a
+		// screen reader entering the group does not read it twice.
+		expect(root.hasAttribute('aria-describedby')).toBe(false);
+		expect(root.hasAttribute('aria-invalid')).toBe(false);
 		expect(control.getAttribute('aria-labelledby')).toBe(label.id);
 		expect(control.getAttribute('aria-describedby')).toBe(description.id);
 		expect(label.getAttribute('for')).toBe(control.id);

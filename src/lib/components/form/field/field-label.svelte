@@ -16,6 +16,7 @@
 		state: bond,
 		as: () => props.as,
 		base: () => props.base,
+		layer: () => bond.props.presets?.label,
 		attrs: () => ({ id, for: bond.controlId })
 	});
 	// Bound once, in the script: `{@render leaf(...)}` with a plain identifier compiles to a direct

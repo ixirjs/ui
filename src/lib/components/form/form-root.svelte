@@ -2,7 +2,7 @@
 	import { untrack } from 'svelte';
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import type { Base } from '$ixirjs/ui/authoring';
-	import { isPromise } from '$ixirjs/ui/capability/models/validation.svelte';
+	import { isPromise } from '$ixirjs/ui/capability';
 	import { FormBond, FormContext } from './bond.svelte';
 	import type { FormRootProps } from './types';
 
@@ -18,6 +18,7 @@
 		onvalidate = undefined,
 		onsubmit = undefined,
 		factory = undefined,
+		presets = undefined,
 		children = undefined,
 		...restProps
 	}: FormRootProps = $props();
@@ -83,6 +84,7 @@
 		as: 'form',
 		base: () => (restProps as { base?: Base }).base,
 		state: bond,
+		layer: () => presets?.root,
 		attrs: () => ({ onsubmit: handleSubmit })
 	});
 	// Bound once, in the script: `{@render leaf(...)}` with a plain identifier compiles to a direct

@@ -12,6 +12,7 @@
 <script lang="ts">
 	import { useControl, INPUT_DISABLED_CLASS } from './shared';
 	import { cn } from '$ixirjs/ui/utils';
+	import { label } from './labels';
 	import type { InputChangeReason, InputPinControlProps } from './types';
 
 	let {
@@ -22,7 +23,8 @@
 		type = 'numeric',
 		groupSize = undefined,
 		placeholder = '·',
-		ariaLabel = 'One-time password',
+		ariaLabel = undefined,
+		labels = undefined,
 		disabled = false,
 		readonly = false,
 		// manifest key keeps the pre-rename name so existing presets stay valid
@@ -50,6 +52,36 @@
 
 	const cells = $derived(Array.from({ length }, (_, i) => value?.[i] ?? ''));
 	const isFull = $derived(value.length >= length);
+
+	// The field's identity and a11y belong on the real <input>, not the wrapper span: an `id` a
+	// `<label for>` names, and every `aria-*` (Field.Control's labelledby/describedby/invalid) plus
+	// `required` and the `onblur` that marks a field touched. Everything else stays on the span.
+	const split = $derived.by(() => {
+		const field: Record<string, unknown> = {};
+		const wrapper: Record<string, unknown> = {};
+		for (const [key, value] of Object.entries(control.attrs)) {
+			const toField =
+				key === 'id' || key === 'required' || key === 'onblur' || key.startsWith('aria-');
+			(toField ? field : wrapper)[key] = value;
+		}
+		return { field, wrapper };
+	});
+	// A `<label for>` pointing at the input: only the DOM knows, so this is checked after mount (the
+	// server keeps the default; the client drops it once it sees the label). Re-read when `id` moves.
+	let hasLabelElement = $state(false);
+	$effect(() => {
+		void split.field.id;
+		hasLabelElement = (inputEl?.labels?.length ?? 0) > 0;
+	});
+	// Only when nothing else names the field: an explicit `ariaLabel`, else the English default
+	// unless a label is already associated (`aria-labelledby`, a `<label for>`) or the consumer
+	// passed `aria-label`.
+	const accessibleName = $derived(
+		ariaLabel ??
+			(split.field['aria-labelledby'] || split.field['aria-label'] || hasLabelElement
+				? undefined
+				: label(labels, 'oneTimePassword'))
+	);
 
 	// Tracks previous full state so oncomplete fires only once per fill.
 	let wasFull = false;
@@ -123,7 +155,7 @@
 		disabled && INPUT_DISABLED_CLASS,
 		control.class
 	)}
-	{...control.attrs}
+	{...split.wrapper}
 >
 	<!--
 	  The field itself. Transparent rather than hidden: a display:none or zero-size input is skipped
@@ -140,7 +172,7 @@
 		{value}
 		{disabled}
 		{readonly}
-		aria-label={ariaLabel}
+		aria-label={accessibleName}
 		class="absolute inset-0 z-10 h-full w-full bg-transparent text-center font-mono tracking-[1em] text-transparent caret-transparent outline-none"
 		oninput={handleInput}
 		{onchange}
@@ -148,7 +180,11 @@
 			isFocused = true;
 			syncSelection();
 		}}
-		onblur={() => (isFocused = false)}
+		{...split.field}
+		onblur={(event) => {
+			isFocused = false;
+			(split.field.onblur as ((event: FocusEvent) => void) | undefined)?.(event);
+		}}
 		onkeyup={syncSelection}
 		onpointerup={syncSelection}
 		onselect={syncSelection}

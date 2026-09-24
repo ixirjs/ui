@@ -2,10 +2,26 @@ import type { Snippet } from 'svelte';
 import type { EventHandler, HTMLAttributes } from 'svelte/elements';
 import type { RenderProps, Base, HtmlElementTagName } from '$ixirjs/ui/authoring';
 import type { Factory, Override, StateChangeCallback } from '$ixirjs/ui/types';
-import type { ValidationError } from '$ixirjs/ui/capability/models/validation.svelte';
+import type { ValidationError } from '$ixirjs/ui/capability';
 import type { ErrorRecord, StandardSchemaV1, ValidationSource } from '$ixirjs/ui/validation';
 import type { FormBond, ValidationMode } from './bond.svelte';
 import type { FieldBond, FieldStateProps } from './field/bond.svelte';
+import type { BondPresetLayers } from '$ixirjs/ui/authoring';
+import type { PresetLike } from '$ixirjs/ui/preset';
+
+/** Per-instance presentation layer for a Form root. */
+export interface FormPresets extends BondPresetLayers {
+	root?: PresetLike;
+}
+
+/** Per-instance presentation layers for a Field root and its parts. */
+export interface FieldPresets extends BondPresetLayers {
+	root?: PresetLike;
+	label?: PresetLike;
+	control?: PresetLike;
+	helperText?: PresetLike;
+	error?: PresetLike;
+}
 
 type SnippetProps = Record<string, unknown>;
 
@@ -62,6 +78,8 @@ interface FormCommonProps {
 	 * reach already holds this submit's errors.
 	 */
 	onsubmit?: EventHandler<SubmitEvent, HTMLFormElement> | null;
+	/** Per-instance presentation override for the rendered `<form>`. */
+	presets?: FormPresets | undefined;
 	/** Preset key to resolve presentation from. Defaults to this part’s own key. */
 	preset?: RenderProps<'form'>['preset'];
 }
@@ -112,6 +130,8 @@ export interface FieldRootProps<
 	extend?: Record<string, unknown>;
 	/** Replaces the Bond constructor, so a family can be extended or fused. */
 	factory?: ((props: FieldStateProps) => FieldBond) | Factory<FieldBond>;
+	/** Per-instance presentation overrides, one layer per part. */
+	presets?: FieldPresets | undefined;
 }
 
 export interface FieldLabelProps<

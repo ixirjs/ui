@@ -12,8 +12,7 @@
 	const ID = $props.id();
 	const radioGroupBond = RadioGroupContext.get() as RadioGroupBond<T> | undefined;
 
-	// `children` is taken out and not rendered: the label's content was always the control and the
-	// indicator, and consumer children never reached the DOM.
+	// `aria-*` naming props go to the input — the focusable control — not to the wrapping label.
 	let {
 		class: klass = '',
 		value = $bindable(undefined),
@@ -27,7 +26,10 @@
 		oninput = undefined,
 		oncheckedchange = undefined,
 		checkedContent = undefined,
-		children: _children = undefined,
+		children = undefined,
+		'aria-label': ariaLabel = undefined,
+		'aria-labelledby': ariaLabelledby = undefined,
+		'aria-describedby': ariaDescribedby = undefined,
 		...restProps
 	}: RadioProps<T> = $props();
 
@@ -58,14 +60,39 @@
 	};
 
 	// Registered at init — document order — and released on teardown; the handle reads `value` live.
+	// In a group the input holds a roving tabindex: one tab stop per group, as a named native group
+	// has, whether or not the consumer gives it a `name`.
+	const handle = {
+		get value() {
+			return value;
+		},
+		get isDisabled() {
+			return isDisabled;
+		},
+		notify: notifyChecked
+	};
 	if (radioGroupBond) {
-		const detach = radioGroupBond.attachItem({
-			get value() {
-				return value;
-			},
-			notify: notifyChecked
-		});
+		const detach = radioGroupBond.attachItem(handle);
 		$effect(() => detach);
+	}
+	const tabindex = () => (radioGroupBond ? (radioGroupBond.isTabStop(handle) ? 0 : -1) : undefined);
+	// The checked, enabled radio holds the tab stop; a disabled or unmounted one leaves it to the first.
+	$effect.pre(() => {
+		if (radioGroupBond && isChecked && !isDisabled) return radioGroupBond.hold(handle);
+	});
+
+	// Without a name, radios are not one native group: `required` on each would make every radio
+	// its own group (and Chromium validates no unnamed radio at all). So an unnamed required group
+	// puts `required` on its tab stop alone — the checked radio, else the first enabled — and
+	// reports the missing choice itself. A named group keeps native behaviour.
+	const inputName = $derived(_name ?? name);
+	const unnamedGroup = $derived(radioGroupBond !== undefined && isRequired && !inputName);
+	const requiredAttr = () => (unnamedGroup ? radioGroupBond!.isTabStop(handle) : isRequired);
+	const VALUE_MISSING = 'Please select one of these options.';
+	// An attachment re-runs when what it reads changes; only the stop of such a group reads `isHeld`.
+	function validity(input: HTMLInputElement) {
+		const missing = unnamedGroup && requiredAttr() && !radioGroupBond!.isHeld;
+		input.setCustomValidity(missing ? VALUE_MISSING : '');
 	}
 
 	let hasStandaloneInitialized = false;
@@ -100,6 +127,17 @@
 		if (Object.is(group, value)) return false;
 		group = value;
 		return true;
+	}
+
+	// A radio has no native `readonly`: cancel the activation instead. `preventDefault` on the click
+	// reverts the check before any `input`/`change` fires; arrow keys move the checked radio within
+	// a named group, so they are stopped too.
+	function handleClick(event: MouseEvent) {
+		if (isReadonly) event.preventDefault();
+	}
+
+	function handleKeydown(event: KeyboardEvent) {
+		if (isReadonly && event.key.startsWith('Arrow')) event.preventDefault();
 	}
 
 	function handleInput(event: Event) {
@@ -153,7 +191,23 @@
 	const indicator = Kernel.render(indicatorEl);
 </script>
 
-<label {...el.attrs}>
+<!-- The indicator is a 16px box, so text cannot live inside it: with children, an outer label rows
+the box and the text (clicking the text still selects — the input stays inside the label). Without
+children the box is the label itself, as it always was. -->
+{@render (children ? labelled : bare)()}
+
+{#snippet bare()}
+	<label {...el.attrs}>{@render box()}</label>
+{/snippet}
+
+{#snippet labelled()}
+	<label class="inline-flex cursor-pointer items-center gap-2">
+		<span {...el.attrs}>{@render box()}</span>
+		{@render children?.({})}
+	</label>
+{/snippet}
+
+{#snippet box()}
 	<div
 		class="border-border stack-item pointer-events-none flex size-full"
 		data-value="control"
@@ -168,14 +222,21 @@
 			{value}
 			class="pointer-events-auto size-0 opacity-0"
 			type="radio"
-			name={_name ?? name}
+			name={inputName}
 			disabled={isDisabled}
-			required={isRequired}
+			required={requiredAttr()}
 			readonly={isReadonly}
+			tabindex={tabindex()}
+			aria-label={ariaLabel}
+			aria-labelledby={ariaLabelledby}
+			aria-describedby={ariaDescribedby}
+			onclick={handleClick}
+			onkeydown={handleKeydown}
 			onchange={handleChange}
 			oninput={handleInput}
+			{@attach validity}
 		/>
 	</div>
 
 	{@render (isChecked ? indicator : undefined)?.(indicatorEl)}
-</label>
+{/snippet}

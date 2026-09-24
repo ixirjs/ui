@@ -6,6 +6,7 @@
 	import type { StateChangeContext } from '$ixirjs/ui/types';
 	import type { InputColorControlProps } from './types';
 	import type { InputChangeReason } from '../types';
+	import { label } from '../labels';
 	import type { ColorFormat, ChannelValues, ChannelDef } from './types';
 	import Segment from './segment.svelte';
 	import { FORMAT_DEFS, parseColor, buildColor, detectFormat } from './shared';
@@ -20,6 +21,7 @@
 		disabled = false,
 		readonly = false,
 		preset: presetKey = 'input.color',
+		labels = undefined,
 		onchange = undefined,
 		oninput = undefined,
 		onvaluechange = undefined,
@@ -96,7 +98,7 @@
 		control.class
 	)}
 	role="group"
-	aria-label="Color"
+	aria-label={label(labels, 'color')}
 	{...control.attrs}
 >
 	<!-- Empty value falls back to the plain text field, so the control is typeable from scratch

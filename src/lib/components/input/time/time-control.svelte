@@ -7,6 +7,7 @@
 	import { createParsedValue } from '../parsed-value.svelte';
 	import type { InputTimeControlProps } from '../types';
 	import Segment from './segment.svelte';
+	import { label } from '../labels';
 	import {
 		parseTimeString,
 		buildTimeValue,
@@ -30,6 +31,7 @@
 		disabled = false,
 		readonly = false,
 		preset: presetKey = 'input.time',
+		labels = undefined,
 		onchange = undefined,
 		oninput = undefined,
 		onvaluechange = undefined,
@@ -189,7 +191,7 @@
 		control.class
 	)}
 	role="group"
-	aria-label="Time"
+	aria-label={label(labels, 'time')}
 	{...control.attrs}
 	onpaste={handlePaste}
 	{oninput}
@@ -202,6 +204,7 @@
 		max={hourFormat === 12 ? 12 : 23}
 		digits={2}
 		placeholder="HH"
+		label={label(labels, 'hours')}
 		{disabled}
 		{readonly}
 		onvaluechange={handleHoursChange}
@@ -217,6 +220,7 @@
 		max={59}
 		digits={2}
 		placeholder="MM"
+		label={label(labels, 'minutes')}
 		{disabled}
 		{readonly}
 		onvaluechange={emitPart('mm')}
@@ -248,6 +252,7 @@
 		max={59}
 		digits={2}
 		placeholder="SS"
+		label={label(labels, 'seconds')}
 		{disabled}
 		{readonly}
 		onvaluechange={emitPart('ss')}
@@ -268,7 +273,7 @@
 	<span
 		role="spinbutton"
 		tabindex={disabled ? -1 : 0}
-		aria-label="AM/PM"
+		aria-label={label(labels, 'period')}
 		aria-valuenow={p === 'AM' ? 0 : 1}
 		aria-valuemin={0}
 		aria-valuemax={1}

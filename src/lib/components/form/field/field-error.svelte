@@ -11,9 +11,9 @@
 	}: FieldErrorProps = $props();
 	const bond = FieldContext.getOrThrow('<Field.Error /> must be used within a <Field.Root />');
 
-	// The error's id, written here so the control (`aria-errormessage`) and the root
-	// (`aria-describedby`) can name it. Both read it only while the field is invalid — which is
-	// exactly when this element renders — so the reference never dangles.
+	// The error's id, written here so the control (`aria-errormessage`, `aria-describedby`) can name
+	// it. It reads it only while the field is invalid — which is exactly when this element renders —
+	// so the reference never dangles.
 	const id = Kernel.id(bond.id, 'field-error');
 	bond.errorId = id;
 
@@ -23,6 +23,7 @@
 		state: bond,
 		as: () => as,
 		base: () => base,
+		layer: () => bond.props.presets?.error,
 		// `role="alert"` is safe here because the element renders only while invalid, so the
 		// announcement fires when the error appears, not on mount.
 		attrs: () => ({

@@ -1,6 +1,6 @@
 import type { StateChangeCallback } from '$ixirjs/ui/types';
 import type { InputBond } from '../bond.svelte';
-import type { ControlPropsBase } from '../types';
+import type { ControlPropsBase, InputLabels } from '../types';
 export type ColorFormat =
 	| 'named'
 	| 'hex'
@@ -83,6 +83,8 @@ export interface InputColorControlOwnProps {
 	 * @default false
 	 */
 	alpha?: boolean;
+	/** Overrides for the control's accessible text; missing keys keep their English default. */
+	labels?: Partial<InputLabels> | undefined;
 	// Fired after the color value has committed.
 	/** Semantic color value callback with event, bond, and reason context. */
 	onvaluechange?: StateChangeCallback<string, InputBond>;

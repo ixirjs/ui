@@ -13,6 +13,8 @@ export interface SegmentProps {
 	digits?: number;
 	/** Hint text shown while the field is empty. */
 	placeholder?: string;
+	/** Accessible name of the segment (Month, Hours, …). Falls back to `placeholder`. */
+	label?: string;
 	/** Disables the control: it stops responding and is removed from the tab order. */
 	disabled?: boolean;
 	/** Renders the current value but blocks editing. Unlike `disabled`, it stays focusable. */

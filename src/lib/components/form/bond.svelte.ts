@@ -12,7 +12,7 @@ import {
 	type ValidationError,
 	type ValidationModel,
 	type ValidationResult
-} from '$ixirjs/ui/capability/models/validation.svelte';
+} from '$ixirjs/ui/capability';
 import {
 	errorsForPath,
 	flattenErrorRecord,

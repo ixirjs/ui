@@ -30,10 +30,11 @@
 		onfocus,
 		onclick = undefined,
 		presets = undefined,
+		'aria-label': ariaLabel = undefined,
+		'aria-labelledby': ariaLabelledby = undefined,
+		'aria-describedby': ariaDescribedby = undefined,
 		...restProps
 	}: CheckboxProps = $props();
-
-	let checkboxElement: HTMLInputElement | undefined = $state();
 
 	const isChecked = $derived(checked === true);
 	const isIndeterminate = $derived(indeterminate === true);
@@ -61,29 +62,10 @@
 		}
 	}
 
-	function handleClick(event: MouseEvent) {
-		if (disabled) return;
-
-		// Click forwarded by the native input (e.g. clicking surrounding <label> text); the input event owns the commit.
-		if (event.target === checkboxElement) {
-			return;
-		}
-
-		onclick?.(event);
-
-		if (event.defaultPrevented) {
-			return;
-		}
-
-		// Delegate the state transition to the native input so oninput/onchange receive real DOM events.
-		// Prevent the ancestor label's default forwarding from toggling the input a second time.
-		event.preventDefault();
-		checkboxElement?.click();
-	}
-
-	// The root used to mount `Input.Root`; it renders that element itself now — same classes, same
-	// `input-root-<seed>` id — and dispatches for the consumer's `as` and transitions. State classes
-	// ride the consumer layer's `class` (Kernel's own-attrs `class` is not merged).
+	// The native input is the control: focusable, named by `<label for>` / the `aria-*` props, and
+	// toggled by Space natively. It covers the root, transparent, so a click anywhere on the box lands
+	// on it; the root is decoration and carries the state as `data-checked` for styling. State classes
+	// ride the consumer layer's `class` so they keep landing after the preset, as they always have.
 	const el = Kernel.element(
 		() => ({
 			class: [
@@ -100,9 +82,7 @@
 				'text-foreground bg-input relative flex h-10 w-auto items-center overflow-hidden rounded-md border',
 			attrs: () => ({
 				id: Kernel.id(ID, 'input-root'),
-				role: 'checkbox',
-				'aria-checked': isIndeterminate ? 'mixed' : isChecked,
-				onclick: handleClick
+				'data-checked': isIndeterminate ? 'mixed' : isChecked
 			}),
 			as: () => as ?? 'div',
 			motion: () =>
@@ -139,7 +119,6 @@
 
 {#snippet body()}
 	<input
-		bind:this={checkboxElement}
 		bind:checked
 		bind:group
 		bind:indeterminate
@@ -148,13 +127,15 @@
 		{name}
 		{disabled}
 		type="checkbox"
-		class="checkbox-input pointer-events-none"
+		class="checkbox-input absolute inset-0 m-0 size-full cursor-pointer appearance-none opacity-0 disabled:cursor-not-allowed"
+		aria-label={ariaLabel}
+		aria-labelledby={ariaLabelledby}
+		aria-describedby={ariaDescribedby}
+		{onclick}
 		onchange={handleChange}
 		oninput={handleInput}
 		{onblur}
 		{onfocus}
-		hidden
-		tabindex="-1"
 	/>
 
 	{@render overlayContent?.()}

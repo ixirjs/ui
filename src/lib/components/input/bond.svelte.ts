@@ -8,8 +8,9 @@
  * `$state` field at the control's init (`useControl`'s `type` option).
  */
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-import { createInput, type InputModel } from '$ixirjs/ui/capability/models/input.svelte';
+import { createInput, type InputModel } from '$ixirjs/ui/capability';
 import { SvelteDate } from 'svelte/reactivity';
+import type { InputPresets } from './types';
 
 export type InputStateProps = {
 	id?: string;
@@ -19,6 +20,8 @@ export type InputStateProps = {
 	files?: File[] | undefined;
 	checked?: boolean | undefined;
 	group?: unknown[];
+	/** Per-instance presentation layers for the root and its non-control parts. */
+	readonly presets?: InputPresets | undefined;
 };
 
 // Input types whose value the bond coerces to Date; the element type disambiguates ambiguous strings.

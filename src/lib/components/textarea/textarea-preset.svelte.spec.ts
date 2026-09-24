@@ -12,4 +12,17 @@ describe('textarea presentation seam', () => {
 		expect(textarea?.className).not.toContain('$preset');
 		expect(textarea).not.toHaveAttribute('preset');
 	});
+
+	// `textarea` still styles the input (a theme written before `textarea.input` existed renders as
+	// it did); `textarea.input` layers on the input alone.
+	it('layers textarea.input over the textarea base on the input only', () => {
+		render(TextareaPresetProbe);
+
+		const root = document.querySelector('[data-testid="root"]')!;
+		const textarea = document.querySelector('[data-testid="textarea"]')!;
+		expect(textarea.className).toContain('textarea-theme');
+		expect(textarea.className).toContain('textarea-input-theme');
+		expect(root.className).toContain('textarea-theme');
+		expect(root.className).not.toContain('textarea-input-theme');
+	});
 });

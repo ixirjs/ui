@@ -1,5 +1,5 @@
 import { onDestroy } from 'svelte';
-import type { ValidationError } from '$ixirjs/ui/capability/models/validation.svelte';
+import type { ValidationError } from '$ixirjs/ui/capability';
 import { flattenErrorRecord, type ErrorRecord, type ValidationSource } from '$ixirjs/ui/validation';
 
 /**

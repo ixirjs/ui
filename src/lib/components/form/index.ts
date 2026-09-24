@@ -24,7 +24,4 @@ export {
 	type StandardSchemaV1,
 	type ValidationSource
 } from '$ixirjs/ui/validation';
-export type {
-	ValidationError,
-	ValidationResult
-} from '$ixirjs/ui/capability/models/validation.svelte';
+export type { ValidationError, ValidationResult } from '$ixirjs/ui/capability';

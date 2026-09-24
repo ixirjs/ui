@@ -8,19 +8,20 @@
  */
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 import {
+	createStatus,
 	createValidation,
 	isPromise,
 	type ValidationError,
 	type ValidationModel,
 	type ValidationResult
-} from '$ixirjs/ui/capability/models/validation.svelte';
-import { createStatus } from '$ixirjs/ui/capability/models/status.svelte';
+} from '$ixirjs/ui/capability';
 import { standardSchemaSource, type StandardSchemaV1 } from '$ixirjs/ui/validation';
 import {
 	FormContext,
 	type FormBond,
 	type ValidationMode
 } from '$ixirjs/ui/components/form/bond.svelte';
+import type { FieldPresets } from '$ixirjs/ui/components/form/types';
 
 export type { ValidationError, ValidationResult };
 
@@ -45,6 +46,8 @@ export type FieldStateProps<
 	/** Overrides the form's trigger mode for this field. */
 	mode?: ValidationMode | undefined;
 	onvalidation?: ((result: ValidationResult<Value>) => void) | undefined;
+	/** Per-instance presentation layers, one per part. */
+	presets?: FieldPresets | undefined;
 	extend: Extension;
 };
 

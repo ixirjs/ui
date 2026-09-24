@@ -18,6 +18,7 @@
 		mode = undefined,
 		extend = {},
 		factory = undefined,
+		presets = undefined,
 		children = undefined,
 		...restProps
 	}: FieldRootProps = $props();
@@ -86,6 +87,9 @@
 		},
 		get extend() {
 			return extend;
+		},
+		get presets() {
+			return presets;
 		}
 	};
 	// `factory` is read once, at init, by design.
@@ -106,20 +110,12 @@
 		state: bond,
 		as: () => as,
 		base: () => base,
+		layer: () => presets?.root,
 		// Bond state is not markup: only these select preset variants, and none reach the DOM.
 		variantProps: () => ({ disabled, readonly, required }),
-		attrs: () => {
-			const hasErrors = bond.isInvalid;
-			return {
-				id: bond.rootId,
-				role: 'group',
-				'aria-labelledby': bond.labelId,
-				// Prefer the error message when there is one, but fall back to the helper text: a field
-				// with errors and no `Field.Error` rendered still has something to describe it.
-				'aria-describedby': hasErrors ? (bond.errorId ?? bond.descriptionId) : bond.descriptionId,
-				'aria-invalid': `${hasErrors}`
-			};
-		}
+		// The group is named by the label; the description and the error state belong to the control
+		// alone, so a screen reader entering the group does not read the helper text twice.
+		attrs: () => ({ id: bond.rootId, role: 'group', 'aria-labelledby': bond.labelId })
 	});
 	// Bound once, in the script: `{@render leaf(...)}` with a plain identifier compiles to a direct
 	// call on both platforms — no snippet block, no hydration anchor.

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useControl, INPUT_FIELD_CLASS } from './shared';
+	import { label } from './labels';
 	import type { InputPasswordControlProps } from './types';
 
 	let {
@@ -10,6 +11,7 @@
 		disabled = false,
 		readonly = false,
 		toggleContent = undefined,
+		labels = undefined,
 		preset: presetKey = 'input.password',
 		onchange = undefined,
 		oninput = undefined,
@@ -58,7 +60,7 @@
 		type="button"
 		onclick={opts.toggle}
 		disabled={opts.disabled}
-		aria-label={opts.visible ? 'Hide password' : 'Show password'}
+		aria-label={label(labels, opts.visible ? 'hidePassword' : 'showPassword')}
 		class="input-password-toggle text-muted-foreground hover:text-foreground disabled:text-muted-foreground/50 flex h-full w-8 shrink-0 cursor-pointer items-center justify-center transition-colors disabled:cursor-not-allowed"
 	>
 		{@render (opts.visible ? eyeOffIcon : eyeIcon)()}
