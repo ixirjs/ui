@@ -46,6 +46,12 @@
 
 		bond.stageOpenChange({ event: ev, reason: 'context-menu' });
 		bond.open();
+		// Focus lands on the first item (roving tabindex), as it does for a menu button. Re-opened at
+		// a new spot the content is already mounted and will not focus it, so move focus here too.
+		if (bond.isOpen) {
+			bond.roving.first();
+			bond.roving.activeItem?.element?.focus();
+		}
 	}
 </script>
 

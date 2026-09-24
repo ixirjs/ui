@@ -58,7 +58,9 @@ describe('Select over a data-backed option source, windowed with createVirtual',
 		box.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
 		await settleLayout();
 
-		const active = box.getAttribute('aria-activedescendant');
+		// The select-only combobox (the trigger, which keeps focus) names the option, not the listbox.
+		const combobox = document.querySelector<HTMLElement>('[role="combobox"]')!;
+		const active = combobox.getAttribute('aria-activedescendant');
 		expect(active).toBeTruthy();
 		// The retained-pin rule exists so this lookup cannot come back null.
 		expect(document.getElementById(active!)).toBeInstanceOf(HTMLElement);

@@ -51,6 +51,8 @@
 			const isButton = as === 'button';
 			const attrs: Record<string, unknown> = {
 				id,
+				// The fallback is an icon alone, so it names itself; a consumer's label still wins.
+				'aria-label': children ? undefined : 'Close',
 				type: isButton ? 'button' : undefined,
 				role: isButton ? undefined : 'button',
 				tabindex: isButton ? undefined : 0,
@@ -79,7 +81,7 @@
 {/snippet}
 
 {#snippet fallback()}
-	<Icon>
+	<Icon aria-hidden="true">
 		<Close />
 	</Icon>
 {/snippet}

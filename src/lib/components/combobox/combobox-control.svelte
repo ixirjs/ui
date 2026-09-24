@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
+	import { layerOver } from '$ixirjs/ui/components/internal/preset-layer';
 	import type { PresetKey } from '$ixirjs/ui/preset';
 	import { Input } from '$ixirjs/ui/components/input';
 	import { ComboboxContext } from './bond.svelte';
@@ -12,6 +13,7 @@
 		value = $bindable(),
 		class: klass = '',
 		preset = undefined,
+		presetLayer = undefined,
 		...restProps
 	}: ComboboxControlProps = $props();
 
@@ -59,7 +61,7 @@
 	}
 	class={['border-border flex-1 py-1', '$preset', klass]}
 	preset={preset ?? (`${bond.name}.control` as PresetKey)}
-	presetLayer={bond.props.presets?.control}
+	presetLayer={layerOver(bond.props.presets?.control, presetLayer)}
 	{...controlAttrs}
 	{oninput}
 	{onkeydown}

@@ -1,13 +1,18 @@
 <script lang="ts">
 	import * as Combobox from '$ixirjs/ui/components/combobox/atoms';
 
-	let { multiple = false, values = $bindable([]) }: { multiple?: boolean; values?: string[] } =
-		$props();
-
-	const items = [
-		{ value: 'rust', label: 'Rust' },
-		{ value: 'go', label: 'Go' }
-	];
+	let {
+		multiple = false,
+		values = $bindable([]),
+		items = [
+			{ value: 'rust', label: 'Rust' },
+			{ value: 'go', label: 'Go' }
+		]
+	}: {
+		multiple?: boolean;
+		values?: string[];
+		items?: { value: string; label: string }[];
+	} = $props();
 </script>
 
 <!-- Items are rendered directly under Root (no popover Content) so the test exercises the

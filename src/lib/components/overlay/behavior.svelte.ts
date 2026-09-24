@@ -62,7 +62,13 @@ export type HoverTriggerOptions = {
 	closeDelay?: number;
 };
 
-/** Open on pointer-enter/focusin (with delay), close on pointer-leave/focusout. Init-time: owns its timers. */
+/**
+ * Open on pointer-enter/focusin (with delay), close on pointer-leave/focusout. Init-time: owns its timers.
+ *
+ * @deprecated No library caller. Hover popups run on `PopupBond` with the `tooltip` profile
+ * (`trigger: 'hover'`, `components/overlay/popup/profiles.ts`); `Tooltip.Trigger` owns its delays.
+ * Kept for API compatibility (ADR 0011).
+ */
 export function hoverTrigger(o: Overlay, opts: HoverTriggerOptions = {}) {
 	const { openDelay = 200, closeDelay = 150 } = opts;
 	let openT: ReturnType<typeof setTimeout> | undefined;
@@ -93,7 +99,13 @@ export function hoverTrigger(o: Overlay, opts: HoverTriggerOptions = {}) {
 	};
 }
 
-/** Opens on right-click. */
+/**
+ * Opens on right-click.
+ *
+ * @deprecated No library caller. Context menus run on `PopupBond` with the `context-menu` profile
+ * (`trigger: 'context-menu'`, `components/overlay/popup/profiles.ts`); `ContextMenu.Trigger` owns
+ * the handler. Kept for API compatibility (ADR 0011).
+ */
 export function contextMenuTrigger(o: Overlay) {
 	return {
 		oncontextmenu: (event: MouseEvent) => {
@@ -114,7 +126,12 @@ export const closeOnEscape: EscapeHandler = (o, event) => {
 	o.close();
 };
 
-/** Escape is still prevented but the overlay stays open. */
+/**
+ * Escape is still prevented but the overlay stays open.
+ *
+ * @deprecated No library caller. Popup families handle Escape through `PopupBond.onEscape`
+ * (`components/overlay/popup/bond.svelte.ts`). Kept for API compatibility (ADR 0011).
+ */
 export const ignoreEscape: EscapeHandler = () => {};
 
 /**

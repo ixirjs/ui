@@ -1,6 +1,7 @@
 <script lang="ts" generics="E extends HtmlElementTagName = 'div', B extends Base = Base">
 	import { untrack } from 'svelte';
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
+	import { layerOver } from '$ixirjs/ui/components/internal/preset-layer';
 	import type { PresetModuleName } from '$ixirjs/ui/preset';
 	import type { Base, BasePropsOf, HtmlElementTagName } from '$ixirjs/ui/authoring';
 	import { PortalHost } from '$ixirjs/ui/components/portal/instance';
@@ -12,6 +13,7 @@
 	let {
 		class: klass = '',
 		preset = undefined,
+		presetLayer = undefined,
 		children = undefined,
 		...restProps
 	}: DialogContentProps<E, B> & BasePropsOf<B> = $props();
@@ -41,7 +43,7 @@
 		klass
 	]}
 	preset={preset ?? (`${bond.name}.content` as PresetModuleName)}
-	presetLayer={bond.props.presets?.content}
+	presetLayer={layerOver(bond.props.presets?.content, presetLayer)}
 	{defaults}
 	elementId={id}
 	id={`${id}-portal`}

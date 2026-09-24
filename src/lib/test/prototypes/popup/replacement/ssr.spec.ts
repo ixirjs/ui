@@ -7,7 +7,9 @@ describe('complete shared-renderer SSR parity', () => {
 		expect(rendered).toHaveLength(8);
 		for (const sample of rendered) {
 			expect(sample.candidate, sample.name).toEqual(sample.reference);
-			expect(sample.candidate.body, sample.name).toContain('aria-');
+			// A tooltip trigger carries no popup ARIA; its `aria-describedby` names the content,
+			// which a portal renders only on the client.
+			if (sample.name !== 'tooltip') expect(sample.candidate.body, sample.name).toContain('aria-');
 		}
 	});
 });

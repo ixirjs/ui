@@ -2,7 +2,11 @@
 	import { untrack } from 'svelte';
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import type { PresetModuleName } from '$ixirjs/ui/preset';
-	import { LIST_ITEM_AS, LIST_ITEM_CLASS } from '$ixirjs/ui/components/list/item-class';
+	import {
+		LIST_ITEM_AS,
+		LIST_ITEM_CLASS,
+		declaresMotion
+	} from '$ixirjs/ui/components/list/item-class';
 	import { SelectContext } from '$ixirjs/ui/components/select/bond.svelte';
 	import { selectItem } from '$ixirjs/ui/components/overlay/popup/item';
 	import type { SelectItemProps } from './types';
@@ -37,20 +41,8 @@
 		select
 	);
 
-	// `onmount`/`ondestroy` and the motion props are Kernel-owned and need the motion rune. Declaring
-	// it unconditionally would put EVERY item on the motion leaf, so the question is asked once, at
-	// init, and only an item that actually declares one pays for it.
-	const declaresMotion = untrack(() =>
-		Boolean(
-			restProps.onmount ??
-			restProps.ondestroy ??
-			restProps.animate ??
-			restProps.enter ??
-			restProps.exit ??
-			restProps.initial ??
-			restProps.motion
-		)
-	);
+	// Asked once, at init: only an item that declares motion pays for the motion leaf.
+	const withMotion = untrack(() => declaresMotion(restProps));
 
 	// Registered by VALUE, at init, so membership follows document order.
 	const key = untrack(() => value);
@@ -71,7 +63,7 @@
 		state: select,
 		as: () => as,
 		layer: () => select.props.presets?.item,
-		...(declaresMotion ? { motion: () => restProps.motion as never } : {}),
+		...(withMotion ? { motion: () => restProps.motion as never } : {}),
 		attrs: () => {
 			const isSelected = item.isSelected;
 			return {

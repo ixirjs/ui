@@ -1,8 +1,14 @@
 <script lang="ts">
 	import { PopupBond } from '$ixirjs/ui/components/overlay/popup/bond.svelte';
 	import { OverlayContext } from '$ixirjs/ui/components/overlay/model.svelte';
-	import { useOutsidePress, usePositioned } from '$ixirjs/ui/components/overlay/behavior.svelte';
+	import { on } from 'svelte/events';
+	import {
+		escapeKeydown,
+		useEscapeStack,
+		useOutsidePress
+	} from '$ixirjs/ui/components/overlay/behavior.svelte';
 	import { PopoverContext, type PopoverBondBase } from '$ixirjs/ui/components/popover/bond.svelte';
+	import { createTooltipHover, TooltipHoverContext } from './hover.svelte';
 	import type { TooltipRootProps } from './types';
 
 	// The nearest overlay host: an owning overlay gates this popover's open state.
@@ -61,7 +67,16 @@
 		open = next;
 		onopenchange?.(next, context);
 	});
-	usePositioned(bond);
+	// Not `usePositioned`: a tooltip never takes focus, so it neither moves focus in on open nor
+	// hands it back to the trigger on close — a hover-close would otherwise steal focus.
+	useEscapeStack(bond);
+	// Dismissible without moving the pointer or focus (WCAG 1.4.13): Escape anywhere while open.
+	const escape = escapeKeydown(bond);
+	$effect(() => {
+		if (bond.isOpen) return on(window, 'keydown', escape);
+	});
+	const hover = TooltipHoverContext.share(createTooltipHover(bond));
+	$effect(() => hover.clear);
 	useOutsidePress(bond, {
 		event: 'click',
 		onDismiss: (event, o) => (o as PopoverBondBase).onclickoutside?.(event, o as PopoverBondBase)

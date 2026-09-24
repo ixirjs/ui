@@ -28,6 +28,9 @@
 		base = undefined,
 		children,
 		style = undefined,
+		// Surface-owned markers, written in `attrs`: pulled out so a consumer's copy cannot override them.
+		'data-band': _band = undefined,
+		'data-portal': _portal = undefined,
 		...restProps
 	}: PortalSurfaceProps<E, B> = $props();
 
@@ -48,29 +51,34 @@
 		portal: PortalBond;
 		rank: number;
 	};
-	let retainedEnrollment = $state.raw<RankedEnrollment>();
-	const retainsCurrentEnrollment = $derived(
-		retainedEnrollment !== undefined &&
-			retainedEnrollment.owner === owner &&
-			retainedEnrollment.band === band &&
-			retainedEnrollment.portal === targetPortal
-	);
-	$effect(() => {
-		if (liveRank > 0 && owner && !owner.isDisposed && band !== undefined && targetPortal) {
-			retainedEnrollment = { owner, band, portal: targetPortal, rank: liveRank };
-		} else if (
-			retainedEnrollment &&
-			(!retainsCurrentEnrollment || retainedEnrollment.owner.isDisposed)
-		) {
-			retainedEnrollment = undefined;
-		}
-	});
+	// The last live enrollment, remembered by `rank` itself: plain memory, not a signal, so no
+	// effect writes it back after render.
+	let retainedEnrollment: RankedEnrollment | undefined;
 	// Preserve rank only while the same enrollment closes and its exit animation runs — and never
 	// for a disposed owner: a disposed bond keeps reporting its open state, but its elevation must
 	// fall back to the band base once the stack drops it.
-	const rank = $derived(
-		liveRank || (retainsCurrentEnrollment ? (retainedEnrollment?.rank ?? 0) : 0)
-	);
+	const rank = $derived.by(() => {
+		const disposed = owner?.isDisposed === true;
+		if (liveRank > 0) {
+			// `liveRank > 0` implies owner, band and target all resolved.
+			retainedEnrollment = disposed
+				? undefined
+				: { owner: owner!, band: band!, portal: targetPortal!, rank: liveRank };
+			return liveRank;
+		}
+		const kept = retainedEnrollment;
+		if (
+			kept &&
+			!disposed &&
+			kept.owner === owner &&
+			kept.band === band &&
+			kept.portal === targetPortal
+		) {
+			return kept.rank;
+		}
+		retainedEnrollment = undefined;
+		return 0;
+	});
 	const z = $derived(
 		targetPortal && band !== undefined
 			? targetPortal.elevation({ band, relation: order, rank, 'z-index': zIndex })
@@ -87,29 +95,30 @@
 		return portalsBond?.enrollOverlay(owner, band, targetPortal);
 	});
 
-	$effect(() => {
-		if (!DEV) return;
-		if (unresolvedExplicitTarget) {
-			const fallback = targetPortal
-				? ` using fallback portal "${targetPortal.props.id}".`
-				: ' no fallback portal resolved; nothing is ported.';
-			console.warn(
-				`[ixirjs] <PortalSurface${describePortalTarget(portal)}>: explicit portal target did not resolve;${fallback}`
-			);
-			return;
-		}
-		if (!targetElement) {
-			console.warn(
-				`[ixirjs] <PortalSurface${describePortalTarget(portal)}>: no portal sink resolved; nothing is ported.`
-			);
-			return;
-		}
-		if (band === undefined && (order !== undefined || zIndex !== undefined)) {
-			console.warn(
-				`[ixirjs] <PortalSurface${describePortalTarget(portal)}>: \`order\`/\`z-index\` need a \`band\`; both are ignored without one.`
-			);
-		}
-	});
+	// Created only in DEV: an effect may be allocated conditionally at init, so production pays none.
+	if (DEV)
+		$effect(() => {
+			if (unresolvedExplicitTarget) {
+				const fallback = targetPortal
+					? ` using fallback portal "${targetPortal.props.id}".`
+					: ' no fallback portal resolved; nothing is ported.';
+				console.warn(
+					`[ixirjs] <PortalSurface${describePortalTarget(portal)}>: explicit portal target did not resolve;${fallback}`
+				);
+				return;
+			}
+			if (!targetElement) {
+				console.warn(
+					`[ixirjs] <PortalSurface${describePortalTarget(portal)}>: no portal sink resolved; nothing is ported.`
+				);
+				return;
+			}
+			if (band === undefined && (order !== undefined || zIndex !== undefined)) {
+				console.warn(
+					`[ixirjs] <PortalSurface${describePortalTarget(portal)}>: \`order\`/\`z-index\` need a \`band\`; both are ignored without one.`
+				);
+			}
+		});
 
 	function teleport(node: HTMLElement) {
 		return port(node, targetElement);
@@ -120,25 +129,24 @@
 	// re-render the part. See docs/architecture/portal.md §Mounting.
 	const teleportKey = createAttachmentKey();
 
-	// Own attributes after the consumer's: the surface owns its elevation style and band markers.
-	const el = Kernel.element(
-		() => ({
+	// The surface owns its elevation style and band markers: the consumer's `style` is merged into
+	// `surfaceStyle` and its `data-band`/`data-portal` are destructured away, so `attrs` (which sits
+	// before consumer props) still has the last word on all three.
+	const el = Kernel.element(() => restProps, {
+		class: '',
+		as: () => as,
+		base: () => base,
+		// Infra surface with no preset slot — the layer arrives with the outer part's props packet.
+		// A root that hands its props here passes its `presets` slot as `presetLayer`, and its
+		// driver motion as `defaults` (Drawer.Root fades its surface) — the same two PortalHost forwards.
+		layer: () => restProps.presetLayer as PresetLike | undefined,
+		attrs: () => ({
 			[teleportKey]: teleport,
-			...restProps,
 			style: surfaceStyle,
 			'data-band': band,
 			'data-portal': targetPortal?.props.id
-		}),
-		{
-			class: '',
-			as: () => as,
-			base: () => base,
-			// lane-justification: infra surface with no preset slot — layer arrives with the outer part's props packet.
-			// A root that hands its props here passes its `presets` slot as `presetLayer`, and its
-			// driver motion as `defaults` (Drawer.Root fades its surface) — the same two PortalHost forwards.
-			layer: () => restProps.presetLayer as PresetLike | undefined
-		}
-	);
+		})
+	});
 	const leaf = Kernel.render(el);
 </script>
 

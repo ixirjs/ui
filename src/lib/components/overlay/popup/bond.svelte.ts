@@ -439,15 +439,30 @@ export class PopupBond<F extends PopupFamily = PopupFamily> {
 	get allSelections() {
 		const selected = this.selections.map((item) => ({
 			id: item.id,
+			value: item.value,
 			label: item.label,
 			createdAt: item.createdAt,
 			controller: item,
 			unselect: () => this.unselect([item.value])
 		}));
-		return [...selected, ...this.userSelections].sort(
-			(a, b) => a.createdAt.getTime() - b.createdAt.getTime()
+		// Order of selection, not of item mount: a value is stamped the first time it is seen selected,
+		// so controlled initial values keep their array order and free text interleaves by entry.
+		// Plain Map, not reactive — read once by the Selections part, never per item.
+		const all = [...selected, ...this.userSelections];
+		const keys = new Set(all.map((entry) => ('value' in entry ? entry.value : entry.id)));
+		for (const key of this.#selectedOrder.keys())
+			if (!keys.has(key)) this.#selectedOrder.delete(key);
+		for (const key of keys)
+			if (!this.#selectedOrder.has(key)) this.#selectedOrder.set(key, ++this.#selectedTick);
+		return all.sort(
+			(a, b) =>
+				this.#selectedOrder.get('value' in a ? a.value : a.id)! -
+				this.#selectedOrder.get('value' in b ? b.value : b.id)!
 		);
 	}
+	// eslint-disable-next-line svelte/prefer-svelte-reactivity
+	readonly #selectedOrder = new Map<unknown, number>();
+	#selectedTick = 0;
 	addSelection(label: string) {
 		if (!this.#custom) throw new Error('No custom selection capability');
 		const id = generateId('combobox-selection');

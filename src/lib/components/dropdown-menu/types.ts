@@ -11,17 +11,21 @@ export interface DropdownMenuPresets extends PopoverPresets {
 	item?: PresetLike;
 }
 
+/** Extension point: augment to add consumer props to `DropdownMenuRootProps` (a type alias cannot be merged). */
+export interface DropdownMenuRootExtendProps {}
+
 export type DropdownMenuRootProps = OmitKey<
 	PopoverRootProps,
 	'onopenchange' | 'presets' | 'children'
-> & {
-	/** Per-instance presentation overrides for this family’s compound slots. */
-	presets?: DropdownMenuPresets | undefined;
-	/** Semantic callback; runs after the open state commits, not when the trigger is clicked. */
-	onopenchange?: StateChangeCallback<boolean, DropdownMenuBond> | undefined;
-	/** Content receives this family's shared state. */
-	children?: Snippet<[{ popover: DropdownMenuBond }]>;
-};
+> &
+	DropdownMenuRootExtendProps & {
+		/** Per-instance presentation overrides for this family’s compound slots. */
+		presets?: DropdownMenuPresets | undefined;
+		/** Semantic callback; runs after the open state commits, not when the trigger is clicked. */
+		onopenchange?: StateChangeCallback<boolean, DropdownMenuBond> | undefined;
+		/** Content receives this family's shared state. */
+		children?: Snippet<[{ popover: DropdownMenuBond }]>;
+	};
 
 export interface DropdownMenuTriggerProps<
 	T extends HtmlElementTagName = 'button',

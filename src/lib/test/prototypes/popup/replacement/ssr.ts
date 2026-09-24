@@ -6,13 +6,36 @@ export function renderFixture(fixture: Fixture) {
 	const output = render(fixture.component, { props: fixture.props ?? {}, idPrefix: 'parity-' });
 	return { body: output.body, head: output.head };
 }
+/**
+ * Deliberate ARIA corrections made after the freeze. They are applied to the frozen text instead of
+ * re-capturing it, so every other byte stays pinned to the pre-removal build and each delta is named.
+ * - select: the trigger is an APG select-only combobox (it keeps focus and names the option).
+ * - tooltip: the trigger is described by its tooltip, not a control for a popup.
+ * - every family (PORTAL_HOST): PortalHost renders PortalRoot/PortalInner by direct import, not
+ *   through the `Portal.*` namespace, so the dynamic-component block anchors around them are gone;
+ *   the elements are unchanged.
+ */
+const PORTAL_HOST: [from: string, to: string] = [
+	'<!--[--><!--$parity--s3--><div class="border-border portal-root pointer-events-none absolute inset-0" id="root.l0"><!--[--><div class="border-border relative size-full" id="portal-inner-root.l0"><!----></div><!--]--><!----></div><!--]-->',
+	'<!--$parity--s3--><div class="border-border portal-root pointer-events-none absolute inset-0" id="root.l0"><div class="border-border relative size-full" id="portal-inner-root.l0"><!----></div><!----></div><!---->'
+];
+
+const INTENDED: Record<string, [from: string, to: string][]> = {
+	select: [['role="button"', 'role="combobox"']],
+	tooltip: [[' aria-expanded="false" aria-disabled="false" aria-haspopup="dialog"', '']]
+};
+
 /** Frozen pre-removal HTML, not a retained implementation or a self-comparison. */
 export function samples() {
 	return fixtures.map((fixture) => {
 		const saved = reference.find((entry) => entry.name === fixture.name)!;
+		const body = [PORTAL_HOST, ...(INTENDED[fixture.name] ?? [])].reduce(
+			(html, [from, to]) => html.replace(from, to),
+			saved.body
+		);
 		return {
 			name: fixture.name,
-			reference: { body: saved.body, head: saved.head },
+			reference: { body, head: saved.head },
 			candidate: renderFixture(fixture)
 		};
 	});

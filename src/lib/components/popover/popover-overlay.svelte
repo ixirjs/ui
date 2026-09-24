@@ -41,7 +41,8 @@
 	const focusKey = createAttachmentKey();
 	function focusOnMount(element: HTMLElement) {
 		const triggerElement = bond.element('trigger');
-		if (!triggerElement || !bond.isOpen) return;
+		// A hover-profile surface (Tooltip) never takes focus: it would blur, and so close, its trigger.
+		if (!triggerElement || !bond.isOpen || bond.profile.trigger === 'hover') return;
 
 		const activeElement = document.activeElement as HTMLElement;
 		const triggerContainsFocus =

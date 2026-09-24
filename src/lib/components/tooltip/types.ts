@@ -18,12 +18,16 @@ export type TooltipChildren = Snippet<[TooltipSnippetProps]>;
 /** Per-instance presentation layers for Tooltip's Popover-backed parts. */
 export type TooltipPresets = PopoverPresets;
 
-export type TooltipRootProps = OmitKey<PopoverRootProps, 'onopenchange' | 'presets'> & {
-	/** Per-instance presentation overrides for this family’s compound slots. */
-	presets?: TooltipPresets | undefined;
-	/** Called after a real open-state transition commits; pointer and dismissal details are included when available. */
-	onopenchange?: StateChangeCallback<boolean, TooltipBond> | undefined;
-};
+/** Extension point: augment to add consumer props to `TooltipRootProps` (a type alias cannot be merged). */
+export interface TooltipRootExtendProps {}
+
+export type TooltipRootProps = OmitKey<PopoverRootProps, 'onopenchange' | 'presets'> &
+	TooltipRootExtendProps & {
+		/** Per-instance presentation overrides for this family’s compound slots. */
+		presets?: TooltipPresets | undefined;
+		/** Called after a real open-state transition commits; pointer and dismissal details are included when available. */
+		onopenchange?: StateChangeCallback<boolean, TooltipBond> | undefined;
+	};
 
 export interface TooltipTriggerProps<
 	E extends HtmlElementTagName = 'div',

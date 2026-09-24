@@ -1,13 +1,9 @@
 <script lang="ts">
 	import { Selections } from '$ixirjs/ui/components/select/atoms';
-	import { ComboboxContext } from './bond.svelte';
 	import type { ComboboxSelectionsProps } from './types';
 
-	const bond = ComboboxContext.getOrThrow('ComboboxSelections must be used within a Combobox');
-
+	// `Select.Selections` already reads the Bond's `allSelections`, free-text entries included.
 	let { ...restProps }: ComboboxSelectionsProps = $props();
-
-	let selections = $derived(bond.allSelections);
 </script>
 
-<Selections getSelections={() => selections} {...restProps} />
+<Selections {...restProps} />

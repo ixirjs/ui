@@ -25,13 +25,16 @@
 	// tag is decided once at init (`Kernel.element`'s `as` thunk reads it then too).
 	const isButton = BROWSER && untrack(() => as) === 'button';
 	const click = clickTrigger(bond);
+	// A hover-profile trigger (Tooltip) is described by its content, not a control for it: no
+	// `aria-haspopup`/`aria-expanded`/`aria-controls`, no click or Enter/Space toggle, no Tab into it.
+	const describes = bond.profile.trigger === 'hover';
 
 	// Enter/Space toggle (from the core), then the popover's own routing: Tab moves into the content,
 	// Escape closes from the trigger.
 	function onkeydown(event: KeyboardEvent) {
-		click.onkeydown(event);
+		if (!describes) click.onkeydown(event);
 		if (bond.isDisabled) return;
-		if (event.key === 'Tab') {
+		if (event.key === 'Tab' && !describes) {
 			bond.element('content')?.focus();
 			return;
 		}
@@ -57,9 +60,11 @@
 			type: as === 'button' ? 'button' : undefined,
 			id,
 			role: isButton ? '' : 'button',
-			...triggerAttrs(bond),
+			...(describes
+				? { 'aria-describedby': bond.partId('content'), tabindex: bond.isDisabled ? -1 : 0 }
+				: triggerAttrs(bond)),
 			disabled: isButton ? bond.isDisabled : undefined,
-			onclick: click.onclick,
+			onclick: describes ? undefined : click.onclick,
 			onkeydown,
 			onpointerenter
 		})

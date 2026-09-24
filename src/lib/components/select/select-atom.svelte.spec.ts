@@ -24,9 +24,14 @@ describe('Select rendered parts', () => {
 		expect(select).toBeInstanceOf(PopupBond);
 		expect(select?.isOpen).toBe(true);
 
-		const trigger = document.querySelector('[aria-haspopup="listbox"]');
+		// The Query inside the trigger is the combobox (APG editable combobox); the trigger around
+		// it is a plain wrapper, so the input does not nest inside a second popup control.
+		const trigger = document.getElementById(`select-trigger-${select!.id}`);
 		expect(trigger).not.toBeNull();
-		expect(trigger?.id).toBe(`select-trigger-${select!.id}`);
+		expect(trigger).not.toHaveAttribute('aria-haspopup');
+		expect(trigger).not.toHaveAttribute('aria-expanded');
+		expect(trigger).not.toHaveAttribute('tabindex');
+		expect(trigger).not.toHaveAttribute('role');
 
 		const content = document.querySelector('[role="listbox"]');
 		expect(content).not.toBeNull();

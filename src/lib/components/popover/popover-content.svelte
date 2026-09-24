@@ -53,12 +53,13 @@
 
 	const id = Kernel.id(bond.id, `${bond.name}-content`);
 	const release = bond.attachPart('content', id);
-	$effect(() => release);
 
 	// The root's outside-press dismissal calls this before closing; preventing the default keeps
 	// the popover open.
 	bond.onclickoutside = (event) => onclickoutside?.(event as PointerEvent, bond);
+	// One teardown for both: nothing here is tracked, so the effect never re-runs.
 	$effect(() => () => {
+		release();
 		bond.onclickoutside = undefined;
 	});
 
@@ -124,7 +125,15 @@
 		// A consumer's `animate` (or `null`); otherwise a preset's; the built-in driver only when neither.
 		motion: () => (animate === undefined ? undefined : { animate }),
 		defaultMotion: () => ({ animate: enter }),
-		attrs: () => ({ id, ...contentStateAttrs(bond), style: sizeStyle, [mountKey]: mount })
+		// `role` matches the trigger's `aria-haspopup`; a family's own role (menu, listbox, tooltip)
+		// or a `base` renderer's (DatePicker's calendar) wins.
+		attrs: () => ({
+			id,
+			role: base ? undefined : ((restProps.role as string | undefined) ?? bond.profile.popupRole),
+			...contentStateAttrs(bond),
+			style: sizeStyle,
+			[mountKey]: mount
+		})
 	});
 	// Bound once: an identifier callee in `{@render}` compiles to a direct call — no snippet block, no
 	// hydration anchor.

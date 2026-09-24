@@ -1,5 +1,5 @@
 import { tick } from 'svelte';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import HealthProbe from '$ixirjs/ui/test/components/portal/modal-sink-health.test.svelte';
 import DegradedProbe from '$ixirjs/ui/test/components/portal/modal-sink-degraded.test.svelte';
@@ -15,7 +15,12 @@ const lateSinkCalls = (spy: ReturnType<typeof vi.spyOn>) =>
 // on a later flush. These assert the outcomes still land (open-at-mount through the registry path)
 // and that the DEV diagnostic reports only the genuinely stranded case.
 describe('modal sink timing — open at mount through a registered portal', () => {
-	afterEach(() => vi.restoreAllMocks());
+	// Fake only the DEV grace timer's clock; rAF and microtasks stay real.
+	beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }));
+	afterEach(() => {
+		vi.useRealTimers();
+		vi.restoreAllMocks();
+	});
 
 	it('lands dialog and drawer surfaces one flush after open: shown, ported, siblings inerted, no late-sink warning', async () => {
 		const warn = vi.spyOn(console, 'warn');
@@ -48,7 +53,7 @@ describe('modal sink timing — open at mount through a registered portal', () =
 		expect(drawerBackground?.inert).toBe(true);
 
 		// Let the DEV grace window elapse: the healthy flow must not report the seam.
-		await new Promise((resolve) => setTimeout(resolve, 150));
+		await vi.advanceTimersByTimeAsync(150);
 		expect(lateSinkCalls(warn)).toHaveLength(0);
 
 		unmount();
@@ -60,11 +65,11 @@ describe('modal sink timing — open at mount through a registered portal', () =
 
 		// The explicit target resolves to a real portal whose Inner never mounts: content never
 		// renders, the root element never appears, and the diagnostic must say so (once).
-		await new Promise((resolve) => setTimeout(resolve, 150));
+		await vi.advanceTimersByTimeAsync(150);
 		expect(lateSinkCalls(warn)).toHaveLength(1);
 		await rerender({ open: false });
 		await rerender({ open: true });
-		await new Promise((resolve) => setTimeout(resolve, 150));
+		await vi.advanceTimersByTimeAsync(150);
 		expect(lateSinkCalls(warn)).toHaveLength(1);
 
 		unmount();
@@ -89,7 +94,7 @@ describe('modal sink timing — open at mount through a registered portal', () =
 			// Native dialog.show() focuses the dialog; the non-native drawer does not steal focus
 			// on mount-open (useFocusOnOpen only reacts to a later closed-to-open transition).
 			if (dialog instanceof HTMLDialogElement) expect(document.activeElement).toBe(dialog);
-			await new Promise((resolve) => setTimeout(resolve, 150));
+			await vi.advanceTimersByTimeAsync(150);
 			expect(lateSinkCalls(warn)).toHaveLength(0);
 			unmount();
 		}
@@ -100,11 +105,11 @@ describe('modal sink timing — open at mount through a registered portal', () =
 		const { rerender, unmount } = render(DegradedProbe);
 		await tick();
 		await rerender({ open: false });
-		await new Promise((resolve) => setTimeout(resolve, 150));
+		await vi.advanceTimersByTimeAsync(150);
 		expect(lateSinkCalls(warn)).toHaveLength(0);
 		await rerender({ open: true });
 		unmount();
-		await new Promise((resolve) => setTimeout(resolve, 150));
+		await vi.advanceTimersByTimeAsync(150);
 		expect(lateSinkCalls(warn)).toHaveLength(0);
 	});
 });

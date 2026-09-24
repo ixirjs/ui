@@ -23,6 +23,8 @@ export interface ContextMenuContentExtendProps {}
 
 export interface ContextMenuTailExtendProps {}
 
+export interface ContextMenuIndicatorExtendProps {}
+
 export interface ContextMenuDividerExtendProps {}
 
 export interface ContextMenuGroupExtendProps {}
@@ -78,7 +80,8 @@ export type ContextMenuGroupProps<
 export type ContextMenuIndicatorProps = Pick<
 	PopoverIndicatorProps,
 	'class' | 'preset' | 'children'
->;
+> &
+	ContextMenuIndicatorExtendProps;
 
 export type ContextMenuItemProps<
 	E extends HtmlElementTagName = 'li',

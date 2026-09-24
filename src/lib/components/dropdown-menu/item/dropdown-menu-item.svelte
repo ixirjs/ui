@@ -2,7 +2,11 @@
 	import { untrack } from 'svelte';
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import type { PresetModuleName } from '$ixirjs/ui/preset';
-	import { LIST_ITEM_AS, LIST_ITEM_CLASS } from '$ixirjs/ui/components/list/item-class';
+	import {
+		LIST_ITEM_AS,
+		LIST_ITEM_CLASS,
+		declaresMotion
+	} from '$ixirjs/ui/components/list/item-class';
 	import { DropdownMenuContext } from '$ixirjs/ui/components/dropdown-menu/bond.svelte';
 	import { menuItem } from '$ixirjs/ui/components/overlay/popup/item';
 	import type { DropdownMenuItemProps } from './types';
@@ -35,20 +39,8 @@
 		menu
 	);
 
-	// `onmount`/`ondestroy` and the motion props are Kernel-owned and need the motion rune. Declaring
-	// it unconditionally would put EVERY item on the motion leaf, so the question is asked once, at
-	// init, and only an item that actually declares one pays for it.
-	const declaresMotion = untrack(() =>
-		Boolean(
-			restProps.onmount ??
-			restProps.ondestroy ??
-			restProps.animate ??
-			restProps.enter ??
-			restProps.exit ??
-			restProps.initial ??
-			restProps.motion
-		)
-	);
+	// Asked once, at init: only an item that declares motion pays for the motion leaf.
+	const withMotion = untrack(() => declaresMotion(restProps));
 
 	// Registered at init so membership follows document order; released on teardown. The key is the
 	// identity the item was mounted with, read once — re-keying an item is not a supported change.
@@ -65,35 +57,44 @@
 		item.close(event);
 	}
 
-	function onkeyup(event: KeyboardEvent) {
-		if (disabled) return;
+	// Enter/Space activate: a real click, so the consumer's `onclick` runs before the menu closes.
+	function onkeydown(event: KeyboardEvent) {
+		if (event.defaultPrevented || disabled) return;
 		if (event.key !== 'Enter' && event.key !== ' ') return;
 		event.preventDefault();
-		item.close(event);
+		(event.currentTarget as HTMLElement).click();
 	}
 
 	export function getController() {
 		return item;
 	}
 
+	const ITEM_CLASS =
+		'border-border last:border-b-0 hover:bg-foreground/5 active:bg-foreground/10 outline-primary cursor-pointer border-b';
 	const el = Kernel.element(() => restProps, {
 		preset: `${menu.name}.item` as PresetModuleName,
 		class: LIST_ITEM_CLASS,
 		state: menu,
 		as: () => as,
 		layer: () => menu.props.presets?.item,
-		...(declaresMotion ? { motion: () => restProps.motion as never } : {}),
-		attrs: () => ({
-			class:
-				'border-border last:border-b-0 hover:bg-foreground/5 active:bg-foreground/10 outline-primary cursor-pointer border-b',
-			id: item.domId,
-			role: 'menuitem',
-			'aria-disabled': disabled ? true : undefined,
-			tabIndex: disabled ? -1 : 0,
-			'data-highlighted': menu.roving.activeId === id,
-			onclick,
-			onkeyup
-		})
+		...(withMotion ? { motion: () => restProps.motion as never } : {}),
+		attrs: () => {
+			const isHighlighted = item.isHighlighted;
+			return {
+				// The highlight class only on the highlighted item, as `Select.Item` does: no bytes on
+				// the rest.
+				class: isHighlighted ? `${ITEM_CLASS} bg-foreground/5` : ITEM_CLASS,
+				id: item.domId,
+				role: 'menuitem',
+				'aria-disabled': disabled ? true : undefined,
+				// Roving tabindex: only the highlighted item is a tab stop, and focus follows the
+				// highlight (`menuKeydown`), so Tab leaves the menu instead of walking every item.
+				tabIndex: isHighlighted ? 0 : -1,
+				'data-highlighted': isHighlighted,
+				onclick,
+				onkeydown
+			};
+		}
 	});
 	// Bound once: an identifier callee in `{@render}` compiles to a direct call — no snippet block,
 	// no hydration anchor.

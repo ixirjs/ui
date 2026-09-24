@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { flushSync, tick } from 'svelte';
 import { render } from 'vitest-browser-svelte';
 import Overlay from '$ixirjs/ui/test/prototypes/popup/replacement/overlay.test.svelte';
@@ -59,13 +59,20 @@ describe('overlay lifecycle', () => {
 		fixture.unmount();
 	});
 
-	it('opens and closes Tooltip on the existing hover schedule with the existing reasons', async () => {
+	it('opens and closes Tooltip on the hover schedule with the existing reasons', async () => {
 		const fixture = render(Overlay, { kind: 'tooltip' });
 		node('hover-trigger').dispatchEvent(new PointerEvent('pointerenter'));
 		await frame();
 		await frame();
 		expect(overlayState().outerOpen).toBe(true);
-		flushSync(() => node('hover-trigger').dispatchEvent(new PointerEvent('pointerleave')));
+		// Fake only the close timer's clock: the frames above need real rAF.
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		node('hover-trigger').dispatchEvent(new PointerEvent('pointerleave'));
+		// Leaving closes after a grace period (WCAG 1.4.13: the pointer may cross onto the tooltip).
+		expect(overlayState().outerOpen).toBe(true);
+		await vi.advanceTimersByTimeAsync(200);
+		vi.useRealTimers();
+		flushSync();
 		expect(overlayState()).toMatchObject({
 			outerOpen: false,
 			reasons: ['pointer-enter', 'pointer-leave']

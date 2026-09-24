@@ -2,7 +2,8 @@
 	import type { Snippet } from 'svelte';
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import type { PresetLike } from '$ixirjs/ui/preset';
-	import * as Portal from '$ixirjs/ui/components/portal/instance/atoms';
+	import PortalOuter from '$ixirjs/ui/components/portal/instance/portal-root.svelte';
+	import PortalInner from '$ixirjs/ui/components/portal/instance/portal-inner.svelte';
 	import ActivePortal from '$ixirjs/ui/components/portal/mounting/active-portal.svelte';
 	const ID = $props.id();
 
@@ -25,7 +26,7 @@
 	// element by id passes `elementId` as well.
 	const id = $derived(idProp ?? `portal-host.${ID}`);
 
-	// lane-justification: infra surface with no preset slot — layer arrives with the outer part's props packet.
+	// Infra surface with no preset slot — the layer arrives with the outer part's props packet.
 	// `presetLayer`/`defaults` arrive from a part that hands this host its props packet
 	// (Dialog.Content); they are the layer and the motion of that part's element. Kernel reads
 	// `motion` and `defaults` from the props itself, each at its own priority.
@@ -47,9 +48,10 @@
 
 {#snippet hostBody()}
 	<!-- In-place portal surface; captures this host as its container so nested overlays clip softly to it. -->
-	<Portal.Outer {id}>
-		<Portal.Inner />
-	</Portal.Outer>
+	<!-- Imported directly: `<Portal.Outer>` is a member expression, compiled as a dynamic component. -->
+	<PortalOuter {id}>
+		<PortalInner />
+	</PortalOuter>
 
 	<ActivePortal portal={id}>
 		{@render children?.()}

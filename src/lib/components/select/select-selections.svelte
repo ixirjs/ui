@@ -2,8 +2,8 @@
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import SelectSelection from './select-selection.svelte';
 	import { SelectContext } from './bond.svelte';
-	import type { SelectSelectionsProps } from './types';
-	import { onMount, type Component } from 'svelte';
+	import type { SelectSelection as SelectionRecord, SelectSelectionsProps } from './types';
+	import { type Component } from 'svelte';
 
 	const bond = SelectContext.getOrThrow('SelectSelections must be used within a Select');
 
@@ -15,34 +15,13 @@
 		...restProps
 	}: SelectSelectionsProps = $props();
 
-	let isMounted = $state(false);
-
-	onMount(() => {
-		isMounted = true;
-	});
-
-	const selections = $derived.by(() => {
-		void isMounted; // ensure re-computation after mount
-
-		if (getSelections) {
-			return getSelections(bond);
-		}
-
-		return bond.selections.map((controller) => ({
-			id: controller.id,
-			value: controller.value,
-			get label() {
-				return controller.label;
-			},
-			unselect() {
-				controller.unselect();
-			},
-			get createdAt() {
-				return controller.createdAt;
-			},
-			controller
-		}));
-	});
+	// Every PopupBond builds the selection records (Combobox adds its free-text ones to the same
+	// list); only the Combobox view publishes the getter, hence the cast. `getSelections` replaces them.
+	const selections = $derived(
+		getSelections
+			? getSelections(bond)
+			: (bond as unknown as { allSelections: SelectionRecord[] }).allSelections
+	);
 	const isMultiple = $derived(bond.props.multiple);
 
 	// Element seam instead of a component boundary; key order matches the previous call exactly.

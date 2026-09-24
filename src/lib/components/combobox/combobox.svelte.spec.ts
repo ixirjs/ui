@@ -44,3 +44,32 @@ describe('Combobox — item click commits a selection', () => {
 		await expect.element(page.getByTestId('chip')).not.toBeInTheDocument();
 	});
 });
+
+// Chips follow selection order, not item mount order (both Select and Combobox read `allSelections`).
+describe('Combobox — chip order', () => {
+	const items = [
+		{ value: 'a', label: 'Alpha' },
+		{ value: 'b', label: 'Beta' },
+		{ value: 'c', label: 'Gamma' }
+	];
+	const chips = () =>
+		page
+			.getByTestId('chip')
+			.elements()
+			.map((el) => el.textContent?.trim());
+
+	it('renders chips in the order the items were selected', async () => {
+		render(ComboboxTest, { multiple: true, items });
+		for (const name of ['Gamma', 'Alpha', 'Beta']) {
+			await page.getByRole('option', { name }).click();
+		}
+		await expect.element(page.getByTestId('chip').nth(2)).toBeInTheDocument();
+		expect(chips()).toEqual(['Gamma', 'Alpha', 'Beta']);
+	});
+
+	it('keeps a controlled initial value in array order', async () => {
+		render(ComboboxTest, { multiple: true, items, values: ['b', 'a'] });
+		await expect.element(page.getByTestId('chip').nth(1)).toBeInTheDocument();
+		expect(chips()).toEqual(['Beta', 'Alpha']);
+	});
+});

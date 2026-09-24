@@ -10,4 +10,12 @@ export { Trigger, Tail } from '$ixirjs/ui/components/popover/atoms';
 
 // Dialog's modal parts (won their slots), rendered inside Dialog's backdrop. They key their preset
 // and their element id off `bond.name`, so under this Bond they resolve `popover-dialog.*`.
-export { Content, Header, Body, Footer, CloseButton } from '$ixirjs/ui/components/dialog/atoms';
+export {
+	Content,
+	Header,
+	Title,
+	Description,
+	Body,
+	Footer,
+	CloseButton
+} from '$ixirjs/ui/components/dialog/atoms';

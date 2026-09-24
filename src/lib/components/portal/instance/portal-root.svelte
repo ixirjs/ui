@@ -29,16 +29,20 @@
 	// Register during init too: SSR and sibling ActivePortal consumers need immediate lookup.
 	let registeredId = untrack(() => bond.id);
 	let unregister = portalsBond?.registerPortal(registeredId, bond);
+	// One effect owns both re-registration and teardown. Its cleanup runs before every re-run as
+	// well as on unmount, so a re-run re-registers whenever the cleanup released the entry — an id
+	// change drops the old id first.
 	$effect(() => {
 		const nextId = bond.id;
-		if (nextId === registeredId) return;
-		untrack(() => {
-			unregister?.();
+		if (nextId !== registeredId || !unregister) {
 			registeredId = nextId;
-			unregister = portalsBond?.registerPortal(nextId, bond);
-		});
+			unregister = untrack(() => portalsBond?.registerPortal(nextId, bond));
+		}
+		return () => {
+			unregister?.();
+			unregister = undefined;
+		};
 	});
-	$effect(() => () => unregister?.());
 
 	export const getBond = () => bond;
 

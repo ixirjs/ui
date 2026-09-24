@@ -23,7 +23,12 @@ describe('Combobox rendered parts', () => {
 		expect(combobox).toBeInstanceOf(PopupBond);
 		expect(combobox?.isOpen).toBe(true);
 
-		expect(document.querySelector('[aria-haspopup="listbox"]')).not.toBeNull();
+		// The inputs own the combobox ARIA; the trigger wrapping them is presentational.
+		const trigger = document.getElementById(`combobox-trigger-${combobox!.id}`);
+		expect(trigger).not.toBeNull();
+		expect(trigger).not.toHaveAttribute('aria-haspopup');
+		expect(trigger).not.toHaveAttribute('role');
+		expect(trigger).not.toHaveAttribute('tabindex');
 
 		const content = document.querySelector('[role="listbox"]');
 		expect(content).not.toBeNull();

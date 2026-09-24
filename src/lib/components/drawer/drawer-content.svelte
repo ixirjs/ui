@@ -29,26 +29,24 @@
 	};
 
 	// A driver, not a transition: the panel slides on every open/close, so this part dispatches.
-	// The open-state class rides the consumer layer, after the preset, where `beforePreset` used to
-	// put it before — no shipped preset touches `pointer-events`.
-	const el = Kernel.element(
-		() => ({ ...restProps, class: [bond.isOpen && 'pointer-events-auto', restProps.class] }),
-		{
-			preset: 'drawer.content',
-			class: 'bg-card text-foreground border-border pointer-events-none absolute',
-			state: bond,
-			as: () => as,
-			base: () => base,
-			layer: () => bond.props.presets?.content,
-			motion: () => motion as Motion<never> | undefined,
-			defaultMotion: () => defaults,
-			attrs: () => ({
-				id,
-				role: 'document',
-				onmount: (node: HTMLElement) => focusContentOnMount(bond, node)
-			})
-		}
-	);
+	// The open-state class is the part's own `attrs.class` (after the base, before the preset — no
+	// shipped preset touches `pointer-events`), so the consumer's props pass through untouched.
+	const el = Kernel.element(() => restProps, {
+		preset: 'drawer.content',
+		class: 'bg-card text-foreground border-border pointer-events-none absolute',
+		state: bond,
+		as: () => as,
+		base: () => base,
+		layer: () => bond.props.presets?.content,
+		motion: () => motion as Motion<never> | undefined,
+		defaultMotion: () => defaults,
+		attrs: () => ({
+			class: bond.isOpen ? 'pointer-events-auto' : '',
+			id,
+			role: 'document',
+			onmount: (node: HTMLElement) => focusContentOnMount(bond, node)
+		})
+	});
 	// Bound once: an identifier callee in `{@render}` compiles to a direct call — no snippet block,
 	// no hydration anchor.
 	const leaf = Kernel.render(el);

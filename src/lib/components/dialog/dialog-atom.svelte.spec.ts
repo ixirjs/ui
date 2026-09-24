@@ -43,10 +43,11 @@ describe('Dialog rendered parts', () => {
 		expect(root.getAttribute('aria-describedby')).toBe(description.id);
 		expect(root.dataset.open).toBe('true');
 		expect(content.getAttribute('role')).toBe('document');
-		expect(header.getAttribute('role')).toBe('banner');
+		// Header/body/footer are plain containers: page landmarks and a live region inside a modal
+		// would leak into the landmark tree and re-announce the body on every change.
+		for (const node of [header, body, footer]) expect(node.hasAttribute('role')).toBe(false);
+		expect(body.hasAttribute('aria-live')).toBe(false);
 		expect(title.getAttribute('role')).toBe('heading');
-		expect(body.getAttribute('role')).toBe('region');
-		expect(footer.getAttribute('role')).toBe('contentinfo');
 
 		unmount();
 

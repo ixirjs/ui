@@ -57,25 +57,41 @@ export const DropdownMenuContext = Kernel.context<DropdownMenuBondBase>('bond/dr
 
 // ─── Behaviour written into the parts ───────────────────────────────────────────────────────────
 
+const MOVES = { ArrowDown: 'next', ArrowUp: 'previous', Home: 'first', End: 'last' } as const;
+
 /**
  * Arrow / Home / End navigation plus printable-key typeahead — what `navigationCapability` and
  * `typeaheadCapability` projected onto the `container` and `trigger` roles.
  */
 export function menuKeydown(bond: DropdownMenuBondBase) {
 	return (event: KeyboardEvent): void => {
-		if (!event.defaultPrevented) {
-			if (event.key === 'ArrowDown') bond.roving.next();
-			else if (event.key === 'ArrowUp') bond.roving.previous();
-			else if (event.key === 'Home') {
-				bond.roving.first();
-				event.preventDefault();
-			} else if (event.key === 'End') {
-				bond.roving.last();
-				event.preventDefault();
-			}
+		const before = bond.roving.activeId;
+		const move = MOVES[event.key as keyof typeof MOVES];
+		if (move && !event.defaultPrevented) {
+			bond.roving[move]();
+			// Navigation keys never scroll the page or move a text caret.
+			event.preventDefault();
 		}
 		bond.typeahead.handleKeydown(event);
+		followHighlight(bond, before);
 	};
+}
+
+/**
+ * A menu moves real focus with the highlight (roving tabindex: the highlighted item is the one tab
+ * stop). A selection listbox keeps focus on its combobox and names the option through
+ * `aria-activedescendant` instead, so the option is only scrolled into view — focus never follows.
+ */
+/** A selection listbox's committed option id, if any — items register by value, so it IS the id. */
+export function committedId(bond: DropdownMenuBondBase): string | undefined {
+	return bond.profile.selection ? (bond.props as { values?: string[] }).values?.[0] : undefined;
+}
+
+function followHighlight(bond: DropdownMenuBondBase, before: string | null): void {
+	if (!bond.isOpen || bond.roving.activeId === before) return;
+	const element = bond.roving.activeItem?.element;
+	if (bond.profile.selection) element?.scrollIntoView({ block: 'nearest' });
+	else element?.focus();
 }
 
 /**
@@ -86,7 +102,14 @@ export function useMenuRoot(bond: DropdownMenuBondBase): void {
 	PopoverContext.share(bond);
 	OverlayContext.share(bond);
 	DropdownMenuContext.share(bond);
-	usePositioned(bond);
+	// A trigger wrapping a text control (`Combobox.Control`, `Select.Query`) is only a presentational
+	// wrapper; the control inside is the combobox and the tab stop, so focus goes back there.
+	usePositioned(bond, {
+		restoreFocus: () => {
+			const trigger = bond.element('trigger');
+			return trigger?.querySelector<HTMLElement>('[role="combobox"]') ?? trigger;
+		}
+	});
 	useOutsidePress(bond, {
 		event: 'click',
 		onDismiss: (event, o) => (o as PopoverBondBase).onclickoutside?.(event, o as PopoverBondBase)

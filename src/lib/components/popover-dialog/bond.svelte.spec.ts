@@ -48,9 +48,9 @@ describe('PopoverDialogBond — the Popover/Dialog fusion (§9.4.1)', () => {
 		expect(classOf('dialog')).toContain('key-root');
 		expect(classOf('[aria-haspopup="dialog"]')).toContain('key-trigger');
 		expect(classOf('[role="document"]')).toContain('key-content');
-		expect(classOf('[role="banner"]')).toContain('key-header');
-		expect(classOf('[role="region"]')).toContain('key-body');
-		expect(classOf('[role="contentinfo"]')).toContain('key-footer');
+		expect(classOf('[id*="-header-"]')).toContain('key-header');
+		expect(classOf('[id*="-body-"]')).toContain('key-body');
+		expect(classOf('[id*="-footer-"]')).toContain('key-footer');
 		expect(classOf('[role="document"] button[type="button"]')).toContain('key-close');
 		unmount();
 	});
