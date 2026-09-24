@@ -34,8 +34,11 @@
  * `<name>.*` part never carries a `preset.variants` cause; shipped family records are class-only,
  * so nothing is lost in practice.
  *
- * `ref` points at where the justification lives: `path:line` of a code comment, or a docs file
- * (optionally `#section`). `family-lane-audit.spec.ts` verifies the ref resolves.
+ * `ref` points at where the justification lives: a docs file (optionally `#section`), or a code
+ * file carrying a `lane-justification:` marker comment. `family-lane-audit.spec.ts` verifies the
+ * ref resolves; code refs are content-anchored (the audit greps the file for the marker), so a ref
+ * never goes stale when an edit above the comment shifts its line number — that line-shift churn
+ * used to bite the triage four times across the portal review rounds.
  */
 export type LaneTriageVerdict = 'justified' | 'unjustified';
 
@@ -45,7 +48,9 @@ export type LaneTriageEntry = {
 	/** The preset slot that call resolves. Must match the classifier's key for that part. */
 	preset: string;
 	verdict: LaneTriageVerdict;
-	/** `path:line` of a code comment explaining the lane, or a docs file (optionally `#section`). */
+	/** `path:line` of a code comment explaining the lane, or a docs file (optionally `#section`).
+	 * Code refs carry no line: the audit greps the file for a `lane-justification:` marker, so an
+	 * edit above the justification cannot stale the ref. */
 	ref: string;
 	/** One-line why — the sentence a reviewer reads first. */
 	note: string;
@@ -53,9 +58,9 @@ export type LaneTriageEntry = {
 
 const CASCADE = 'docs/architecture/kernel-resolve.md#3';
 const VARIANTS = 'docs/architecture/kernel-resolve.md#3';
-const PORTAL_HOST_COMMENT = 'components/portal/instance/portal-host.svelte:27';
-const PORTAL_SURFACE_COMMENT = 'components/portal/surface/portal-surface.svelte:123';
-const SHARED_CONTROL_COMMENT = 'components/input/shared.ts:31';
+const PORTAL_HOST_JUSTIFICATION = 'components/portal/instance/portal-host.svelte';
+const PORTAL_SURFACE_JUSTIFICATION = 'components/portal/surface/portal-surface.svelte';
+const SHARED_CONTROL_JUSTIFICATION = 'components/input/shared.ts';
 
 export const LANE_TRIAGE: LaneTriageEntry[] = [
 	// ── family preset-layer cascade (spec.layer): a root hands a sub-surface slot ────────────
@@ -505,21 +510,21 @@ export const LANE_TRIAGE: LaneTriageEntry[] = [
 		part: 'portal/instance/portal-host.svelte',
 		preset: '<none>',
 		verdict: 'justified',
-		ref: PORTAL_HOST_COMMENT,
+		ref: PORTAL_HOST_JUSTIFICATION,
 		note: 'infra surface with no preset slot; layer arrives with the outer part props packet'
 	},
 	{
 		part: 'portal/surface/portal-surface.svelte',
 		preset: '<none>',
 		verdict: 'justified',
-		ref: PORTAL_SURFACE_COMMENT,
+		ref: PORTAL_SURFACE_JUSTIFICATION,
 		note: 'infra surface with no preset slot; layer arrives with the outer part props packet'
 	},
 	{
 		part: 'input/shared.ts',
 		preset: '<none>',
 		verdict: 'justified',
-		ref: SHARED_CONTROL_COMMENT,
+		ref: SHARED_CONTROL_JUSTIFICATION,
 		note: 'per-control hub: each control decides its lane via variantProps/instance options'
 	}
 ];

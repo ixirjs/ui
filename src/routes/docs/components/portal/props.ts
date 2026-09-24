@@ -12,13 +12,15 @@ export const portalSurfaceProps: PropDefinition[] = [
 		name: 'children',
 		type: 'PortalSurfaceChildren',
 		default: 'undefined',
-		description: 'Content of this part.'
+		description:
+			'Ported content of the surface. The portal root is `pointer-events-none`, so page clicks pass through; interactive content must re-enable `pointer-events` on its own root.'
 	},
 	{
 		name: 'order',
 		type: 'LayerRelation | undefined',
 		default: 'undefined',
-		description: 'Orders this surface against a registered layer anchor (sticky-under).'
+		description:
+			"Orders this surface against a portal-local layer anchor: `{ below }` sits one under the anchor's value, `{ above }` one over. A resolved relation wins over `rank`. Requires `band`: without one the surface resolves no elevation, so `order` is ignored."
 	},
 	{
 		name: 'owner',
@@ -38,7 +40,7 @@ export const portalSurfaceProps: PropDefinition[] = [
 		type: 'ZIndexInput | undefined',
 		default: 'undefined',
 		description:
-			'Explicit z-index, escaping the band ordering. Prefer `band` unless you have a specific stacking conflict.'
+			'Explicit z-index override. A number is added as an offset to the resolved band value; a function receives the resolved value and returns the final CSS z-index. Prefer `band` unless you have a specific stacking conflict. Offsets can reorder bands within a stacking context, but cannot escape ancestor stacking-context containment.'
 	},
 	renderPropsRow
 ];

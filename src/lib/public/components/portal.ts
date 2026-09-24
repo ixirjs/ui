@@ -4,7 +4,6 @@ export {
 	ActivePortal,
 	Teleport,
 	PortalSurface,
-	ZLayer,
 	port
 } from '$ixirjs/ui/components/portal';
 export type {

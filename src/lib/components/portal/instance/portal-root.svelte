@@ -2,7 +2,7 @@
 	import { untrack } from 'svelte';
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import type { PortalOuterProps } from '$ixirjs/ui/components/portal/types';
-	import { PortalsContext, ZLayer } from '..';
+	import { PortalsContext } from '$ixirjs/ui/components/portal/registry/bond.svelte';
 	import { PortalBond, PortalContext } from './bond.svelte';
 
 	const ID = $props.id();
@@ -17,8 +17,6 @@
 	}: PortalOuterProps = $props();
 
 	const portalsBond = PortalsContext.get();
-
-	new ZLayer(0, () => 0, null).share();
 
 	const bondProps = {
 		get id() {

@@ -16,6 +16,12 @@ import {
 import type { OverlayPart, OverlayOpenChange } from '$ixirjs/ui/components/overlay/model.svelte';
 import type { PopoverBondBase } from '$ixirjs/ui/components/popover/bond.svelte';
 import type { DismissPressEvent } from '$ixirjs/ui/components/overlay/behavior.svelte';
+import {
+	PortalContext,
+	PortalsContext,
+	resolveTeleportTarget,
+	type PortalBond
+} from '$ixirjs/ui/components/portal';
 import type { SelectStateProps } from '$ixirjs/ui/components/select/bond.svelte';
 import type { SelectItemAtom } from '$ixirjs/ui/components/select/item/bond.svelte';
 import type { ComboboxSelection } from '$ixirjs/ui/components/combobox/types';
@@ -151,7 +157,11 @@ export class PopupBond<F extends PopupFamily = PopupFamily> {
 	readonly ids = $state<Partial<Record<OverlayPart, string>>>({});
 	#commit: ((next: boolean, context: StateChangeContext<never>) => void) | undefined;
 	#staged: OverlayOpenChange | undefined;
-	#disposed = false;
+	#disposed = $state(false);
+	// Captured once, at construction (the root's init): the registry and ambient portal the target
+	// resolves through. `portalBond` re-derives from the live `portal` prop, never re-reading either.
+	readonly #portals = PortalsContext.getOptional();
+	readonly #ambientPortal = PortalContext.getOptional();
 	readonly #position: ReturnType<typeof createPositionState> | undefined;
 	readonly #collection: ReturnType<typeof createCollection> | undefined;
 	readonly #selected: ReturnType<typeof createSelectionState> | undefined;
@@ -215,8 +225,28 @@ export class PopupBond<F extends PopupFamily = PopupFamily> {
 		this.#collection?.typeahead.destroy();
 		this.#collection?.items.clear();
 	}
+	/** True once disposed, so a portal surface stops retaining rank for a dead owner. */
+	get isDisposed() {
+		return this.#disposed;
+	}
 	get id() {
 		return this.props.id ?? this.name;
+	}
+
+	/**
+	 * The portal this overlay ports into — always an already-resolved `PortalBond`.
+	 *
+	 * Resolved once, on the owner: a configured `portal` (a registry id looked up through the
+	 * captured <Portals>, or a passed-through bond) falls back to the ambient portal and then the
+	 * root portal. Parts (the content surface, the floating boundary) read this getter instead of
+	 * re-resolving the raw target, so the rendered surface and positioning always agree on one sink.
+	 */
+	get portalBond(): PortalBond | undefined {
+		return resolveTeleportTarget(
+			this.#portals,
+			(this.props as PopupProps[F] & { portal?: string | PortalBond | undefined }).portal,
+			this.#ambientPortal
+		);
 	}
 	get isOpen() {
 		return this.props.open ?? false;

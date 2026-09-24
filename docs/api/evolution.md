@@ -1,5 +1,9 @@
 # Family evolution decisions
 
+Exception adopted 2026-09-21: the user approved complete removal of `ZLayer`.
+References to its retention below describe the original baseline and are superseded by the
+[portal correction decision, migration and rollback](./portal-correction-review.md).
+
 Every row retains all baseline exports/types and their members, not only the examples named here.
 These are design decisions from source/type inspection. They are **not** proof that every member's
 runtime contract has been characterized. Shared rules apply per prop/method through the inventory;

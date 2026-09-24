@@ -42,12 +42,16 @@ const [get, set] = createContext<Toaster>();
  * Containment contract: a toast must render *above* any modal, never clipped
  * by its stacking/scroll context. Because the region is user-land, that is your
  * responsibility — place the region at the app root, or teleport it to the root Portal and
- * give it the ambient layer:
+ * give it the ambient elevation:
  *
  * ```svelte
  * <Teleport portal="root.l0">
- *   {@const layer = new ZLayer('ambient')}
- *   <ol class="fixed bottom-4 right-4 …" style="z-index: {layer.value}" aria-live="polite">
+ *   <!-- ambient band value -->
+ *   <ol
+ *     class="fixed bottom-4 right-4 …"
+ *     style="z-index: 30"
+ *     aria-live="polite"
+ *   >
  *     {#each toaster.toasts as item (item.id)}
  *       <Toast.Root open onopenchange={(open) => !open && toaster.dismiss(item.id)}>…</Toast.Root>
  *     {/each}
@@ -56,7 +60,7 @@ const [get, set] = createContext<Toaster>();
  * ```
  *
  * Do NOT teleport an individual `<Toast.Root>` — it would tear out of the region's stack
- * layout. Teleport + ZLayer belong to the region, not the item.
+ * layout. Elevation belongs to the region, not the item.
  */
 export class Toaster {
 	#toasts = new SvelteMap<string, ToastItem>();

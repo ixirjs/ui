@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { Root } from '$ixirjs/ui/components/root';
 	import { Popover } from '$ixirjs/ui/components/popover';
-	import { ZLayer } from '$ixirjs/ui/components/portal';
 
-	new ZLayer('modal', () => 0).share();
+	// The surface uses its owning portal's positioned band plus its open rank.
 </script>
 
 <Root>

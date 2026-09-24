@@ -90,6 +90,8 @@ describe('published source surfaces', () => {
 	});
 
 	it('keeps the root application surface curated', () => {
+		expect(root).not.toHaveProperty('ZLayer');
+		expect(componentExports['portal.ts']?.exports).not.toContain('ZLayer');
 		expect(root).not.toHaveProperty('PopoverBond');
 		expect(root).not.toHaveProperty('PopoverOverlayAtom');
 		expect(root).not.toHaveProperty('Bond');

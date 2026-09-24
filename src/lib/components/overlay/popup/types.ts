@@ -15,6 +15,7 @@ import type { ComboboxSelection } from '$ixirjs/ui/components/combobox/types';
 import type { PopupProfile } from './profiles';
 import type { OverlayState, OverlayProps } from '$ixirjs/ui/components/overlay/model.svelte';
 import type { ComputePositionReturn, VirtualElement } from '@floating-ui/dom';
+import type { PortalBond } from '$ixirjs/ui/components/portal';
 import type { DismissPressEvent } from '$ixirjs/ui/components/overlay/behavior.svelte';
 import type { PopoverBondProps } from '$ixirjs/ui/components/popover/bond.svelte';
 import type { DropdownMenuBondProps } from '$ixirjs/ui/components/dropdown-menu/bond.svelte';
@@ -30,6 +31,11 @@ export interface PopupRuntime {
 }
 interface PopupOverlay<Props extends OverlayProps> extends OverlayState<Props>, PopupRuntime {
 	tracking: boolean | undefined;
+	/**
+	 * The already-resolved portal this overlay ports into — one owner-side resolution
+	 * (`PopupBond.portalBond`) shared by the surface and the floating boundary.
+	 */
+	readonly portalBond?: PortalBond | undefined;
 }
 export interface PositionedPopup<
 	Props extends PopoverBondProps = PopoverBondProps

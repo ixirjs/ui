@@ -2,6 +2,154 @@
 	{
 		"key": "declarations:dist/components/overlay/popup/types.d.ts",
 		"before": "c6cd0cfcd8f627f77abc447b75063c1f73e96798ef52593016c4ae3e226bba1e",
+		"after": "8aaf64768c27ceb8defc31a9ef09e833c93283096a5d0dc8671df6560bf4d5b8",
+		"reason": "Optional portalBond preserves structural implementers; today/tomorrow review in portal-correction-review.md.",
+		"checks": [
+			"docs/api/portal-correction-review.md",
+			"src/lib/components/popover/popover-portal.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/portal/instance/bond.svelte.d.ts",
+		"before": "1a52d0c356d44dbf38412e2935ed2ebf0cbaff7eeff18c42d7cb819ca1126525",
+		"after": "f9ce15a40b89256811cbd8a21bedd8a05fa6a370e6c76e8b714aabb19de38b86",
+		"reason": "Sink accessor preserves writes and consistently resolves readiness/waiters; elevation import relocation. See correction review.",
+		"checks": [
+			"docs/api/portal-correction-review.md",
+			"src/lib/components/portal/instance/bond.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/portal/layering/elevation.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "0256163d77e7004490aba54ed6eb9c0e8e5b203228d0ac44ea4c6834b2f1b9f5",
+		"reason": "Retained elevation primitives relocated after approved ZLayer removal.",
+		"checks": [
+			"docs/api/portal-correction-review.md",
+			"src/lib/components/portal/layering/elevation.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/portal/layering/index.d.ts",
+		"before": "f37e8025374dbcbe8f901c7ed3dd4c23fa3aafa6f22f7a7ffc10a3d7e2ac2e66",
+		"after": "9f716db7e4490f2b507a12de0f9a45d138947d6c5b8794c840fb6dea2c238572",
+		"reason": "Approved ZLayer removal; retained elevation exports.",
+		"checks": [
+			"docs/api/portal-correction-review.md",
+			"src/lib/components/portal/layering/elevation.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/portal/layering/z-layer.svelte.d.ts",
+		"before": "19951433c20625c386b18088f3f57c9c99d92ccdd3b0bf450987086b9c7df376",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Explicitly approved breaking removal, with migration and rollback in correction review.",
+		"checks": [
+			"docs/api/portal-correction-review.md",
+			"src/lib/components/portal/layering/elevation.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/portal/registry/bond.svelte.d.ts",
+		"before": "438799d3d5bd76a20628f199083c740bb711656c426e2c42329dd30a3827a1bb",
+		"after": "78f4f51f96472d6ee29fed872dd59a29864f0bec1c7e08c58b181887629e2a31",
+		"reason": "Retained elevation type import relocation.",
+		"checks": [
+			"docs/api/portal-correction-review.md",
+			"src/lib/components/portal/layering/elevation.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/portal/types.d.ts",
+		"before": "1ae3bef8adee49c767118414cca9d58e5eaf46c45b42c7bed47cd4226ba03988",
+		"after": "6d384102c32b41bb2623fed459c9ec76b739bece1889e0d69b92c880bb9f3d74",
+		"reason": "Retained elevation type import relocation.",
+		"checks": [
+			"docs/api/portal-correction-review.md",
+			"src/lib/components/portal/layering/elevation.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/index.d.ts",
+		"before": "86972bda1b0dccb16cd944c63078926e606e3fc88fa94999e29d299e59c0b9a3",
+		"after": "f2ca1fa3debf2a4d476ab7618c8f1c8eb3252988a846fbc21fb486ae2412a9e0",
+		"reason": "Explicitly approved ZLayer export removal.",
+		"checks": ["docs/api/portal-correction-review.md", "scripts/check-consumer.mjs"]
+	},
+	{
+		"key": "declarations:dist/public/components/portal.d.ts",
+		"before": "defde7f7da08d248e84d9574c1d768d004669c1954f5d5619085ed2f5a26a72e",
+		"after": "6a00f21d40e478b1f22c5469cf156baeffb8ccf06b1133480982d05af04ce3f1",
+		"reason": "Explicitly approved ZLayer export removal.",
+		"checks": ["docs/api/portal-correction-review.md", "scripts/check-consumer.mjs"]
+	},
+	{
+		"key": "surfaces:.",
+		"before": "9bbca20f4ec4152e1406eb803207c8ce5075877567133c78c095a70706e9c74f",
+		"after": "7fbea0cfd5ff041e1237e637257f830912bbaa6bdcb10ff6fb8dad08d08dd82d",
+		"reason": "Approved ZLayer removal alongside previously reviewed element additions; scoped breaking exception documented.",
+		"checks": ["docs/api/portal-correction-review.md", "scripts/check-consumer.mjs"]
+	},
+	{
+		"key": "surfaces:./components/portal",
+		"before": "8afa82ed9f59d248dc581aedb6010af7cae8b70e075b9f59ca130ee7bd34b502",
+		"after": "6916cff370045e0a4eb1af3fe33bb820a04107b2d9cc377bc24705a7ea1dd5e0",
+		"reason": "Explicitly approved ZLayer removal from portal surface.",
+		"checks": ["docs/api/portal-correction-review.md", "scripts/check-consumer.mjs"]
+	},
+	{
+		"key": "declarations:dist/components/portal/instance/bond.svelte.d.ts",
+		"before": "1a52d0c356d44dbf38412e2935ed2ebf0cbaff7eeff18c42d7cb819ca1126525",
+		"after": "c1cea1268c7c9e6940d7333a37f3abaf92596f6722a5f3179a56e51f3273c2f5",
+		"reason": "Superseded intermediate W3 declaration. The correction review replaces independent readiness state with one writable sink accessor and derived readiness; see portal-correction-review.md and the newer exact fingerprint above.",
+		"checks": [
+			"src/lib/components/portal/instance/bond.svelte.spec.ts",
+			"src/lib/components/portal/sink-timing.svelte.spec.ts",
+			"src/lib/test/components/portal/modal-sink-health.test.svelte",
+			"src/lib/test/components/portal/modal-sink-degraded.test.svelte",
+			"scripts/check-consumer.mjs"
+		]
+	},
+	{
+		"key": "declarations:dist/components/overlay/behavior.svelte.d.ts",
+		"before": "feebe1421a81d1ebb657a0d137f2a8772ad7cd2d74119eb7626f8dee086be8af",
+		"after": "6e5b50d313bc7eee9b8f80f94d5ef535f91fcac5e3f982d7ce3805b85a79bbb1",
+		"reason": "W3 sink-timing seam: additive `useModalRoot()` export — the shared reactive root-element capture dialog/drawer/popover-dialog roots bind their surface element through, replacing three hand-rolled copies (same `$state` capture, cleanup guard and live `root()` getter). `useModal` additionally wires a DEV-only, once-per-overlay late-sink diagnostic (`warnOnDelayedModalSurface`, 100ms grace window) that reports an open modal whose surface element never appears; no existing member or signature changes.",
+		"checks": [
+			"src/lib/components/portal/sink-timing.svelte.spec.ts",
+			"src/lib/components/dialog/dialog-root.svelte.spec.ts",
+			"src/lib/components/drawer/drawer-root.svelte.spec.ts",
+			"src/lib/components/popover-dialog/popover-dialog-dialog.svelte.spec.ts",
+			"scripts/check-consumer.mjs"
+		]
+	},
+	{
+		"key": "declarations:dist/components/overlay/popup/bond.svelte.d.ts",
+		"before": "ad1a251a5dd10e3d6510603bffcb9cb0ded6cd4d96b9f7cdc5359e320f44f687",
+		"after": "88c47ab216cbb5a2d08fcedb835d3e1c4beaf4bc19a8f96c6b83511def13d029",
+		"reason": "W1 portal-resolution dedup: `PopupBond` gains a read-only `portalBond` getter — one owner-side resolution (`resolveTeleportTarget` over the live `portal` prop, captured registry and ambient portal, falling back to the root portal). Existing members, props, constructors and static paths are unchanged. The popover content surface and its floating boundary now read this single resolution instead of each re-resolving the raw target, so the rendered sink and positioning always agree. See the popover-portal agreement spec (explicit-sink port + target-flip lockstep).",
+		"checks": [
+			"src/lib/components/popover/popover-portal.svelte.spec.ts",
+			"src/lib/components/portal/registry/utils.spec.ts",
+			"src/lib/test/types/popup-contract.type-test.ts",
+			"scripts/check-consumer.mjs"
+		]
+	},
+	{
+		"key": "declarations:dist/components/overlay/popup/types.d.ts",
+		"before": "c6cd0cfcd8f627f77abc447b75063c1f73e96798ef52593016c4ae3e226bba1e",
+		"after": "978007c4a673098cfe7bd090a14fbad0f017ff5b9148004027c9ec9f50f359c3",
+		"reason": "Superseded intermediate W1 declaration: portalBond was required and could reject structural implementers. The correction makes it optional with a runtime fallback for implementations without the member; see portal-correction-review.md and the newer exact fingerprint above.",
+		"checks": [
+			"src/lib/components/popover/popover-portal.svelte.spec.ts",
+			"src/lib/components/portal/registry/utils.spec.ts",
+			"src/lib/test/types/popup-contract.type-test.ts",
+			"scripts/check-consumer.mjs"
+		]
+	},
+	{
+		"key": "declarations:dist/components/overlay/popup/types.d.ts",
+		"before": "c6cd0cfcd8f627f77abc447b75063c1f73e96798ef52593016c4ae3e226bba1e",
 		"after": "da8f2e3cabb4820b8b50dd2daf4c628b62af0a5db9e364536b849129bd633035",
 		"reason": "T3: replace implementation-derived Pick member groups with independent, equivalent interfaces; keep every exposed member and runtime object (see menu/select-parity type assertions). Additionally, PopoverBond gains one additive optional member, `virtualElement?: VirtualElement | undefined`, written by `<Popover.Root reference>` from a rect getter so content can follow a caret or selection range no element occupies. Every PopupBond instance carries the field (`$state`, present but `undefined` unless anchored), so the shared snippet contract keeps sibling families assignable: an absent anchor resolves `reference` to the trigger. Tracked in the member review card.",
 		"checks": [
@@ -278,6 +426,99 @@
 		"checks": [
 			"src/lib/test/contracts/root-identity-audit.spec.ts",
 			"src/lib/kernel/render/lifecycle.svelte.spec.ts",
+			"scripts/check-consumer.mjs"
+		]
+	},
+	{
+		"key": "declarations:dist/components/portal/registry/utils.d.ts",
+		"before": "64101c3764cc683d69f40a1b46ec2d20b999117b72f13c76d50691a6de3b8110",
+		"after": "85b627c31d4ce353f70b5e0adcd3ee054cf2659ddf529b8c7933ebbb170c400c",
+		"reason": "Single-source the root portal id. Internal `ROOT_PORTAL_ID` ('root.l0') replaces the literal in `resolveTeleportTarget`'s default, whose `rootId` parameter is now typed `RootPortals`. Today: every `<Root>` opens its host portal at 'root.l0' and an unresolved explicit target falls through to it; the default value is the same string, so every resolution result and fallback order is unchanged. Tomorrow: a renamed seed or an additional root band changes in one module instead of three, additively — callers may still pass an explicit `rootId`, and the type only names the literal that already resolved. Verified by the registry fallback spec, the rendered-parts id/teardown spec and the composition contract that asserts `data-portal=\"root.l0\"`.",
+		"checks": [
+			"src/lib/components/portal/registry/utils.spec.ts",
+			"src/lib/components/portal/instance/portal-atom.svelte.spec.ts",
+			"src/lib/test/contracts/component-composition.svelte.spec.ts",
+			"scripts/check-consumer.mjs"
+		]
+	},
+	{
+		"key": "declarations:dist/components/portal/registry/index.d.ts",
+		"before": "244e4e16b972483d43068906990f0c6f78365b865769435a7b13ce1213059d30",
+		"after": "0b22058fa33182c6531c81de0f2ca1eb55fba12814659dd2038a689d5790ce79",
+		"reason": "Re-export the internal `ROOT_PORTAL_ID` from the registry barrel so `<Root>` and the teleport fallback read one constant. Additive export only: no existing name, signature or default changes, and the value does not reach the published `@ixirjs/ui/components/portal` surface, which names its six exports explicitly. Tomorrow: the same constant can back further root-scoped defaults without a new declaration seam.",
+		"checks": [
+			"src/lib/components/portal/registry/utils.spec.ts",
+			"src/lib/components/portal/instance/portal-atom.svelte.spec.ts",
+			"scripts/check-consumer.mjs"
+		]
+	},
+	{
+		"key": "declarations:dist/components/overlay/model.svelte.d.ts",
+		"before": "6f145533d3341f484616261308a478e8ebd146058a2df3520a7957087d7c7392",
+		"after": "1558663dbaaddc2211ee3adf88ae98bb005c47b8a98949b88ea5a827d1366aba",
+		"reason": "Additive optional `readonly isDisposed?: boolean` on `OverlayLike` (overlay stack, portal surface, policies). Optional, so implementations without disposal (dialog/drawer/sidebar OverlayBond) are structurally unchanged; PopupBond implements it. Consumed by PortalSurface to drop retained rank for a dead owner — the portal review F3 guard. Today: absent stays falsy, so no behavior change for any family. Tomorrow: any disposed-capable overlay can expose it additively.",
+		"checks": [
+			"src/lib/components/portal/surface/portal-surface.svelte.spec.ts",
+			"src/lib/components/overlay/popup/defaults.svelte.spec.ts",
+			"src/lib/components/portal/README.md"
+		]
+	},
+	{
+		"key": "declarations:dist/components/overlay/popup/bond.svelte.d.ts",
+		"before": "ad1a251a5dd10e3d6510603bffcb9cb0ded6cd4d96b9f7cdc5359e320f44f687",
+		"after": "b21825e9d853097588164a1f4ca7475ffe0453a862a008f5c6708e85b3e8ba32",
+		"reason": "Additive `get isDisposed()` on the shared PopupBond, the public spelling of the existing internal `#disposed` flag set by `dispose()`. Consumed by PortalSurface's rank-retention guard (portal review F3). Today: `dispose()` already set the flag; the getter only exposes it. Tomorrow: other disposed-capable owners may implement `OverlayLike.isDisposed` the same way.",
+		"checks": [
+			"src/lib/components/portal/surface/portal-surface.svelte.spec.ts",
+			"src/lib/components/overlay/popup/defaults.svelte.spec.ts",
+			"src/lib/components/portal/README.md"
+		]
+	},
+	{
+		"key": "declarations:dist/components/portal/index.d.ts",
+		"before": "1a7d80c7d5196b0539678030a9a9af6b43de59aace7ded7299fbc543c829b1f3",
+		"after": "7d96fd1d5831ecf497be6764ddb3eefd1a7363e146b9fb84f198b03cd8d28ed0",
+		"reason": "Barrel re-export of `port` now points at `$ixirjs/ui/utils/port` after the primitive relocated to the bottom layer (portal convergence W1, C5 — infra must never import a family folder). Additive: the public `components/portal` surface still names `port` exactly as before, only its source moved. Today: both spellings resolve identically. Tomorrow: further bottom-layer primitives follow the same relocation pattern without a public-seam change.",
+		"checks": [
+			"docs/architecture/portal.md",
+			"src/lib/components/portal/index.ts",
+			"src/lib/utils/port.svelte.spec.ts",
+			"src/lib/test/contracts/layer-arrow-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/portal/mounting/port.d.ts",
+		"before": "5584436b7cf9fdb1391380905f904fa0ddf7501c8bc1151e681b42b4cb56fe31",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Declaration file removed from its `components/portal/mounting` home; `port` moved verbatim to `src/lib/utils/port.ts` (portal convergence W1, C5) with its spec alongside. Additive: no signature change — the deletion here is a relocation, and the same content now lives at `utils/port.d.ts` (see its entry). Today: mounting/ no longer ships a declaration. Tomorrow: nothing can import infra from a family folder for this primitive.",
+		"checks": [
+			"docs/architecture/portal.md",
+			"src/lib/attachments/portal.svelte.ts",
+			"src/lib/utils/port.svelte.spec.ts",
+			"src/lib/test/contracts/layer-arrow-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/utils/port.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "5584436b7cf9fdb1391380905f904fa0ddf7501c8bc1151e681b42b4cb56fe31",
+		"reason": "New declaration home for the canonical re-parent primitive, relocated from `components/portal/mounting/port.ts` (portal convergence W1, C5). Content is verbatim (same sha256 as the old file's). Additive: the public barrel still re-exports `port`, and `attachments/portal` re-exports it for the curried spelling — the arrow `attachments → components` is uncrossed. Today: one implementation, one spec, at the bottom layer. Tomorrow: any portal/attachment consumer imports it from `utils`.",
+		"checks": [
+			"docs/architecture/portal.md",
+			"src/lib/utils/port.svelte.spec.ts",
+			"src/lib/test/contracts/layer-arrow-audit.spec.ts",
+			"src/lib/attachments/portal.svelte.ts"
+		]
+	},
+	{
+		"key": "surfaces:./components/portal",
+		"before": "8afa82ed9f59d248dc581aedb6010af7cae8b70e075b9f59ca130ee7bd34b502",
+		"after": "d19bcc9c0b297f4699cdf0858cf73488a48b2a815b67ffb5057bcb40c14fcc8f",
+		"reason": "Public `./components/portal` surface: `port`'s resolved declaration path moves from `dist/components/portal/mounting/port.d.ts` to `dist/utils/port.d.ts` (portal convergence W1, C5). Export names, order and signatures are byte-identical — only one member's backing file changed, and the consumer check rehearses the unchanged public import. Today: no downstream source change. Tomorrow: same surface, same names, bottom-layer implementation.",
+		"checks": [
+			"docs/architecture/portal.md",
+			"src/lib/public/components/portal.ts",
+			"src/lib/utils/port.svelte.spec.ts",
 			"scripts/check-consumer.mjs"
 		]
 	}

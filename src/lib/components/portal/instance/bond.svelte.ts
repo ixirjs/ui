@@ -12,7 +12,7 @@ import {
 	type LayerInput,
 	type LayerRelation,
 	type ZIndexInput
-} from '$ixirjs/ui/components/portal/layering/z-layer.svelte';
+} from '$ixirjs/ui/components/portal/layering/elevation';
 
 export type PortalBondProps = {
 	id: string;
@@ -27,7 +27,6 @@ export type PortalElevationEntry = {
 	'z-index'?: ZIndexInput | undefined;
 };
 
-// `ZLayer` reads the anchor scope under this same key (`@ixirjs/context/portal`).
 export const PortalContext = Kernel.context<PortalBond>('portal');
 
 // One portal: a teleport sink (its Inner, once mounted), local layer anchors, and elevation
@@ -35,8 +34,31 @@ export const PortalContext = Kernel.context<PortalBond>('portal');
 export class PortalBond {
 	readonly name = 'portal';
 	readonly props: PortalBondProps;
-	/** The Inner element — teleport sink and floating-ui boundary — written by Inner on mount. */
-	sink = $state<HTMLElement>();
+	/**
+	 * The Inner element — teleport sink and floating-ui boundary — written by Inner on mount.
+	 * MUST stay `$state`: transition effects track the sink and wake when a late sink lands, and a
+	 * derived render read re-runs on readiness. A plain field would resolve mount order once and
+	 * freeze it (the C4 reactivity contract, docs/architecture/portal.md §L2).
+	 */
+	#sink = $state<HTMLElement>();
+	#sinkWaiters = new Set<(node: HTMLElement) => void>();
+
+	get sink(): HTMLElement | undefined {
+		return this.#sink;
+	}
+
+	set sink(node: HTMLElement | undefined) {
+		this.#sink = node;
+		if (!node) return;
+		const waiters = [...this.#sinkWaiters];
+		this.#sinkWaiters.clear();
+		for (const resolve of waiters) resolve(node);
+	}
+
+	/** Sink availability, including assignments through the public sink property. */
+	get sinkReady(): boolean {
+		return this.#sink !== undefined;
+	}
 	#anchors = new SvelteMap<string, () => number>();
 	#portals: PortalsBond | undefined;
 
@@ -66,12 +88,44 @@ export class PortalBond {
 		return this.props.id;
 	}
 
+	/** Alias of `sinkElement` for the floating-ui boundary role. Prefer `sinkElement` so the
+	 * element keeps exactly one spelling. */
 	get boundaryElement(): HTMLElement | undefined {
 		return this.sinkElement;
 	}
 
+	/** The canonical name for the Inner element. It serves two roles — teleport sink and
+	 * floating-ui boundary — so `boundaryElement` aliases it for the floating role. */
 	get sinkElement(): HTMLElement | undefined {
 		return this.sink;
+	}
+
+	/** Called by Portal.Inner when its element is captured: marks the sink ready and drains waiters. */
+	setSink(node: HTMLElement): void {
+		this.sink = node;
+	}
+
+	/** Called by Portal.Inner when its element unmounts: clears the sink and its readiness. */
+	clearSink(node: HTMLElement): void {
+		if (this.sink !== node) return;
+		this.sink = undefined;
+	}
+
+	/**
+	 * Resolves with the captured sink — immediately when ready, otherwise on the next capture.
+	 *
+	 * Remains pending if no sink is ever assigned, and a pending waiter is retained by the bond
+	 * until the next capture — nothing cancels it. This signals only sink availability, not the
+	 * mounting of an overlay surface; observe the surface through its attachment or onmount.
+	 */
+	waitForSink(): Promise<HTMLElement | undefined> {
+		return new Promise((resolve) => {
+			if (this.sinkReady) {
+				resolve(this.sink);
+				return;
+			}
+			this.#sinkWaiters.add(resolve);
+		});
 	}
 
 	anchor(name: string, value: () => number): () => void {

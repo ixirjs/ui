@@ -16,9 +16,9 @@
 	// The sink is the element itself; minted once so the node is not re-captured per invalidation.
 	const sinkKey = createAttachmentKey();
 	const capture = (node: HTMLElement) => {
-		bond.sink = node;
+		bond.setSink(node);
 		return () => {
-			if (bond.sink === node) bond.sink = undefined;
+			bond.clearSink(node);
 		};
 	};
 

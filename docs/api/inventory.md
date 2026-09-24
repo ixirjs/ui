@@ -422,7 +422,6 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 - `Virtualizer`
 - `VirtualOptions`
 - `ZIndexInput`
-- `ZLayer`
 
 ## ./components/accordion
 
@@ -998,7 +997,6 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 - `TeleportExtendProps`
 - `TeleportProps`
 - `ZIndexInput`
-- `ZLayer`
 
 ## ./components/progress
 

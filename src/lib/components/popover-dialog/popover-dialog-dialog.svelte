@@ -7,7 +7,8 @@
 		backdropPress,
 		modalRootAttrs,
 		surfaceKeydown,
-		useModal
+		useModal,
+		useModalRoot
 	} from '$ixirjs/ui/components/overlay/behavior.svelte';
 	import { PopoverDialogContext } from './bond.svelte';
 	import type { PopoverDialogContentProps } from './types';
@@ -30,17 +31,11 @@
 
 	// The surface element, captured reactively: the modal effects (inert siblings) need it, and the
 	// portal surface renders it only once its sink has resolved — after this component's first effect.
-	let rootElement = $state<HTMLElement>();
-	function captureRoot(node: HTMLElement) {
-		rootElement = node;
-		return () => {
-			if (rootElement === node) rootElement = undefined;
-		};
-	}
+	const { root, captureRoot } = useModalRoot();
 	const rootId =
 		untrack(() => restProps.id as string | undefined) ?? Kernel.id(bond.id, `${bond.name}-root`);
 	bond.attachPart('root', rootId);
-	useModal(bond, { root: () => rootElement });
+	useModal(bond, { root });
 
 	// Consumer first; preventing default keeps the escape/tab-trap policy from running.
 	const surface = surfaceKeydown(bond);

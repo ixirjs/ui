@@ -8,7 +8,8 @@
 	import {
 		modalRootAttrs,
 		surfaceKeydown,
-		useModal
+		useModal,
+		useModalRoot
 	} from '$ixirjs/ui/components/overlay/behavior.svelte';
 	import { DrawerBond, DrawerContext } from './bond.svelte';
 	import type { SlideoverRootProps } from './types';
@@ -76,16 +77,10 @@
 
 	// The surface element, captured reactively: the modal effects (inert siblings) need it, and the
 	// portal surface renders it only once its sink has resolved — after this root's first effect.
-	let rootElement = $state<HTMLElement>();
-	function captureRoot(node: HTMLElement) {
-		rootElement = node;
-		return () => {
-			if (rootElement === node) rootElement = undefined;
-		};
-	}
+	const { root, captureRoot } = useModalRoot();
 	const rootId = untrack(() => restProps.id as string | undefined) ?? Kernel.id(ID, 'drawer-root');
 	bond.attachPart('root', rootId);
-	useModal(bond, { root: () => rootElement });
+	useModal(bond, { root });
 	// Consumer first; preventing default keeps the escape/tab-trap policy from running.
 	const surface = surfaceKeydown(bond);
 	function keydown(event: KeyboardEvent) {

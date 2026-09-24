@@ -79,8 +79,8 @@ export interface PopoverOverlayProps<
 	/** Semantic z-index layer for the floating content. Defaults to `'popover'`. */
 	layer?: LayerInput | undefined;
 	/**
-	 * Order the content relative to a registered ZLayer anchor — `below` a
-	 * sticky header registered via `ZLayer.anchor(...)` puts the popover beneath it.
+	 * Order the content relative to a registered layer anchor — `below` a
+	 * sticky header registered via `PortalBond.anchor(...)` puts the popover beneath it.
 	 */
 	order?: LayerRelation | undefined;
 	/** Explicit z-index for the overlay. Prefer the semantic layer unless resolving a stacking conflict. */
@@ -124,7 +124,7 @@ export interface PopoverContentProps<
 	overlay?: Component<PopoverOverlayProps>;
 	/** Semantic z-index layer for the floating content. Defaults to `'popover'`. */
 	layer?: LayerInput | undefined;
-	/** Order the content relative to a registered ZLayer anchor (sticky-under). */
+	/** Order the content relative to a registered layer anchor (sticky-under). */
 	order?: LayerRelation | undefined;
 	/** Explicit z-index for the floating content, forwarded to the {@link Overlay}. */
 	'z-index'?: ZIndexInput | undefined;

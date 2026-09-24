@@ -39,7 +39,7 @@ export { List } from './components/list';
 export { Pagination } from './components/pagination';
 export { Popover } from './components/popover';
 export { PopoverDialog } from './components/popover-dialog';
-export { Portal, PortalSurface, Teleport, ZLayer } from './components/portal';
+export { Portal, PortalSurface, Teleport } from './components/portal';
 export { ProgressCircular, ProgressLinear } from './components/progress';
 export { QRCode } from './components/qr-code';
 export { Radio, RadioGroup } from './components/radio';

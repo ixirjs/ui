@@ -27,6 +27,9 @@ export interface OverlayLike {
 	readonly isOpen: boolean;
 	readonly isDisabled: boolean;
 	readonly modal?: boolean;
+	/** True once disposed. A portal surface drops retained state for a dead owner instead of
+	 * keeping a phantom elevation. Optional: implementations without disposal omit it. */
+	readonly isDisposed?: boolean;
 	open(): void;
 	close(): void;
 	toggle(): void;

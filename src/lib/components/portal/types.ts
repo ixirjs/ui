@@ -4,7 +4,7 @@ import type { Factory } from '$ixirjs/ui/types';
 import type { PortalBond } from './instance/bond.svelte';
 import type { RootPortals } from '$ixirjs/ui/components/root/types';
 import type { OverlayLike } from '$ixirjs/ui/components/overlay/model.svelte';
-import type { LayerInput, LayerRelation, ZIndexInput } from './layering/z-layer.svelte';
+import type { LayerInput, LayerRelation, ZIndexInput } from './layering/elevation';
 
 export type PortalId = RootPortals | (string & {});
 export type PortalTarget = PortalId | PortalBond;
@@ -60,10 +60,23 @@ export interface PortalSurfaceProps<
 	owner?: OverlayLike | undefined;
 	/** Named elevation band the surface sits in. Bands order relative to each other, not by raw z-index. */
 	band?: LayerInput | undefined;
-	/** Orders this surface against a registered layer anchor (sticky-under). */
+	/**
+	 * Orders this surface against a portal-local layer anchor: `{ below }` sits one under the
+	 * anchor's value, `{ above }` one over. A resolved relation wins over `rank`.
+	 *
+	 * Requires `band`: without one the surface resolves no elevation, so `order` is ignored.
+	 */
 	order?: LayerRelation | undefined;
-	/** Explicit z-index, escaping the band ordering. Prefer `band` unless you have a specific stacking conflict. */
+	/**
+	 * Explicit z-index override. A number is added as an offset to the resolved band value; a
+	 * function receives the resolved value and returns the final CSS z-index. Prefer `band` unless
+	 * you have a specific stacking conflict. Offsets can reorder bands within a stacking context,
+	 * but cannot escape ancestor stacking-context containment.
+	 */
 	'z-index'?: ZIndexInput | undefined;
-	/** Content of this part. */
+	/**
+	 * Ported content of the surface. The portal root is `pointer-events-none`, so page clicks pass
+	 * through; interactive content must re-enable `pointer-events` on its own root.
+	 */
 	children?: PortalSurfaceChildren;
 }

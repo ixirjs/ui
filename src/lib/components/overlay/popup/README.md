@@ -34,12 +34,28 @@ and profile discovery, not family `instanceof` checks or property existence: uns
 exist internally on the shared class, while family views hide them and unsupported getters throw.
 For component composition use props, snippets and presets, not subclassing or constructor injection.
 
+## Portals
+
+The target is resolved **once, on the owner**: `PopupBond.portalBond` applies the configured
+`portal` prop (a registry id resolved through the captured `<Portals>`, or a passed-through
+`PortalBond`), falling back to the ambient portal and then the root portal. The content surface and
+the floating boundary both read `bond.portalBond`; neither re-resolves the raw target, so the
+rendered surface and its positioning always agree on one sink. Consumer `portal` props flow through
+the family roots that expose them (Popover, Tooltip, DropdownMenu, ContextMenu).
+
 ## Contracts and verification
 
 Family interfaces expose structural contracts. `OverlayState` is shared with the independently
 implemented modal/host families; their unrelated constructors and factory APIs are unchanged.
 Cross-family context casts remain only where the fused modal borrows a subset of another family's
 parts, not as a legacy factory bridge.
+
+**Reactivity contract (portal convergence, C4):** every flag on the shared Bond that gates a guard,
+effect or derived is `$state`. `#disposed` was a plain field until 2026-09-21, so a portal surface's
+retained-rank guard could not react to it and a manually disposed standalone owner kept a phantom
+elevation; the repair made the field `$state` and the surface's real-owner dispose spec pins the
+reaction. Write every new guard on `$state` state and ship it with a test that fails when the guard
+is inert — a plain-field guard does not fire, it only looks like it does.
 
 `defaults.svelte.spec.ts` verifies every published popup root, canonical item identity and teardown.
 The existing family suites preserve callback, label/query, keyboard and overlay behavior. The

@@ -131,7 +131,7 @@ export const tooltipContentProps: PropDefinition[] = [
 		name: 'order',
 		type: 'LayerRelation | undefined',
 		default: 'undefined',
-		description: 'Order the content relative to a registered ZLayer anchor (sticky-under).'
+		description: 'Order the content relative to a registered layer anchor (sticky-under).'
 	},
 	{
 		name: 'overlay',

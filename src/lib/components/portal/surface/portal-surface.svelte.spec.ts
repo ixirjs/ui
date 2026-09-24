@@ -13,6 +13,9 @@ import {
 } from '$ixirjs/ui/components/portal/registry';
 import PortalSurface from './portal-surface.svelte';
 import Probe from '$ixirjs/ui/test/components/portal/portal-surface-probe.test.svelte';
+import LivenessProbe from '$ixirjs/ui/test/components/portal/portal-surface-liveness-probe.test.svelte';
+import RealOwnerProbe from '$ixirjs/ui/test/components/portal/portal-surface-real-owner-probe.test.svelte';
+import { PopupBond } from '$ixirjs/ui/components/overlay/popup/bond.svelte';
 
 const TestPortalSurface = PortalSurface as unknown as Component<PortalSurfaceProps>;
 
@@ -119,6 +122,63 @@ describe('PortalSurface', () => {
 
 		await rerender({ owner: replacement });
 		expect(surface?.style.zIndex).toBe('30');
+
+		unmount();
+		sink.remove();
+	});
+
+	it('drops retained rank when its owner is disposed', async () => {
+		const { rerender, unmount } = render(LivenessProbe);
+		await tick();
+		const surface = document.querySelector<HTMLElement>('.liveness-surface');
+
+		// Enrolled at rank 1 in the root portal: ambient 30 + rank 1.
+		expect(surface?.style.zIndex).toBe('31');
+
+		// Disposing the owner must drop the retention back to the band base, even though the owner
+		// keeps reporting `isOpen` — a dead overlay does not stack.
+		await rerender({ disposed: true });
+		expect(surface?.style.zIndex).toBe('30');
+
+		unmount();
+	});
+
+	it('drops retained rank when a real PopupBond owner is disposed', async () => {
+		// A standalone bond with `open: true` mirrors a running overlay whose owner is disposed
+		// out from under the mounted surface — the guard must react to the bond's own disposal.
+		const bond = PopupBond.create('popover', {
+			open: true,
+			modal: true,
+			placements: ['bottom'],
+			placement: 'bottom',
+			offset: 8,
+			position: 'absolute'
+		});
+		const { unmount } = render(RealOwnerProbe, { owner: bond });
+		await tick();
+		const surface = document.querySelector<HTMLElement>('.real-owner-surface');
+
+		expect(surface?.style.zIndex).toBe('31'); // ambient 30 + rank 1
+
+		bond.dispose();
+		await tick();
+		expect(surface?.style.zIndex).toBe('30'); // reactive disposal, not a stale enrollment
+
+		unmount();
+	});
+
+	it('warns when order/z-index is set without a band', async () => {
+		const sink = document.createElement('div');
+		document.body.append(sink);
+		const portal = portalTarget('local', sink, sink);
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const { unmount } = render(TestPortalSurface, {
+			props: { portal, order: { below: 'header' }, class: 'unbanded-surface' }
+		});
+		await tick();
+
+		expect(sink.querySelector('.unbanded-surface')).not.toBeNull();
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('`order`/`z-index` need a `band`'));
 
 		unmount();
 		sink.remove();

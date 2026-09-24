@@ -8,7 +8,7 @@ export {
 	type PortalStateProps
 } from './instance/bond.svelte';
 export { default as ActivePortal } from './mounting/active-portal.svelte';
-export { port } from './mounting/port';
+export { port } from '$ixirjs/ui/utils/port';
 export { default as Teleport } from './mounting/teleport.svelte';
 export { PortalSurface } from './surface';
 export * from './layering';

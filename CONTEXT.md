@@ -158,9 +158,9 @@ contracts on non-popup families remain supported.
 
 **Containment scope** — the DOM and stacking context a portal keeps overlays inside. A popover opened inside a dialog should target the dialog's host portal by default, not the document body.
 
-**ZLayer / band** — the current elevation model. Built-in bands are `base`, `positioned`, `modal`, and `ambient`; `ZLayer.value` computes the natural z-index from the band, parent layer, relation, and offset.
+**Band / elevation** — the elevation model. Built-in bands are `base`, `positioned`, `modal`, and `ambient`. A surface resolves its z-index through `PortalBond.elevation` (band + registry rank, or an anchor-relative value, plus a `z-index` offset). Offsets can reorder surfaces within one stacking context; they cannot escape ancestor stacking-context containment.
 
-**Layer anchor / relation** — a named z reference registered with `ZLayer.anchor(...)`; a relation (`{ below }` or `{ above }`) pins a layer just below or above that anchor. Use it for sticky-under/sticky-over cases instead of magic z constants.
+**Layer anchor / relation** — a named z reference registered with `PortalBond.anchor(...)`; a relation (`{ below }` or `{ above }`) pins a layer just below or above that anchor. Use it for sticky-under/sticky-over cases instead of magic z constants.
 
 **Overlay behavior** — shared attribute, event and lifecycle helpers in
 `src/lib/components/overlay/behavior.svelte.ts` consume `OverlayState`. They own trigger,

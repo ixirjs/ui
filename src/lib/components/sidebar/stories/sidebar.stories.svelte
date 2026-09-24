@@ -39,7 +39,7 @@
 			overlay: {
 				control: 'boolean',
 				description:
-					'Render as a teleported overlay (modal ZLayer) instead of an in-flow rail. Structural — read once at mount, not toggled at runtime.'
+					'Render as a teleported overlay (modal band) instead of an in-flow rail. Structural — read once at mount, not toggled at runtime.'
 			}
 		}
 	});

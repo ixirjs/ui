@@ -1,10 +1,13 @@
 <script lang="ts">
 	import { Root } from '$ixirjs/ui/components/root';
 	import { Popover } from '$ixirjs/ui/components/popover';
-	import { ZLayer } from '$ixirjs/ui/components/portal';
+	import { PortalContext } from '$ixirjs/ui/components/portal';
 
+	// Register the sticky header's z against the ambient portal bond — the same scope `ZLayer.anchor`
+	// used to read, now through the unified `PortalBond.anchor`. The header and the popover surface
+	// resolve to the same root portal, so ordering still resolves below the anchor.
 	function legacyAnchor(name: string, value: number) {
-		return (_node: HTMLElement) => ZLayer.anchor(name, () => value);
+		return (_node: HTMLElement) => PortalContext.getOptional()?.anchor(name, () => value);
 	}
 </script>
 

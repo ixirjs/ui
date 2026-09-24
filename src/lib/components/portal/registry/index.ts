@@ -5,4 +5,9 @@ export {
 	type PortalsProps,
 	type PortalsStateProps
 } from './bond.svelte';
-export { describePortalTarget, resolvePortal, resolveTeleportTarget } from './utils';
+export {
+	describePortalTarget,
+	resolvePortal,
+	resolveTeleportTarget,
+	ROOT_PORTAL_ID
+} from './utils';

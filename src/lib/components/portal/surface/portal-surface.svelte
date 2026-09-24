@@ -12,7 +12,7 @@
 		resolveTeleportTarget
 	} from '$ixirjs/ui/components/portal/registry';
 	import { hasUnresolvedExplicitTarget } from '$ixirjs/ui/components/portal/registry/utils';
-	import { port } from '$ixirjs/ui/components/portal/mounting/port';
+	import { port } from '$ixirjs/ui/utils/port';
 	import type { PortalSurfaceProps } from '$ixirjs/ui/components/portal/types';
 	import type { Base, HtmlElementTagName } from '$ixirjs/ui/authoring';
 	import type { PresetLike } from '$ixirjs/ui/preset';
@@ -56,13 +56,18 @@
 			retainedEnrollment.portal === targetPortal
 	);
 	$effect(() => {
-		if (liveRank > 0 && owner && band !== undefined && targetPortal) {
+		if (liveRank > 0 && owner && !owner.isDisposed && band !== undefined && targetPortal) {
 			retainedEnrollment = { owner, band, portal: targetPortal, rank: liveRank };
-		} else if (retainedEnrollment && !retainsCurrentEnrollment) {
+		} else if (
+			retainedEnrollment &&
+			(!retainsCurrentEnrollment || retainedEnrollment.owner.isDisposed)
+		) {
 			retainedEnrollment = undefined;
 		}
 	});
-	// Preserve rank only while the same enrollment closes and its exit animation runs.
+	// Preserve rank only while the same enrollment closes and its exit animation runs — and never
+	// for a disposed owner: a disposed bond keeps reporting its open state, but its elevation must
+	// fall back to the band base once the stack drops it.
 	const rank = $derived(
 		liveRank || (retainsCurrentEnrollment ? (retainedEnrollment?.rank ?? 0) : 0)
 	);
@@ -78,7 +83,7 @@
 	const content = $derived(targetElement ? ui : undefined);
 
 	$effect(() => {
-		if (!owner || band === undefined || !targetPortal || !isOpen) return;
+		if (!owner || band === undefined || !targetPortal || !isOpen || owner.isDisposed) return;
 		return portalsBond?.enrollOverlay(owner, band, targetPortal);
 	});
 
@@ -97,6 +102,12 @@
 			console.warn(
 				`[ixirjs] <PortalSurface${describePortalTarget(portal)}>: no portal sink resolved; nothing is ported.`
 			);
+			return;
+		}
+		if (band === undefined && (order !== undefined || zIndex !== undefined)) {
+			console.warn(
+				`[ixirjs] <PortalSurface${describePortalTarget(portal)}>: \`order\`/\`z-index\` need a \`band\`; both are ignored without one.`
+			);
 		}
 	});
 
@@ -104,7 +115,9 @@
 		return port(node, targetElement);
 	}
 
-	// The attachment rides its own key, minted once so the node is not re-ported per invalidation.
+	// Re-port rides the re-render, same mechanism as Teleport — key minted once, `teleport` rebuilt
+	// as a closure over the current target, reinstalled when the `data-portal`/sink reads below
+	// re-render the part. See docs/architecture/portal.md §Mounting.
 	const teleportKey = createAttachmentKey();
 
 	// Own attributes after the consumer's: the surface owns its elevation style and band markers.
@@ -120,6 +133,7 @@
 			class: '',
 			as: () => as,
 			base: () => base,
+			// lane-justification: infra surface with no preset slot — layer arrives with the outer part's props packet.
 			// A root that hands its props here passes its `presets` slot as `presetLayer`, and its
 			// driver motion as `defaults` (Drawer.Root fades its surface) — the same two PortalHost forwards.
 			layer: () => restProps.presetLayer as PresetLike | undefined

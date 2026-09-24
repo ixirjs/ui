@@ -9,7 +9,7 @@
 		PortalsContext,
 		resolveTeleportTarget
 	} from '$ixirjs/ui/components/portal/registry';
-	import { port } from './port';
+	import { port } from '$ixirjs/ui/utils/port';
 
 	let {
 		portal,
@@ -24,7 +24,7 @@
 
 	const portalBond = $derived(resolveTeleportTarget(portalsBond, portal, ambientPortal));
 
-	const targetElement = $derived(portalBond?.boundaryElement);
+	const targetElement = $derived(portalBond?.sinkElement);
 
 	// Warn (in an effect, after registration settles) when no target element resolves.
 	$effect(() => {
@@ -39,7 +39,10 @@
 		return port(node, targetElement);
 	}
 
-	// The attachment rides its own key, minted once so the node is not re-ported per invalidation.
+	// Re-port rides the re-render: the key is minted once, `teleport` is rebuilt each render as a
+	// closure over the current target, and the targetElement read in the dispatch below drives the
+	// re-install (old cleanup, then the new fn). Full mechanism and rationale:
+	// docs/architecture/portal.md §Mounting.
 	const teleportKey = createAttachmentKey();
 
 	const el = Kernel.element(() => ({ [teleportKey]: teleport, ...restProps }), {

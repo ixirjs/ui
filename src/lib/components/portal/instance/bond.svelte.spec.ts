@@ -40,6 +40,23 @@ describe('PortalBond — local anchors and elevation', () => {
 
 // Teleport sink and floating-ui boundary are one element — the Inner, once it mounted.
 describe('PortalBond — containment boundary', () => {
+	it('supports direct writes, multiple waiters, replacement and recapture', async () => {
+		const bond = makePortal();
+		const first = document.createElement('div');
+		const second = document.createElement('div');
+		const pending = [bond.waitForSink(), bond.waitForSink()];
+		bond.sink = first;
+		expect(bond.sinkReady).toBe(true);
+		expect(await Promise.all(pending)).toEqual([first, first]);
+		bond.sink = second;
+		bond.clearSink(first);
+		expect(await bond.waitForSink()).toBe(second);
+		bond.sink = undefined;
+		expect(bond.sinkReady).toBe(false);
+		const recaptured = bond.waitForSink();
+		bond.setSink(first);
+		expect(await recaptured).toBe(first);
+	});
 	it('boundaryElement is undefined before the Inner mounts and is the Inner afterwards', () => {
 		const bond = makePortal();
 		expect(bond.boundaryElement).toBeUndefined();
@@ -50,5 +67,42 @@ describe('PortalBond — containment boundary', () => {
 
 		bond.sink = undefined;
 		expect(bond.boundaryElement).toBeUndefined();
+	});
+
+	it('tracks sink readiness through Inner capture and resolves waitForSink deferrals', async () => {
+		const bond = makePortal();
+		expect(bond.sinkReady).toBe(false);
+
+		// A waiter minted before the sink exists resolves with the captured element.
+		const pending = bond.waitForSink();
+		const inner = document.createElement('div');
+		bond.setSink(inner);
+
+		expect(bond.sinkReady).toBe(true);
+		expect(await pending).toBe(inner);
+		// A second call observes readiness and resolves immediately.
+		expect(await bond.waitForSink()).toBe(inner);
+
+		bond.clearSink(inner);
+		expect(bond.sinkReady).toBe(false);
+		expect(bond.boundaryElement).toBeUndefined();
+	});
+
+	it('resolves waitForSink immediately once the sink is already ready', async () => {
+		const bond = makePortal();
+		const inner = document.createElement('div');
+		bond.setSink(inner);
+
+		expect(await bond.waitForSink()).toBe(inner);
+	});
+
+	it('clearSink ignores a node that is not the current sink', () => {
+		const bond = makePortal();
+		const inner = document.createElement('div');
+		bond.setSink(inner);
+
+		bond.clearSink(document.createElement('div'));
+		expect(bond.sinkReady).toBe(true);
+		expect(bond.boundaryElement).toBe(inner);
 	});
 });

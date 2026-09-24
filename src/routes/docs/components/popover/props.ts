@@ -96,7 +96,7 @@ export const popoverOverlayProps: PropDefinition[] = [
 		type: 'LayerRelation | undefined',
 		default: 'undefined',
 		description:
-			'Order the content relative to a registered ZLayer anchor — `below` a sticky header registered via `ZLayer.anchor(...)` puts the popover beneath it.'
+			'Order the content relative to a registered layer anchor — `below` a sticky header registered via `PortalBond.anchor(...)` puts the popover beneath it.'
 	},
 	{
 		name: 'portal',
@@ -145,7 +145,7 @@ export const popoverContentProps: PropDefinition[] = [
 		name: 'order',
 		type: 'LayerRelation | undefined',
 		default: 'undefined',
-		description: 'Order the content relative to a registered ZLayer anchor (sticky-under).'
+		description: 'Order the content relative to a registered layer anchor (sticky-under).'
 	},
 	{
 		name: 'overlay',

@@ -315,15 +315,7 @@
 			"namespaces": { "Popover": ["Content", "Indicator", "Root", "Tail", "Trigger"] }
 		},
 		"portal.ts": {
-			"exports": [
-				"ActivePortal",
-				"Portal",
-				"PortalSurface",
-				"Portals",
-				"Teleport",
-				"ZLayer",
-				"port"
-			],
+			"exports": ["ActivePortal", "Portal", "PortalSurface", "Portals", "Teleport", "port"],
 			"namespaces": { "Portal": ["Inner", "Outer"] }
 		},
 		"progress.ts": { "exports": ["ProgressCircular", "ProgressLinear"], "namespaces": {} },
@@ -549,7 +541,6 @@
 		"Toaster",
 		"Tooltip",
 		"Tree",
-		"ZLayer",
 		"createVirtual",
 		"defineSchema",
 		"errorRecordSource",

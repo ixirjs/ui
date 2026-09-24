@@ -2,7 +2,8 @@
 	import type { Snippet } from 'svelte';
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import type { PresetLike } from '$ixirjs/ui/preset';
-	import { ActivePortal, Portal } from '$ixirjs/ui/components/portal';
+	import * as Portal from '$ixirjs/ui/components/portal/instance/atoms';
+	import ActivePortal from '$ixirjs/ui/components/portal/mounting/active-portal.svelte';
 	const ID = $props.id();
 
 	let {
@@ -24,6 +25,7 @@
 	// element by id passes `elementId` as well.
 	const id = $derived(idProp ?? `portal-host.${ID}`);
 
+	// lane-justification: infra surface with no preset slot — layer arrives with the outer part's props packet.
 	// `presetLayer`/`defaults` arrive from a part that hands this host its props packet
 	// (Dialog.Content); they are the layer and the motion of that part's element. Kernel reads
 	// `motion` and `defaults` from the props itself, each at its own priority.

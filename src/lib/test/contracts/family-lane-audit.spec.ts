@@ -247,21 +247,19 @@ it('every triage justification resolves to a real comment or doc section', () =>
 	expect(bad, `Lane-triage refs that do not resolve:\n${bad.join('\n')}`).toEqual([]);
 });
 
+/**
+ * A code ref resolves when the file carries a `lane-justification:` marker comment anywhere in it;
+ * a docs ref (optionally `#section`) resolves by presence. Content-anchored on purpose: the old
+ * `path:line` form went stale whenever an edit above the justification comment shifted its line —
+ * that churn bit the triage four times across the portal review rounds, and this is what ended it.
+ */
 function refResolves(ref: string): boolean {
-	const match = /^(.*?)(?::(\d+))?$/.exec(ref);
-	if (!match) return false;
-	const requested = match[1]?.split('#')[0];
+	const requested = ref.split('#')[0];
 	if (!requested) return false;
 	const stripped = requested.replace(/^src\//, '');
 	const candidates = [join(SOURCE, stripped), join(process.cwd(), requested)];
 	const path = candidates.find((candidate) => existsSync(candidate));
 	if (!path) return false;
-	if (match[2] === undefined) return true; // docs file (optionally sectioned)
-	const lines = readFileSync(path, 'utf8').split('\n');
-	const line = Number(match[2]);
-	if (line < 1 || line > lines.length) return false;
-	const text = (lines[line - 1] ?? '').trim();
-	if (!text) return false;
-	// A `path:line` justification must be a code comment, so it stays attached to the code.
-	return /^(\/\/|\/\*|\*)/.test(text);
+	if (path.startsWith(join(process.cwd(), 'docs'))) return true;
+	return /\/\/\s*lane-justification:/.test(readFileSync(path, 'utf8'));
 }

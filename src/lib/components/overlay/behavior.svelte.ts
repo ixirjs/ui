@@ -7,6 +7,7 @@
  * consumer's via `Kernel.compose`.
  */
 import { on } from 'svelte/events';
+import { DEV } from 'esm-env';
 import { containsTarget, focus, focusTrap, isBrowser } from '$ixirjs/ui/utils/dom.svelte';
 import { acquireBodyLock, acquireInert, siblingsOf } from '$ixirjs/ui/utils/document-lock';
 import { isTopOverlay, useEscapeStack } from './escape-stack.svelte';
@@ -384,6 +385,36 @@ export function contentStateAttrs(o: Overlay) {
 	};
 }
 
+// One late-sink DEV warning per overlay: a modal that stays open without its surface element for
+// longer than the sink-resolution flush is the #3 seam, and the second sighting is noise.
+const lateSinkWarned = new WeakSet<object>();
+
+/**
+ * Shared root-element capture for modal roots.
+ *
+ * The surface element renders only once the portal sink has resolved — one flush after the portal
+ * root mounts — so a modal root cannot read its own element at init. `root` is a live getter over
+ * the captured element the modal effects (inert siblings, `<dialog>.show()`) read; `captureRoot`
+ * attaches to the surface element (`{@attach}`), so the read is reactive without a competing
+ * lifecycle `$effect`.
+ */
+export function useModalRoot(): {
+	root(): HTMLElement | undefined;
+	captureRoot(node: HTMLElement): () => void;
+} {
+	let element = $state<HTMLElement>();
+	function root(): HTMLElement | undefined {
+		return element;
+	}
+	function captureRoot(node: HTMLElement) {
+		element = node;
+		return () => {
+			if (element === node) element = undefined;
+		};
+	}
+	return { root, captureRoot };
+}
+
 /** Everything a modal overlay root does besides its own element: focus, escape stack, document effects. Init-time. */
 export function useModal(
 	o: Overlay,
@@ -393,12 +424,37 @@ export function useModal(
 	useFocusOnOpen(o);
 	useEscapeStack(o);
 	useBodyScrollLock(() => modalIsActive(o));
+	const root = () => options.root?.() ?? o.element('root');
 	useInertSiblings(
 		() => modalIsActive(o),
-		() => options.root?.() ?? o.element('root'),
-		() => (options.root?.() ?? o.element('root'))?.parentElement
+		root,
+		() => root()?.parentElement
 	);
-	useDialogElement(o, () => options.root?.() ?? o.element('root'));
+	useDialogElement(o, root);
+	if (DEV && isBrowser()) warnOnDelayedModalSurface(o, root);
+}
+
+/**
+ * DEV diagnostic for the one-flush-after-open seam (#3): the modal is open but its surface element
+ * never appeared within a short grace window after the open effects ran. Bypasses the sink gating
+ * (or reads the root element before the sink resolved) and would observe `null` where it expects
+ * the surface. Gives the healthy mount-open flow a grace window — the sink resolves within a flush
+ * or two of the portal root mounting, far sooner than the warning — so it only speaks when the
+ * element genuinely lagged. Fires once per overlay.
+ */
+function warnOnDelayedModalSurface(o: Overlay, root: () => HTMLElement | null | undefined): void {
+	$effect(() => {
+		if (!modalIsActive(o) || root()) return;
+		const timer = setTimeout(() => {
+			if (!modalIsActive(o) || root()) return;
+			if (lateSinkWarned.has(o)) return;
+			lateSinkWarned.add(o);
+			console.warn(
+				'[ixirjs] A modal overlay is open but its surface element still does not exist. Check that its target portal mounts an Inner sink. waitForSink() signals sink availability, not surface readiness; observe the surface through an attachment or onmount.'
+			);
+		}, 100);
+		return () => clearTimeout(timer);
+	});
 }
 
 /**

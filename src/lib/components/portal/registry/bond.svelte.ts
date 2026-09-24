@@ -4,7 +4,7 @@ import { SvelteMap } from 'svelte/reactivity';
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 import type { PortalBond } from '$ixirjs/ui/components/portal/instance/bond.svelte';
 import type { Factory } from '$ixirjs/ui/types';
-import { LAYER_BASE, type LayerInput } from '$ixirjs/ui/components/portal/layering/z-layer.svelte';
+import { LAYER_BASE, type LayerInput } from '$ixirjs/ui/components/portal/layering/elevation';
 import type { OverlayLike } from '$ixirjs/ui/components/overlay/model.svelte';
 
 export type PortalsStateProps = {
@@ -24,18 +24,23 @@ type OverlayStackEntry = {
 	bands: Map<LayerInput, Map<OverlayScope, number>>;
 };
 
-// `ZLayer` reads the band scope under this same key (`@ixirjs/context/portals`).
 export const PortalsContext = Kernel.context<PortalsBond>('portals');
 
 // The per-app-root registry: portals by id, named elevation bands, and the open-overlay stack
 // that decides which overlay Escape and outside-press act on.
+//
+// It owns STRUCTURAL invariants only — enrollment lifecycle and clone-on-enroll idempotence. Prop
+// semantics (an `order`/'z-index' without a `band`) are validated by the props' consumer,
+// PortalSurface; the registry only ever sees resolved bands, never the raw props.
 export class PortalsBond {
 	readonly name = 'portals';
 	readonly props: PortalsStateProps;
 	#portals = new SvelteMap<string, PortalBond>();
 	#bands = new SvelteMap<string, number>(Object.entries(LAYER_BASE));
 	#overlayStack = new SvelteMap<OverlayLike, OverlayStackEntry>();
-	#topOverlay: OverlayLike | undefined;
+	// `$state.raw`: replaced on every membership change, never mutated in place. Reading it through
+	// `isTopOverlay` tracks, so a call-time predicate and a derived render read agree.
+	#topOverlay = $state.raw<OverlayLike | undefined>(undefined);
 
 	constructor(props: PortalsStateProps) {
 		this.props = props;
@@ -110,6 +115,16 @@ export class PortalsBond {
 		return !this.#overlayStack.has(overlay) || this.#topOverlay === overlay;
 	}
 
+	// O(overlays in the stack): a surface's rank depends on every other member of its band+scope, so
+	// it cannot be read in isolation. Every mounted surface subscribes to the whole stack through
+	// this call, which is why an enroll/remove re-ranks each of them. Fine at the one-to-three
+	// overlays an app keeps open at once; if that ever grows, the shape to reach for is rank computed
+	// once per membership change and published per overlay, not re-derived per surface.
+	//
+	// Flat-band bound (F2): a single band of N surfaces is dense, so a membership change renumbers
+	// the band's ranks in O(band size) — the documented scale bound for this stack. It is not a
+	// child Collection under one Bond, so `bench:growth` does not apply; the bound is documented,
+	// not gated (docs/architecture/portal.md §L1).
 	rankOf(overlay: OverlayLike, band: LayerInput, scope?: OverlayScope): number {
 		let rank = 0;
 		for (const [entry, stackEntry] of this.#overlayStack) {
@@ -149,6 +164,10 @@ export class PortalsBond {
 	}
 }
 
+// Every enroll/remove clones the entry before mutating. Svelte may run an effect's cleanup after
+// its body has already re-entered (or never run a superseded one), so ref-counting the live entry
+// in place would double-decrement. The entry is small — a refs count plus one scope map per band —
+// so the copy is cheaper than tracking dirty state.
 function cloneOverlayEntry(entry: OverlayStackEntry | undefined): OverlayStackEntry {
 	return {
 		refs: entry?.refs ?? 0,

@@ -21,6 +21,7 @@ export interface ControlOptions {
 	base?: string;
 }
 
+// lane-justification: per-control hub; each control decides its lane via variantProps/instance options.
 /** Internal control seam: identity, presentation, state mutation, and callback context. */
 export function useControl(options: ControlOptions) {
 	const bond = InputContext.get();

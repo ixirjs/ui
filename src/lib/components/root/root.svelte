@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-	import { Portals } from '$ixirjs/ui/components/portal';
+	import { Portals, ROOT_PORTAL_ID } from '$ixirjs/ui/components/portal';
 	import { PortalHost } from '$ixirjs/ui/components/portal/instance';
 	import { RootBond, RootContext } from './bond.svelte';
 	import type { RootProps } from './types';
@@ -34,7 +34,7 @@
 			bond.rootElement = node;
 		}}
 		{base}
-		id="root.l0"
+		id={ROOT_PORTAL_ID}
 		{...el.attrs}
 	>
 		{@render portal?.()}

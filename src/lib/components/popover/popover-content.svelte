@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { createAttachmentKey } from 'svelte/attachments';
-	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-	import type { PresetModuleName } from '$ixirjs/ui/preset';
 	import {
 		PortalContext,
 		PortalsContext,
 		resolveTeleportTarget
 	} from '$ixirjs/ui/components/portal';
+	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
+	import type { PresetModuleName } from '$ixirjs/ui/preset';
 	import {
 		contentStateAttrs,
 		focusContentOnMount
@@ -19,12 +19,14 @@
 
 	const bond = PopoverContext.getOrThrow('<PopoverOverlay /> must be used within a <Popover />');
 
-	// Resolve the configured portal (id or bond); fall back to the ambient PortalBond when
-	// none is configured or the id is unknown.
-	const portals = PortalsContext.get();
-	const ambientPortal = PortalContext.get();
+	// The portal this popup ports into — resolved once on the owner (PopupBond), so the surface
+	// and the floating boundary agree without each part re-resolving the raw target.
+	const portals = PortalsContext.getOptional();
+	const ambientPortal = PortalContext.getOptional();
 	const activePortalBond = $derived(
-		resolveTeleportTarget(portals, bond.props.portal, ambientPortal)
+		'portalBond' in bond
+			? bond.portalBond
+			: resolveTeleportTarget(portals, bond.props.portal, ambientPortal)
 	);
 
 	let {
