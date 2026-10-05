@@ -47,8 +47,11 @@ export const TabsContext = Kernel.context<TabsBond>('bond/tabs');
 export class TabsBond<T = unknown> implements ITabs<T> {
 	readonly name = 'tabs';
 	readonly props: TabsBondProps;
-	/** Mounted tabs in document order. */
-	readonly items = new Map<string, TabBond<T>>();
+	/**
+	 * Mounted tabs in document order. Reactive per key (`tabStop`'s `has`, `selectedItem`); no
+	 * part iterates it — only the keyboard's `#enabledValues`, on demand.
+	 */
+	readonly items = new SvelteMap<string, TabBond<T>>();
 	readonly #contents = new SvelteMap<string, TabContent>();
 	readonly #roving: RovingFocus<TabBond<T>>;
 	// Membership, as the tab stop needs it, through two equality-gated cells rather than a

@@ -1,6 +1,7 @@
 import { getContext, setContext } from 'svelte';
 import { DEV } from 'esm-env';
 import { BUILT_IN_PRESET_KEYS } from '$ixirjs/ui/preset/manifest';
+import { isBuiltInPresetKey } from '$ixirjs/ui/preset/known-keys';
 import type {
 	FallbackPreset,
 	MergedPresetLayers,
@@ -79,8 +80,8 @@ function mergeIntoPreset(target: Partial<Preset>, override: Partial<Preset>): Pa
 		if (DEV) warnOnMisspelledKey(key);
 		const existing = target[key];
 		// Re-installing the SAME entry is a no-op, not a self-merge: wrapping it in a merge closure
-		// would break the `entry === defaultPreset[key]` identity `simpleRecord` caches on, and with
-		// it the static fast path — for every part, after the second `installPreset(defaultPreset)`.
+		// would hide the registered factory `simpleRecord` serves by reference (`simple-entry.ts`), and
+		// with it the static fast path — for every part, after the second `installPreset(defaultPreset)`.
 		if (existing === next) continue;
 		target[key] = existing ? mergePresetEntries(existing, next) : next;
 	}
@@ -140,12 +141,9 @@ function mergePresetEntries(existing: PresetEntry, next: PresetEntry): PresetEnt
 // Both entry points check, and the shared `warnedPresetKeys` keeps the pair from warning twice for a
 // `definePreset` result later handed to `setPreset` — the common path.
 const warnedPresetKeys = new Set<string>();
-// A Set, not `BUILT_IN_PRESET_KEYS.includes`: `mergePreset` runs per render that installs a preset,
-// so a linear scan of 210 keys per key per render is on the hot path even though the warning is not.
-const knownPresetKeys = new Set<string>(BUILT_IN_PRESET_KEYS);
 
 function warnOnMisspelledKey(key: string): void {
-	if (knownPresetKeys.has(key) || warnedPresetKeys.has(key)) return;
+	if (isBuiltInPresetKey(key) || warnedPresetKeys.has(key)) return;
 	warnedPresetKeys.add(key);
 	const limit = key.length <= 6 ? 1 : 2;
 	let best: string | undefined;

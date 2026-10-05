@@ -44,21 +44,30 @@ export class StepBond {
 		return Kernel.id(this.id, `step-${part}`);
 	}
 
-	get isActive() {
-		return this.#parent.activeStep === this.props.index;
-	}
-
-	get isCompleted() {
+	// Gated once per step rather than in each part: all three read the stepper's active index,
+	// so a move re-resolves the parts of the steps whose status flipped, not of every step.
+	readonly #isActive = $derived.by(() => this.#parent.activeStep === this.props.index);
+	readonly #isCompleted = $derived.by(() => {
 		const activeStep = this.#parent.activeStep;
 		return (
 			this.props.completed || (typeof activeStep === 'number' && activeStep > this.props.index)
 		);
+	});
+	readonly #isDisabled = $derived.by(
+		() =>
+			this.props.disabled || (this.#parent.linear && this.props.index > this.#parent.activeStep + 1)
+	);
+
+	get isActive() {
+		return this.#isActive;
+	}
+
+	get isCompleted() {
+		return this.#isCompleted;
 	}
 
 	get isDisabled() {
-		return (
-			this.props.disabled || (this.#parent.linear && this.props.index > this.#parent.activeStep + 1)
-		);
+		return this.#isDisabled;
 	}
 
 	get parent() {

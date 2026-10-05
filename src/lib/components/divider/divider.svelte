@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
+	import { DIVIDER_CLASS, dividerOrientationClass } from './divider-class';
 	import type { DividerProps } from './types';
 
 	let {
@@ -15,11 +16,11 @@
 	// consumer's props pass through untouched and the class takes the cached static lane.
 	const el = Kernel.element(() => restProps, {
 		preset: 'divider',
-		class: 'atoms-ui divider border-border',
+		class: DIVIDER_CLASS,
 		as: () => as,
 		base: () => base,
 		attrs: () => ({
-			class: `${transparent ? 'bg-transparent ' : ''}${vertical ? 'mx-6 h-full border-r my-0' : 'my-6 w-full border-b mx-0'}`
+			class: dividerOrientationClass(vertical, transparent)
 		})
 	});
 	const leaf = Kernel.render(el);

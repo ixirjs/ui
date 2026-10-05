@@ -56,6 +56,20 @@ export type ValidationTrigger = 'input' | 'blur' | 'submit';
 
 export const FieldContext = Kernel.context<FieldBond>('bond/field');
 
+// Forms with a `validateSelf` already queued this tick. Every keystroke in a 'input'-mode form asks
+// for one; a burst of them in one tick (paste, programmatic writes, n fields committing) parses the
+// form schema once, against the values as they stand when the microtask runs.
+const scheduledSelf = new WeakSet<FormBond>();
+
+function scheduleValidateSelf(form: FormBond): void {
+	if (scheduledSelf.has(form)) return;
+	scheduledSelf.add(form);
+	queueMicrotask(() => {
+		scheduledSelf.delete(form);
+		void form.validateSelf();
+	});
+}
+
 function optionalForm(): FormBond | undefined {
 	// Outside component init (a unit test) there is no context to read.
 	try {
@@ -203,7 +217,8 @@ export class FieldBond<Props extends FieldStateProps = FieldStateProps> {
 		// A form-level schema owns cross-field rules, so this field's slice of them is only as fresh
 		// as the last form run. Re-run the form source alone — not its fan-out, which would validate
 		// every sibling on one field's blur.
-		if (this.form?.props.schema || this.form?.props.source?.validate) void this.form.validateSelf();
+		if (this.form?.props.schema || this.form?.props.source?.validate)
+			scheduleValidateSelf(this.form);
 	}
 
 	toJSON() {

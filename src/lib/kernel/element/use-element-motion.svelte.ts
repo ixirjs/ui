@@ -58,10 +58,12 @@ export function useElementMotion<E extends Element>(
 	// See `once` — component-scoped, which is what makes the two renderers differ.
 	let hasInitialized = false;
 
-	const resolvedInitial = $derived(options.motion()?.initial);
-	const resolvedEnter = $derived(options.motion()?.enter);
-	const resolvedExit = $derived(options.motion()?.exit);
-	const resolvedAnimate = $derived(options.motion()?.animate);
+	// One resolve per change, not one per field: `options.motion()` folds every motion layer.
+	const motion = $derived(options.motion());
+	const resolvedInitial = $derived(motion?.initial);
+	const resolvedEnter = $derived(motion?.enter);
+	const resolvedExit = $derived(motion?.exit);
+	const resolvedAnimate = $derived(motion?.animate);
 	const hasTransitions = $derived(!!(resolvedEnter ?? resolvedExit));
 
 	$effect(() => {

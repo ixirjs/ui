@@ -95,6 +95,9 @@
 		);
 
 		const array: Day[] = [];
+		// Read once, eagerly: the lazy names below would otherwise leave the day list untracked on
+		// `locale`, and a locale switch would keep serving the old names.
+		const dayLocale = locale;
 
 		for (let index = 0; index < 42; index++) {
 			sample.setDate(sample.getDate() + 1);
@@ -108,9 +111,14 @@
 			const disabled =
 				(min ? sample < startOfDay(min) : false) || (max ? sample > startOfDay(max) : false);
 
+			// `name`/`fullname` are formatted on first read — the header reads seven names, the grid
+			// none — and stay writable, as `Day` declares them.
+			const date = new Date(sample);
+			let name: string | undefined;
+			let fullname: string | undefined;
 			array.push({
 				id: sample.getTime(),
-				date: new Date(sample),
+				date,
 				get offmonth() {
 					return next || prec;
 				},
@@ -120,8 +128,18 @@
 				month: sample.getMonth(),
 				disabled: disabled,
 				weekend: sample.getDay() == 0,
-				name: format(sample, 'iii', locale),
-				fullname: format(sample, 'iiiii', locale),
+				get name() {
+					return (name ??= format(date, 'iii', dayLocale));
+				},
+				set name(next) {
+					name = next;
+				},
+				get fullname() {
+					return (fullname ??= format(date, 'iiiii', dayLocale));
+				},
+				set fullname(next) {
+					fullname = next;
+				},
 				get fromNextMonth() {
 					return next;
 				},

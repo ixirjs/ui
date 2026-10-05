@@ -29,6 +29,23 @@
 		const detail = dragDetail(start!, event, axis);
 		return axis === 'x' ? detail.deltaX : detail.deltaY;
 	};
+	// Moves coalesce to one drag per frame; the last delta wins.
+	let pending: number | undefined;
+	let frame = 0;
+	function flush() {
+		frame = 0;
+		if (pending !== undefined) bond.dragThumbBy(axis, pending);
+		pending = undefined;
+	}
+	function end(event: PointerEvent, apply: boolean) {
+		releasePointer(event);
+		start = undefined;
+		cancelAnimationFrame(frame);
+		if (apply) flush();
+		frame = 0;
+		pending = undefined;
+		bond.endThumbDrag();
+	}
 	function onpointerdown(event: PointerEvent) {
 		if (shouldSkipPolicy(disabled, bond as never, event)) return;
 		start = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
@@ -39,25 +56,21 @@
 		if (!start || event.pointerId !== start.pointerId) return;
 		if (shouldSkipPolicy(disabled, bond as never, event)) {
 			// Disabled mid-drag: finish the drag too, or `isScrolling` pins the scrollbars open.
-			releasePointer(event);
-			start = undefined;
-			bond.endThumbDrag();
+			end(event, false);
 			return;
 		}
-		bond.dragThumbBy(axis, delta(event));
+		pending = delta(event);
+		frame ||= requestAnimationFrame(flush);
 	}
 	function onpointerup(event: PointerEvent) {
 		if (!start || event.pointerId !== start.pointerId) return;
-		releasePointer(event);
-		start = undefined;
 		// Always ends: the drag began, so a release that the policy would skip still closes it.
-		bond.endThumbDrag();
+		// A move still waiting on its frame lands first.
+		end(event, true);
 	}
 	function onpointercancel(event: PointerEvent) {
 		if (!start || event.pointerId !== start.pointerId) return;
-		releasePointer(event);
-		start = undefined;
-		bond.endThumbDrag();
+		end(event, true);
 	}
 
 	const el = Kernel.element(() => restProps, {

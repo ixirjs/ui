@@ -27,9 +27,11 @@
 	// call on both platforms — no snippet block, no hydration anchor. The inline
 	// `Kernel.render(el)(...)` form is a block with an anchor.
 	const leaf = Kernel.render(el);
+	// Gated: `isOpen` reads the root's value list, so only a body whose state flipped re-dispatches.
+	const open = $derived(bond.isOpen);
 </script>
 
-{@render (bond.isOpen ? body : undefined)?.()}
+{@render (open ? body : undefined)?.()}
 
 {#snippet body()}
 	{@render leaf(el, children, { accordionItem: bond })}

@@ -37,8 +37,11 @@ export const StepperContext = Kernel.context<StepperBond>('bond/stepper');
 export class StepperBond implements IStepper {
 	readonly name = 'stepper';
 	readonly props: StepperBondProps;
-	/** Mounted steps in document order, keyed by index. */
-	readonly items = new Map<string, StepBond>();
+	/**
+	 * Mounted steps in document order, keyed by index. Reactive per key, so `Stepper.Content`
+	 * follows a step that mounts after the active index points at it; no part iterates it.
+	 */
+	readonly items = new SvelteMap<string, StepBond>();
 	/** Registered step bodies, rendered by `Stepper.Content`. */
 	readonly stepContents = new SvelteMap<string, StepContentSnippet>();
 	/** `items.size`, as one equality-gated reactive fact. */

@@ -61,7 +61,12 @@
 			id,
 			role: isButton ? '' : 'button',
 			...(describes
-				? { 'aria-describedby': bond.partId('content'), tabindex: bond.isDisabled ? -1 : 0 }
+				? {
+						// A lazy surface (Tooltip) is absent while closed: name it only while it renders.
+						'aria-describedby':
+							bond.isSurfaceMounted !== false ? bond.partId('content') : undefined,
+						tabindex: bond.isDisabled ? -1 : 0
+					}
 				: triggerAttrs(bond)),
 			disabled: isButton ? bond.isDisabled : undefined,
 			onclick: describes ? undefined : click.onclick,

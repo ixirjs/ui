@@ -114,7 +114,7 @@
 		"key": "declarations:dist/components/overlay/behavior.svelte.d.ts",
 		"before": "feebe1421a81d1ebb657a0d137f2a8772ad7cd2d74119eb7626f8dee086be8af",
 		"after": "6e5b50d313bc7eee9b8f80f94d5ef535f91fcac5e3f982d7ce3805b85a79bbb1",
-		"reason": "W3 sink-timing seam: additive `useModalRoot()` export — the shared reactive root-element capture dialog/drawer/popover-dialog roots bind their surface element through, replacing three hand-rolled copies (same `$state` capture, cleanup guard and live `root()` getter). `useModal` additionally wires a DEV-only, once-per-overlay late-sink diagnostic (`warnOnDelayedModalSurface`, 100ms grace window) that reports an open modal whose surface element never appears; no existing member or signature changes.",
+		"reason": "W3 sink-timing seam: additive `useModalRoot()` export \u2014 the shared reactive root-element capture dialog/drawer/popover-dialog roots bind their surface element through, replacing three hand-rolled copies (same `$state` capture, cleanup guard and live `root()` getter). `useModal` additionally wires a DEV-only, once-per-overlay late-sink diagnostic (`warnOnDelayedModalSurface`, 100ms grace window) that reports an open modal whose surface element never appears; no existing member or signature changes.",
 		"checks": [
 			"src/lib/components/portal/sink-timing.svelte.spec.ts",
 			"src/lib/components/dialog/dialog-root.svelte.spec.ts",
@@ -127,7 +127,7 @@
 		"key": "declarations:dist/components/overlay/popup/bond.svelte.d.ts",
 		"before": "ad1a251a5dd10e3d6510603bffcb9cb0ded6cd4d96b9f7cdc5359e320f44f687",
 		"after": "88c47ab216cbb5a2d08fcedb835d3e1c4beaf4bc19a8f96c6b83511def13d029",
-		"reason": "W1 portal-resolution dedup: `PopupBond` gains a read-only `portalBond` getter — one owner-side resolution (`resolveTeleportTarget` over the live `portal` prop, captured registry and ambient portal, falling back to the root portal). Existing members, props, constructors and static paths are unchanged. The popover content surface and its floating boundary now read this single resolution instead of each re-resolving the raw target, so the rendered sink and positioning always agree. See the popover-portal agreement spec (explicit-sink port + target-flip lockstep).",
+		"reason": "W1 portal-resolution dedup: `PopupBond` gains a read-only `portalBond` getter \u2014 one owner-side resolution (`resolveTeleportTarget` over the live `portal` prop, captured registry and ambient portal, falling back to the root portal). Existing members, props, constructors and static paths are unchanged. The popover content surface and its floating boundary now read this single resolution instead of each re-resolving the raw target, so the rendered sink and positioning always agree. See the popover-portal agreement spec (explicit-sink port + target-flip lockstep).",
 		"checks": [
 			"src/lib/components/popover/popover-portal.svelte.spec.ts",
 			"src/lib/components/portal/registry/utils.spec.ts",
@@ -212,7 +212,7 @@
 		"key": "surfaces:.",
 		"before": "9bbca20f4ec4152e1406eb803207c8ce5075877567133c78c095a70706e9c74f",
 		"after": "a7565b7f21e0cb59df2fa05fd144a8e862e9bf7a8921ba6aada7c7006d64e9d2",
-		"reason": "Step 3 element re-home: all 15 element type provenances on the root surface move from dist/components/element/* to dist/kernel/element/*. Names, arity and compatibility are unchanged — pure provenance.",
+		"reason": "Step 3 element re-home: all 15 element type provenances on the root surface move from dist/components/element/* to dist/kernel/element/*. Names, arity and compatibility are unchanged \u2014 pure provenance.",
 		"checks": [
 			"scripts/check-consumer.mjs",
 			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
@@ -245,7 +245,7 @@
 		"key": "declarations:dist/components/element/motion.svelte.d.ts",
 		"before": "fd0bcee1fcc529f1f48c40a7303b3818d12e85b4bdaef5ccc1aa49f6f672edc2",
 		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
-		"reason": "Step 3 element re-home: deletion side — reappears byte-identical in kernel/element.",
+		"reason": "Step 3 element re-home: deletion side \u2014 reappears byte-identical in kernel/element.",
 		"checks": [
 			"scripts/check-consumer.mjs",
 			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
@@ -256,7 +256,7 @@
 		"key": "declarations:dist/components/element/svg-element.svelte.d.ts",
 		"before": "8ef35d6e2298484ff1954e63d360f0907b4a388f90427a84b34e2a0588e6be01",
 		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
-		"reason": "Step 3 element re-home: deletion side — reappears byte-identical in kernel/element.",
+		"reason": "Step 3 element re-home: deletion side \u2014 reappears byte-identical in kernel/element.",
 		"checks": [
 			"scripts/check-consumer.mjs",
 			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
@@ -267,7 +267,7 @@
 		"key": "declarations:dist/components/element/types.d.ts",
 		"before": "77198912e878e424ec4df1cc8950018ae11ec680d27910ef058ada672c0f0c05",
 		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
-		"reason": "Step 3 element re-home: deletion side — reappears byte-identical in kernel/element.",
+		"reason": "Step 3 element re-home: deletion side \u2014 reappears byte-identical in kernel/element.",
 		"checks": [
 			"scripts/check-consumer.mjs",
 			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
@@ -278,7 +278,7 @@
 		"key": "declarations:dist/components/element/use-element-motion.svelte.d.ts",
 		"before": "92422838b326f29b2e4af4e247d85926438e50746f8df812c7434d3f083eba4c",
 		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
-		"reason": "Step 3 element re-home: deletion side — reappears byte-identical in kernel/element.",
+		"reason": "Step 3 element re-home: deletion side \u2014 reappears byte-identical in kernel/element.",
 		"checks": [
 			"scripts/check-consumer.mjs",
 			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
@@ -300,7 +300,7 @@
 		"key": "declarations:dist/kernel/element/html-element.svelte.d.ts",
 		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
 		"after": "27866c2fa169a904ece7af27e0857ed47cca205104edc347b9740402295dcb20",
-		"reason": "Step 3 element re-home: new reachable declaration — the moved HtmlElement, byte-identical to its pre-move content (same hash as the old components/element file).",
+		"reason": "Step 3 element re-home: new reachable declaration \u2014 the moved HtmlElement, byte-identical to its pre-move content (same hash as the old components/element file).",
 		"checks": [
 			"scripts/check-consumer.mjs",
 			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
@@ -377,7 +377,7 @@
 		"key": "declarations:dist/kernel/kernel.svelte.d.ts",
 		"before": "ff9a4ed7256978e63e1cee84eef6389d3c14bfec17d32259993b36437dc22c98",
 		"after": "743e17b6c1c1339a203261d7104ee6a17049baa964f52f55f68826f9d3363239",
-		"reason": "Step 3 element re-home: the Kernel's HtmlElement/useElementMotion imports re-point at kernel/element. Composite key — the same candidate also carries the overlay workstream's `persistent` ElementSpec addition, so this terminal entry absorbs both deltas against the frozen baseline.",
+		"reason": "Step 3 element re-home: the Kernel's HtmlElement/useElementMotion imports re-point at kernel/element. Composite key \u2014 the same candidate also carries the overlay workstream's `persistent` ElementSpec addition, so this terminal entry absorbs both deltas against the frozen baseline.",
 		"checks": [
 			"docs/api/member-review.md",
 			"scripts/check-consumer.mjs",
@@ -389,7 +389,7 @@
 		"key": "declarations:dist/kernel/render/element-branches.svelte.d.ts",
 		"before": "6bc6e1bcc851f2569b588bfb59ff7068f6dee111a17e1302c1ddd9bfd1f03998",
 		"after": "cfb70be3f20f2653e3745cc3e48c2ac3793c354db61902689983038544c1450d",
-		"reason": "Step 3 element re-home: element-branches' ElementMotion type import re-points at kernel/element. This is the terminal state of a chained key — the earlier review (before 6bc6e1bc, after 1496df1a, the Svelte 5.46.4 alias fix) describes the pre-re-home candidate; this entry absorbs both changes and becomes the matching one.",
+		"reason": "Step 3 element re-home: element-branches' ElementMotion type import re-points at kernel/element. This is the terminal state of a chained key \u2014 the earlier review (before 6bc6e1bc, after 1496df1a, the Svelte 5.46.4 alias fix) describes the pre-re-home candidate; this entry absorbs both changes and becomes the matching one.",
 		"checks": [
 			"scripts/check-consumer.mjs",
 			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
@@ -422,7 +422,7 @@
 		"key": "declarations:dist/kernel/render/lifecycle.svelte.d.ts",
 		"before": "bee6d6f5f9576dbcffbf5530a5ce4ce50a796686bd48eab89dd0b24e24faa238",
 		"after": "4f2ea83c0c0967a3ed8e152aaf653eeb56642c969a0ff2b6231af3b210667065",
-		"reason": "Retire the lifecycle trio runLifecycle, isLifecycleKey and hasMintedLifecycleKeys from kernel/render/lifecycle.svelte — dead across the whole redesigned Kernel: zero production callers (the Kernel wires lifecycle through its own oninit/onmount/ondestroy props; only the trio's own specs and the root-identity audit whitelist reference them), never re-exported on the published surface, and step 9's earlier retirement (b53507e7) already removed the last browser-fast-path consumer of this file's snapshot pattern. The module's remaining surface (createLifecycleKey, lifecycleType, getLifecycleProps, LifecycleAttachment, LifecycleKey, LifecycleProps) is unchanged; hasMintedKeys, runCleanups and the untrack import die with their only caller. Measured 2026-09-20 by executing the deletion and fingerprinting the packaged build with the api-contract pipeline; the gate diff at that state is exactly this declaration key, no surfaces or exports ripple.",
+		"reason": "Retire the lifecycle trio runLifecycle, isLifecycleKey and hasMintedLifecycleKeys from kernel/render/lifecycle.svelte \u2014 dead across the whole redesigned Kernel: zero production callers (the Kernel wires lifecycle through its own oninit/onmount/ondestroy props; only the trio's own specs and the root-identity audit whitelist reference them), never re-exported on the published surface, and step 9's earlier retirement (b53507e7) already removed the last browser-fast-path consumer of this file's snapshot pattern. The module's remaining surface (createLifecycleKey, lifecycleType, getLifecycleProps, LifecycleAttachment, LifecycleKey, LifecycleProps) is unchanged; hasMintedKeys, runCleanups and the untrack import die with their only caller. Measured 2026-09-20 by executing the deletion and fingerprinting the packaged build with the api-contract pipeline; the gate diff at that state is exactly this declaration key, no surfaces or exports ripple.",
 		"checks": [
 			"src/lib/test/contracts/root-identity-audit.spec.ts",
 			"src/lib/kernel/render/lifecycle.svelte.spec.ts",
@@ -433,7 +433,7 @@
 		"key": "declarations:dist/components/portal/registry/utils.d.ts",
 		"before": "64101c3764cc683d69f40a1b46ec2d20b999117b72f13c76d50691a6de3b8110",
 		"after": "85b627c31d4ce353f70b5e0adcd3ee054cf2659ddf529b8c7933ebbb170c400c",
-		"reason": "Single-source the root portal id. Internal `ROOT_PORTAL_ID` ('root.l0') replaces the literal in `resolveTeleportTarget`'s default, whose `rootId` parameter is now typed `RootPortals`. Today: every `<Root>` opens its host portal at 'root.l0' and an unresolved explicit target falls through to it; the default value is the same string, so every resolution result and fallback order is unchanged. Tomorrow: a renamed seed or an additional root band changes in one module instead of three, additively — callers may still pass an explicit `rootId`, and the type only names the literal that already resolved. Verified by the registry fallback spec, the rendered-parts id/teardown spec and the composition contract that asserts `data-portal=\"root.l0\"`.",
+		"reason": "Single-source the root portal id. Internal `ROOT_PORTAL_ID` ('root.l0') replaces the literal in `resolveTeleportTarget`'s default, whose `rootId` parameter is now typed `RootPortals`. Today: every `<Root>` opens its host portal at 'root.l0' and an unresolved explicit target falls through to it; the default value is the same string, so every resolution result and fallback order is unchanged. Tomorrow: a renamed seed or an additional root band changes in one module instead of three, additively \u2014 callers may still pass an explicit `rootId`, and the type only names the literal that already resolved. Verified by the registry fallback spec, the rendered-parts id/teardown spec and the composition contract that asserts `data-portal=\"root.l0\"`.",
 		"checks": [
 			"src/lib/components/portal/registry/utils.spec.ts",
 			"src/lib/components/portal/instance/portal-atom.svelte.spec.ts",
@@ -456,7 +456,7 @@
 		"key": "declarations:dist/components/overlay/model.svelte.d.ts",
 		"before": "6f145533d3341f484616261308a478e8ebd146058a2df3520a7957087d7c7392",
 		"after": "1558663dbaaddc2211ee3adf88ae98bb005c47b8a98949b88ea5a827d1366aba",
-		"reason": "Additive optional `readonly isDisposed?: boolean` on `OverlayLike` (overlay stack, portal surface, policies). Optional, so implementations without disposal (dialog/drawer/sidebar OverlayBond) are structurally unchanged; PopupBond implements it. Consumed by PortalSurface to drop retained rank for a dead owner — the portal review F3 guard. Today: absent stays falsy, so no behavior change for any family. Tomorrow: any disposed-capable overlay can expose it additively.",
+		"reason": "Additive optional `readonly isDisposed?: boolean` on `OverlayLike` (overlay stack, portal surface, policies). Optional, so implementations without disposal (dialog/drawer/sidebar OverlayBond) are structurally unchanged; PopupBond implements it. Consumed by PortalSurface to drop retained rank for a dead owner \u2014 the portal review F3 guard. Today: absent stays falsy, so no behavior change for any family. Tomorrow: any disposed-capable overlay can expose it additively.",
 		"checks": [
 			"src/lib/components/portal/surface/portal-surface.svelte.spec.ts",
 			"src/lib/components/overlay/popup/defaults.svelte.spec.ts",
@@ -478,7 +478,7 @@
 		"key": "declarations:dist/components/portal/index.d.ts",
 		"before": "1a7d80c7d5196b0539678030a9a9af6b43de59aace7ded7299fbc543c829b1f3",
 		"after": "7d96fd1d5831ecf497be6764ddb3eefd1a7363e146b9fb84f198b03cd8d28ed0",
-		"reason": "Barrel re-export of `port` now points at `$ixirjs/ui/utils/port` after the primitive relocated to the bottom layer (portal convergence W1, C5 — infra must never import a family folder). Additive: the public `components/portal` surface still names `port` exactly as before, only its source moved. Today: both spellings resolve identically. Tomorrow: further bottom-layer primitives follow the same relocation pattern without a public-seam change.",
+		"reason": "Barrel re-export of `port` now points at `$ixirjs/ui/utils/port` after the primitive relocated to the bottom layer (portal convergence W1, C5 \u2014 infra must never import a family folder). Additive: the public `components/portal` surface still names `port` exactly as before, only its source moved. Today: both spellings resolve identically. Tomorrow: further bottom-layer primitives follow the same relocation pattern without a public-seam change.",
 		"checks": [
 			"docs/architecture/portal.md",
 			"src/lib/components/portal/index.ts",
@@ -490,7 +490,7 @@
 		"key": "declarations:dist/components/portal/mounting/port.d.ts",
 		"before": "5584436b7cf9fdb1391380905f904fa0ddf7501c8bc1151e681b42b4cb56fe31",
 		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
-		"reason": "Declaration file removed from its `components/portal/mounting` home; `port` moved verbatim to `src/lib/utils/port.ts` (portal convergence W1, C5) with its spec alongside. Additive: no signature change — the deletion here is a relocation, and the same content now lives at `utils/port.d.ts` (see its entry). Today: mounting/ no longer ships a declaration. Tomorrow: nothing can import infra from a family folder for this primitive.",
+		"reason": "Declaration file removed from its `components/portal/mounting` home; `port` moved verbatim to `src/lib/utils/port.ts` (portal convergence W1, C5) with its spec alongside. Additive: no signature change \u2014 the deletion here is a relocation, and the same content now lives at `utils/port.d.ts` (see its entry). Today: mounting/ no longer ships a declaration. Tomorrow: nothing can import infra from a family folder for this primitive.",
 		"checks": [
 			"docs/architecture/portal.md",
 			"src/lib/attachments/portal.svelte.ts",
@@ -502,7 +502,7 @@
 		"key": "declarations:dist/utils/port.d.ts",
 		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
 		"after": "5584436b7cf9fdb1391380905f904fa0ddf7501c8bc1151e681b42b4cb56fe31",
-		"reason": "New declaration home for the canonical re-parent primitive, relocated from `components/portal/mounting/port.ts` (portal convergence W1, C5). Content is verbatim (same sha256 as the old file's). Additive: the public barrel still re-exports `port`, and `attachments/portal` re-exports it for the curried spelling — the arrow `attachments → components` is uncrossed. Today: one implementation, one spec, at the bottom layer. Tomorrow: any portal/attachment consumer imports it from `utils`.",
+		"reason": "New declaration home for the canonical re-parent primitive, relocated from `components/portal/mounting/port.ts` (portal convergence W1, C5). Content is verbatim (same sha256 as the old file's). Additive: the public barrel still re-exports `port`, and `attachments/portal` re-exports it for the curried spelling \u2014 the arrow `attachments \u2192 components` is uncrossed. Today: one implementation, one spec, at the bottom layer. Tomorrow: any portal/attachment consumer imports it from `utils`.",
 		"checks": [
 			"docs/architecture/portal.md",
 			"src/lib/utils/port.svelte.spec.ts",
@@ -514,7 +514,7 @@
 		"key": "surfaces:./components/portal",
 		"before": "8afa82ed9f59d248dc581aedb6010af7cae8b70e075b9f59ca130ee7bd34b502",
 		"after": "d19bcc9c0b297f4699cdf0858cf73488a48b2a815b67ffb5057bcb40c14fcc8f",
-		"reason": "Public `./components/portal` surface: `port`'s resolved declaration path moves from `dist/components/portal/mounting/port.d.ts` to `dist/utils/port.d.ts` (portal convergence W1, C5). Export names, order and signatures are byte-identical — only one member's backing file changed, and the consumer check rehearses the unchanged public import. Today: no downstream source change. Tomorrow: same surface, same names, bottom-layer implementation.",
+		"reason": "Public `./components/portal` surface: `port`'s resolved declaration path moves from `dist/components/portal/mounting/port.d.ts` to `dist/utils/port.d.ts` (portal convergence W1, C5). Export names, order and signatures are byte-identical \u2014 only one member's backing file changed, and the consumer check rehearses the unchanged public import. Today: no downstream source change. Tomorrow: same surface, same names, bottom-layer implementation.",
 		"checks": [
 			"docs/architecture/portal.md",
 			"src/lib/public/components/portal.ts",
@@ -613,70 +613,70 @@
 		"key": "declarations:dist/public/components/accordion.d.ts",
 		"before": "cb3e45fcdb34f836f7044da3ad896596bdf84c650d887943c7bc74aadca808f6",
 		"after": "8e0f647524e79d4bbf185661ea1425c95865321b8676a3cd1ef9dbad8399503c",
-		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export — still additive.",
+		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export \u2014 still additive.",
 		"checks": ["src/lib/public/public-surface.spec.ts", "docs/public-surface.snapshot.json"]
 	},
 	{
 		"key": "surfaces:./components/accordion",
 		"before": "bc0e5e2783f84ffa34266250cae41b29620d029d656045e07cdc0145745e4134",
 		"after": "0caeb68622b004dfcd300033921756b1e1bcf875ba01906246312fb852ef664f",
-		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export — still additive.",
+		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export \u2014 still additive.",
 		"checks": ["src/lib/public/public-surface.spec.ts", "docs/public-surface.snapshot.json"]
 	},
 	{
 		"key": "declarations:dist/public/components/form.d.ts",
 		"before": "1d8d03f7c133a958ff6e6b0ccaa0e4c287dc1561d9c971f6357153179cba08ac",
 		"after": "e4f1db7e5bcae028226a8172ddbd1bbf098c8567fe98256c53a2b9a11db20df5",
-		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export — still additive.",
+		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export \u2014 still additive.",
 		"checks": ["src/lib/public/public-surface.spec.ts", "docs/public-surface.snapshot.json"]
 	},
 	{
 		"key": "surfaces:./components/form",
 		"before": "0234d1451e37634401fcd146d4aa939f24cdbf5fa2202e210398175402aab1dc",
 		"after": "47a6a83c187b930e42cc7c2e6b119bb6b983803fac3ec73ea4e6ad16caa902bf",
-		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export — still additive.",
+		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export \u2014 still additive.",
 		"checks": ["src/lib/public/public-surface.spec.ts", "docs/public-surface.snapshot.json"]
 	},
 	{
 		"key": "declarations:dist/public/components/stepper.d.ts",
 		"before": "2850b7f54611db7c68794e4b1272777a56e0a773ee9b6aaf372c8b8f9d5dd392",
 		"after": "8bb75801bc4acd030425b25a16cc0b3b4f39caeaaafb881250997fde8f69ab49",
-		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export — still additive.",
+		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export \u2014 still additive.",
 		"checks": ["src/lib/public/public-surface.spec.ts", "docs/public-surface.snapshot.json"]
 	},
 	{
 		"key": "surfaces:./components/stepper",
 		"before": "5d81122fb011f7fd911cafb6d26b34badb9f25e1c6928e8d20ecdbd2499f4733",
 		"after": "e4ebe99c8e598355767acd64cee48fddf3f9095e14f5f944306bca42e1c0dd22",
-		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export — still additive.",
+		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export \u2014 still additive.",
 		"checks": ["src/lib/public/public-surface.spec.ts", "docs/public-surface.snapshot.json"]
 	},
 	{
 		"key": "declarations:dist/public/components/tabs.d.ts",
 		"before": "c37ddf1ebb3378c85a17eec582da281b92548418b39eda60ab85439e66fe69f2",
 		"after": "d0bba06de0f5dd2c25edc448d6db6d0133481942a36b2210a061046d830e8f44",
-		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export — still additive.",
+		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export \u2014 still additive.",
 		"checks": ["src/lib/public/public-surface.spec.ts", "docs/public-surface.snapshot.json"]
 	},
 	{
 		"key": "surfaces:./components/tabs",
 		"before": "ea10bdd0da84745fc9488df66b9f81832ef8c3921bff2c959db80535228d045f",
 		"after": "a94c5fb69dbf6b37fa3c7cecd08e2c4558faaf90a2725b662956cbe49de45434",
-		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export — still additive.",
+		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export \u2014 still additive.",
 		"checks": ["src/lib/public/public-surface.spec.ts", "docs/public-surface.snapshot.json"]
 	},
 	{
 		"key": "declarations:dist/public/components/form/field.d.ts",
 		"before": "cbb2f67ebb00f7553b554d16863345bc0580758d2b8bd249e1413a3548d0e5c0",
 		"after": "8e06184644e49c48d2a7a06a6f3e0994c2246fc87c64b4550f34f7b53592c01c",
-		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export — still additive.",
+		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export \u2014 still additive.",
 		"checks": ["src/lib/public/public-surface.spec.ts", "docs/public-surface.snapshot.json"]
 	},
 	{
 		"key": "surfaces:./components/form/field",
 		"before": "95822967a5dc81dc0a345b6a8b08dada6b5007239dcf20093612a9a6323435a9",
 		"after": "13a573920153503bc6892f29172c5b9854c2e37fc70fcf2591da180d84f48353",
-		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export — still additive.",
+		"reason": "Direct part exports beside the namespace (additive: new named value exports re-exporting the same components the internal barrels already ship; no existing name, order or signature changes; no type-name collision). Today: `import { X } from '@ixirjs/ui/components/<family>'` of an existing name is unchanged; `<Ns.Part>` still renders the same component. Tomorrow: another multiplied part gets the same by-name export \u2014 still additive.",
 		"checks": ["src/lib/public/public-surface.spec.ts", "docs/public-surface.snapshot.json"]
 	},
 	{
@@ -1233,5 +1233,107 @@
 		"after": "75e9e83e73ee80a111d10f8e890f6877700371331543c3b4507da648faf680bc",
 		"reason": "Additive: resolveVariants/mergeVariants gain an optional trailing `overrides` lookup layer so the Kernel stops spreading the rest-props proxy inside a derived. Existing callers unchanged. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 4).",
 		"checks": ["src/lib/kernel/resolve/variants.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/capability/models/roving.svelte.d.ts",
+		"before": "9185fa65f9b557515a4da69e901fc1c976acb9480bcf407b2e3fbed14a61df1b",
+		"after": "c034cd3f53584961137e6af6fc8b55d9a10a1ab49e8a67779d2eb35d41df62e4",
+		"reason": "Optional RovingBacking.has fast path; omitted = unchanged. Perf pass 2026-10; today/tomorrow in perf-pass-2026-10-review.md.",
+		"checks": [
+			"docs/api/perf-pass-2026-10-review.md",
+			"src/lib/capability/models/roving.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/form/bond.svelte.d.ts",
+		"before": "9c84b81174f14f5aa63a64d681df63f78bc943f418c78b32874667a435c963c5",
+		"after": "53d36f1ce8401781367381f7e9d164e5a0748e67d19d439d397b9d52e87010e8",
+		"reason": "FormBond.items Map -> SvelteMap (subclass): fields react to mount/unmount. Perf pass 2026-10; today/tomorrow in perf-pass-2026-10-review.md.",
+		"checks": [
+			"docs/api/perf-pass-2026-10-review.md",
+			"src/lib/components/form/bond.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/overlay/model.svelte.d.ts",
+		"before": "6f145533d3341f484616261308a478e8ebd146058a2df3520a7957087d7c7392",
+		"after": "762e4d8c6ca3c76792329401069a950761f49326f143088665dfd2409d15f88a",
+		"reason": "Optional OverlayLike.isSurfaceMounted; omitted = always mounted. Perf pass 2026-10; today/tomorrow in perf-pass-2026-10-review.md.",
+		"checks": [
+			"docs/api/perf-pass-2026-10-review.md",
+			"src/lib/components/popover/popover-lazy.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/overlay/popup/bond.svelte.d.ts",
+		"before": "ad1a251a5dd10e3d6510603bffcb9cb0ded6cd4d96b9f7cdc5359e320f44f687",
+		"after": "c99ca2ed29cc55274c04d6609806e04d0de3a7000a0723a4a92cf23d209cbcb5",
+		"reason": "PopupBond gains isExiting/beginExit/endExit/isSurfaceMounted for lazy profiles. Perf pass 2026-10; today/tomorrow in perf-pass-2026-10-review.md.",
+		"checks": [
+			"docs/api/perf-pass-2026-10-review.md",
+			"src/lib/components/popover/popover-lazy.svelte.spec.ts",
+			"src/lib/test/prototypes/popup/replacement/ssr.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/overlay/popup/profiles.d.ts",
+		"before": "4b5f3561b1fd5f6bcd249e7ce2c469dce0069b07325072cf8412108e76cf510c",
+		"after": "e3a4c275bc74514e027ce88afacc0975a5c5ee54f49528ed81d2a9718c8da7cb",
+		"reason": "Optional PopupProfile.lazy; true only for popover and tooltip. Perf pass 2026-10; today/tomorrow in perf-pass-2026-10-review.md.",
+		"checks": [
+			"docs/api/perf-pass-2026-10-review.md",
+			"src/lib/components/popover/popover-lazy.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/overlay/popup/types.d.ts",
+		"before": "c6cd0cfcd8f627f77abc447b75063c1f73e96798ef52593016c4ae3e226bba1e",
+		"after": "d47c0991aa133b664b8212c0d5bcec41f816516aa9afeb5374823a107b821d52",
+		"reason": "Optional PopupOverlay lazy-surface members; existing implementers still satisfy it. Perf pass 2026-10; today/tomorrow in perf-pass-2026-10-review.md.",
+		"checks": [
+			"docs/api/perf-pass-2026-10-review.md",
+			"src/lib/components/popover/popover-lazy.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/stepper/bond.svelte.d.ts",
+		"before": "643fdf3d5f73c7a1f605f2ce5d56af532f9ba951daede44ccf5a68220e9b4b7b",
+		"after": "351d430ffb4f1f6d752f606390583cfe69b98350d351178d5d1a40fe55de5ef8",
+		"reason": "StepperBond.items Map -> SvelteMap (subclass): getStep is reactive. Perf pass 2026-10; today/tomorrow in perf-pass-2026-10-review.md.",
+		"checks": [
+			"docs/api/perf-pass-2026-10-review.md",
+			"src/lib/components/stepper/stepper-parts.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/tabs/bond.svelte.d.ts",
+		"before": "9bbcef4f4aa395a54126b412ecaca0a56a8142309820c3e18b5e725ef01f9b37",
+		"after": "79e29683d71c4ede41cdde54e922757aef1e3250943abd50af0f0bb18b4d04b1",
+		"reason": "TabsBond.items Map -> SvelteMap (subclass). Perf pass 2026-10; today/tomorrow in perf-pass-2026-10-review.md.",
+		"checks": [
+			"docs/api/perf-pass-2026-10-review.md",
+			"src/lib/components/tabs/tabs-tab-stop.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/toast/toaster.svelte.d.ts",
+		"before": "f7d004cebe2a8e9226fed7e033948e50cb09a9d56bd0b777584dc2aafd1d164b",
+		"after": "585fa2bd503225e25d27af744fc22b39353080bf92345fad81d0f8a49f2b30ad",
+		"reason": "Optional Toaster({ limit }); default unbounded. Perf pass 2026-10; today/tomorrow in perf-pass-2026-10-review.md.",
+		"checks": [
+			"docs/api/perf-pass-2026-10-review.md",
+			"src/lib/components/toast/toast-a11y.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/validation/source.d.ts",
+		"before": "3bb2d99daac3b921aa61f52a6698e526069bc8fc5d126bfc9bb2c14be12ce310",
+		"after": "64d3bcd3062905c39ca76d803b9d7b84c5ece8cc1adb677229e2d1abbd9819ec",
+		"reason": "New export groupErrorsByPath; errorsForPath unchanged. Perf pass 2026-10; today/tomorrow in perf-pass-2026-10-review.md.",
+		"checks": [
+			"docs/api/perf-pass-2026-10-review.md",
+			"src/lib/components/form/bond.svelte.spec.ts",
+			"src/lib/validation/validation-core.spec.ts"
+		]
 	}
 ]

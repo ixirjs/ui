@@ -140,3 +140,30 @@ describe('createTypeahead', () => {
 		expect(vi.getTimerCount()).toBe(0);
 	});
 });
+
+describe('createTypeahead — layout-free text', () => {
+	it('matches element text without reading innerText', () => {
+		const source = new ItemSource();
+		for (const [id, text] of [
+			['one', 'Apple\n\t\tPie'],
+			['two', 'Banana']
+		] as const) {
+			const element = document.createElement('div');
+			element.textContent = text;
+			document.body.append(element);
+			source.items.set(id, { label: '', element });
+		}
+		const roving = createRovingFocus<Item>({ ids: () => source.keys });
+		const typeahead = createTypeahead(source, roving);
+		const innerText = vi.spyOn(HTMLElement.prototype, 'innerText', 'get');
+		try {
+			// Whitespace collapses, as `innerText` would have done for matching.
+			expect(typeahead.search('apple p')).toBe('one');
+			expect(typeahead.search('b')).toBe('two');
+			expect(innerText).not.toHaveBeenCalled();
+		} finally {
+			innerText.mockRestore();
+			for (const [, item] of source.items) item.element?.remove();
+		}
+	});
+});

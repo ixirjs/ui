@@ -55,6 +55,9 @@
 		return () => observer.disconnect();
 	});
 
+	// Once per change rather than per template pass: `layerOver` allocates a fresh layer each call.
+	const contentLayer = $derived(layerOver(bond.props.presets?.content, presetLayer));
+
 	const defaults = {
 		animate: animateSidebarContent({ '0': '0px', '1': 'auto' }),
 		initial: animateSidebarContent({ '0': '0px', '1': 'auto', duration: 0 })
@@ -68,7 +71,7 @@
 <PortalHost
 	class={['bg-card max-h-screen overflow-visible', '$preset', klass]}
 	preset={preset ?? 'sidebar.content'}
-	presetLayer={layerOver(bond.props.presets?.content, presetLayer)}
+	presetLayer={contentLayer}
 	{defaults}
 	elementId={id}
 	id={`${id}-portal`}

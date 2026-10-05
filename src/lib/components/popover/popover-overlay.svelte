@@ -27,6 +27,29 @@
 	$effect(() => release);
 
 	const isOpen = $derived(bond.isOpen);
+
+	// A lazy profile (Popover, Tooltip) keeps its surface content only while open or exiting
+	// (`PortalSurface` reads `bond.isSurfaceMounted`). Created only for one, so eager families pay
+	// no effect. The open→closed edge runs in a pre-effect, before this flush renders, so the closing
+	// render still mounts the content and the motion driver has a node to run its exit on — and here,
+	// not in `close()`, so a parent writing `open={false}` directly is caught too.
+	if (bond.profile.lazy) {
+		let wasOpen = bond.isOpen;
+		$effect.pre(() => {
+			const open = isOpen;
+			if (wasOpen && !open) bond.beginExit?.();
+			wasOpen = open;
+		});
+		// The built-in driver ends the exit when its animation settles. Without one (a consumer
+		// `animate`, `animate={null}`, no position yet) nothing would, so a ceiling unmounts it anyway.
+		// ponytail: ceiling timer; swap for a driver-registered "has exit motion" flag if 300ms ever
+		// clips a slow preset exit.
+		$effect(() => {
+			if (isOpen || !bond.isExiting) return;
+			const timer = setTimeout(() => bond.endExit?.(), 300);
+			return () => clearTimeout(timer);
+		});
+	}
 	const strategy = $derived(bond.position?.strategy ?? 'absolute');
 
 	// Escape (top-of-stack only) and the Tab trap, after the consumer's own handler.
@@ -49,9 +72,13 @@
 			['input', 'textarea'].includes(activeElement.tagName.toLowerCase()) &&
 			triggerElement.contains(activeElement);
 
-		if (!triggerContainsFocus) {
-			setTimeout(() => focus(element, ['textarea:not([disabled])', 'input:not([disabled])']), 0);
-		}
+		if (triggerContainsFocus) return;
+		const timer = setTimeout(
+			() => focus(element, ['textarea:not([disabled])', 'input:not([disabled])']),
+			0
+		);
+		// An attachment's cleanup: a surface torn down before the tick never focuses a detached node.
+		return () => clearTimeout(timer);
 	}
 
 	// The dialog ARIA the surface carries; `aria-labelledby` only while a trigger rendered.

@@ -139,7 +139,7 @@ function isPrintableKey(ev: KeyboardEvent): boolean {
 }
 
 function normalize(value: string): string {
-	return value.trim().toLocaleLowerCase();
+	return value.replace(/\s+/g, ' ').trim().toLocaleLowerCase();
 }
 
 function defaultText<T>(item: T, id: string): string {
@@ -150,9 +150,9 @@ function defaultText<T>(item: T, id: string): string {
 	const propLabel = readString(props, 'label');
 	if (propLabel) return propLabel;
 
+	// `textContent`, never `innerText`: the latter forces a layout per item per keystroke. Whitespace
+	// is collapsed by `normalize`, which is all `innerText` would add for matching.
 	const element = readObject(item, 'element');
-	const innerText = readString(element, 'innerText');
-	if (innerText) return innerText;
 	const textContent = readString(element, 'textContent');
 	if (textContent) return textContent;
 

@@ -79,6 +79,15 @@ export class Toaster {
 	#toastsArray = $derived([...this.#toasts.values()]);
 	// eslint-disable-next-line svelte/prefer-svelte-reactivity
 	#timers = new Map<string, TimerEntry>();
+	readonly #limit: number;
+
+	/**
+	 * @param options.limit Most toasts kept at once; adding past it dismisses the oldest.
+	 * Default `Infinity`.
+	 */
+	constructor(options: { limit?: number } = {}) {
+		this.#limit = options.limit ?? Infinity;
+	}
 
 	get toasts(): ToastItem[] {
 		return this.#toastsArray;
@@ -118,6 +127,9 @@ export class Toaster {
 		this.#toasts.set(id, item as ToastItem);
 
 		if (duration > 0) this.#startTimer(id, duration);
+
+		// Map order is insertion order, so the first key is the oldest toast.
+		while (this.#toasts.size > this.#limit) this.dismiss(this.#toasts.keys().next().value!);
 
 		return id;
 	}

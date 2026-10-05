@@ -146,7 +146,12 @@ export function createVirtualLayout(backing: VirtualBacking): VirtualLayout {
 		void revision;
 		const version = backing.version?.();
 		// A different source or length invalidates every index, not just the tail.
-		if (!Object.is(version, offsetsVersion) || count !== offsetsCount) {
+		if (Object.is(version, offsetsVersion) && offsetsCount >= 0 && count > offsetsCount) {
+			// Append under the same source: the existing prefix is still right, extend from its end.
+			// Nothing left the source, so there is nothing to prune.
+			dirtyFrom = Math.min(dirtyFrom, offsetsCount);
+			offsetsCount = count;
+		} else if (!Object.is(version, offsetsVersion) || count !== offsetsCount) {
 			pruneSizes(count);
 			offsetsVersion = version;
 			offsetsCount = count;
@@ -225,25 +230,63 @@ export function createVirtualLayout(backing: VirtualBacking): VirtualLayout {
 		return { index, key, start: prefix[index]!, size: prefix[index + 1]! - prefix[index]! };
 	}
 
+	type Bounds = ReturnType<typeof bounds> & { revision: number; version: unknown };
+	// The window, identity-gated: a scroll tick that moves neither edge returns the previous object,
+	// so `items` and `range` (and everything rendering them) do not re-run. `revision` and `version`
+	// are part of the key because a measurement or a reorder moves items without moving the edges.
+	let lastBounds: Bounds | undefined;
+	const view = $derived.by((): Bounds => {
+		const next = { ...bounds(), revision, version: backing.version?.() };
+		const prev = lastBounds;
+		if (
+			prev &&
+			prev.count === next.count &&
+			prev.first === next.first &&
+			prev.last === next.last &&
+			prev.uniform === next.uniform &&
+			prev.revision === next.revision &&
+			Object.is(prev.version, next.version)
+		) {
+			return prev;
+		}
+		return (lastBounds = next);
+	});
+	const range = $derived({ first: view.first, last: view.last });
+
+	// Retained outside the window only. A pinned index moving within the window changes nothing.
+	const pinnedOutside = $derived.by(() => {
+		const pinned = backing.pinnedIndex?.();
+		const { count, first, last } = view;
+		return pinned !== undefined &&
+			pinned >= 0 &&
+			pinned < count &&
+			(pinned < first || pinned > last)
+			? pinned
+			: undefined;
+	});
+
+	const items = $derived.by((): readonly VirtualItem[] => {
+		const { count, first, last, uniform } = view;
+		if (count === 0) return [];
+
+		const items: VirtualItem[] = [];
+		for (let index = first; index <= last; index++) items.push(itemAt(index, count, uniform));
+
+		// Inserting at the correct end keeps index order without a sort.
+		const pinned = pinnedOutside;
+		if (pinned !== undefined) {
+			if (pinned < first) items.unshift(itemAt(pinned, count, uniform));
+			else items.push(itemAt(pinned, count, uniform));
+		}
+		return items;
+	});
+
 	const model: VirtualLayout = {
 		get items() {
-			const { count, first, last, uniform } = bounds();
-			if (count === 0) return [];
-
-			const items: VirtualItem[] = [];
-			for (let index = first; index <= last; index++) items.push(itemAt(index, count, uniform));
-
-			// Retained outside the window. Inserting at the correct end keeps index order without a sort.
-			const pinned = backing.pinnedIndex?.();
-			if (pinned !== undefined && pinned >= 0 && pinned < count) {
-				if (pinned < first) items.unshift(itemAt(pinned, count, uniform));
-				else if (pinned > last) items.push(itemAt(pinned, count, uniform));
-			}
 			return items;
 		},
 		get range() {
-			const { first, last } = bounds();
-			return { first, last };
+			return range;
 		},
 		get totalSize() {
 			const count = backing.count();
@@ -272,7 +315,22 @@ export function createVirtualLayout(backing: VirtualBacking): VirtualLayout {
 		measure(index, size) {
 			if (disposed || !Number.isFinite(size) || size <= 0 || index < 0) return;
 			const key = backing.keyAt(index);
-			if (key === undefined || Object.is(sizes.get(key), size)) return;
+			if (key === undefined) return;
+			const previous = sizes.get(key);
+			// Sub-pixel jitter is not a change.
+			if (previous !== undefined && Math.abs(previous - size) < 0.5) return;
+			// An unmeasured item that matches a uniform estimate changes nothing — storing it would knock
+			// a fixed-height list off the O(1) path for no difference in any answer.
+			// ponytail: assumes the numeric estimate does not change later; such an item would then take
+			// the new estimate. Store it anyway if a reactive numeric estimate ever becomes a real case.
+			const estimate = backing.estimateSize;
+			if (
+				previous === undefined &&
+				typeof estimate !== 'function' &&
+				size === (estimate ?? DEFAULT_ESTIMATE)
+			) {
+				return;
+			}
 			sizes.set(key, size);
 			dirtyFrom = Math.min(dirtyFrom, index);
 			bump();

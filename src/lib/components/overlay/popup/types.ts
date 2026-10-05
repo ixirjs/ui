@@ -36,6 +36,13 @@ interface PopupOverlay<Props extends OverlayProps> extends OverlayState<Props>, 
 	 * (`PopupBond.portalBond`) shared by the surface and the floating boundary.
 	 */
 	readonly portalBond?: PortalBond | undefined;
+	/** True from the open→closed edge until the exit motion ends (lazy profiles only). */
+	// Optional, so an existing implementer of this interface still satisfies it.
+	readonly isExiting?: boolean;
+	beginExit?(): void;
+	endExit?(): void;
+	/** Whether the portal surface renders its content (always, unless a lazy profile is closed). */
+	readonly isSurfaceMounted?: boolean;
 }
 export interface PositionedPopup<
 	Props extends PopoverBondProps = PopoverBondProps

@@ -300,7 +300,7 @@ function staticRecordFor(
 			? undefined
 			: typeof entry !== 'function'
 				? toRecord(entry)
-				: simpleRecord(entry, key);
+				: simpleRecord(entry);
 }
 
 /** What the init-time key scan answers, whichever iteration strategy produced it. */
@@ -438,9 +438,9 @@ function element(props: () => Record<string, unknown>, spec: ElementSpec): Kerne
 	// directly) is unaffected either way.
 	// `typeof initialEntry === 'function'` is true for every shipped `defaultPreset` entry too (the
 	// `entry(...)` factory always returns a function) — but `simpleRecord` already resolved those
-	// WITHOUT reading state (`EMPTY_CONTEXT`, cached by identity). Only a genuine function entry
-	// that `simpleRecord` could NOT statically resolve — `staticRecordValue === undefined` — is
-	// actually about to be called with `{ bond: state }` below, so only THAT case needs the Bond.
+	// WITHOUT reading state (their registered record, `preset/simple-entry.ts`). Only a genuine
+	// function entry that `simpleRecord` could NOT statically resolve — `staticRecordValue ===
+	// undefined` — is actually about to be called with `{ bond: state }` below, so only THAT case needs the Bond.
 	const needsState =
 		(staticRecordValue === undefined && typeof initialEntry === 'function') ||
 		!!spec.layer ||
@@ -605,6 +605,11 @@ class Handle implements KernelElement {
 	readonly #ownAttrsThunk: (() => Record<string, unknown>) | undefined;
 	readonly #ownAttrsMemo: (() => Record<string, unknown>) | undefined;
 	#ownMergedCache: Map<string, string> | undefined;
+	// The generic lane's last `[spec.class, ownClass, '$preset']`, reused while the own class holds
+	// (a broad update rewrites the consumer class, not the part's state class). One slot, not a Map:
+	// a server Handle resolves once, so a Map would be pure allocation there.
+	#userOwn: string | undefined;
+	#userWithOwn: readonly string[] | undefined;
 
 	#motion: ElementMotion<never> | ElementMotionOptions<never> | undefined;
 	readonly #tag: string;
@@ -698,6 +703,14 @@ class Handle implements KernelElement {
 		);
 		if ((this.#ownMergedCache ??= new Map()).size < 8) this.#ownMergedCache.set(ownClass, hit);
 		return hit;
+	}
+
+	#userFor(ownClass: string): readonly string[] {
+		if (ownClass !== this.#userOwn || this.#userWithOwn === undefined) {
+			this.#userOwn = ownClass;
+			this.#userWithOwn = [this.#spec.class, ownClass, '$preset'];
+		}
+		return this.#userWithOwn;
 	}
 
 	// Splitting the expensive half (preset, variants, `tailwind-merge`) from the cheap merge was
@@ -819,9 +832,10 @@ class Handle implements KernelElement {
 			own = rest;
 		}
 		const consumerClass = consumer.class as ClassValue | undefined;
-		const user = ownClass ? [spec.class, ownClass, '$preset'] : this.#userBase;
+		const user = ownClass ? this.#userFor(ownClass) : this.#userBase;
 		// Same shape as before a consumer layer existed when there is none, so the class memo sees
-		// exactly what it always has.
+		// exactly what it always has. With neither a layer class nor a consumer-layer class no array
+		// is built at all: the variant's class passes through as-is.
 		const layerVariantClass = consumerLayer?.class
 			? [variant?.class as ClassValue, layer?.class, consumerLayer.class]
 			: layer?.class

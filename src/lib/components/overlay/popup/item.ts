@@ -68,12 +68,13 @@ export class CollectionItemAtom<P extends ItemProps = ItemProps, B extends Owner
 		return typeof document === 'undefined' ? null : document.getElementById(this.domId);
 	}
 	get label() {
-		// Typeahead probes runtime properties. An empty label preserves the menu's own
-		// props/whole-element fallback instead of accidentally adopting Select's [data-label].
-		if (!this.selection) return '';
+		// The `label` prop wins; otherwise the rendered text — Select's [data-label] when present, the
+		// whole element for a menu. `textContent` with whitespace collapsed, never `innerText`: this is
+		// read per item per typeahead keystroke, and `innerText` forces a layout each time.
+		if (this.props.label) return this.props.label;
 		const element = this.element;
-		const labelled = (element?.querySelector('[data-label]') ?? element) as HTMLElement | null;
-		return labelled?.innerText ?? this.props.label ?? '';
+		const labelled = this.selection ? (element?.querySelector('[data-label]') ?? element) : element;
+		return labelled?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
 	}
 	get isHighlighted() {
 		return this.bond.roving.activeId === (this.selection ? this.value : this.id);

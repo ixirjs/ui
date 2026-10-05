@@ -19,6 +19,8 @@ export type AnimatePopoverContentParams = {
 // Adapts slide distance to offset and tail presence; optionally uses spring-like timing.
 export function animatePopoverContent(params: AnimatePopoverContentParams = {}) {
 	let prevOpen: boolean | undefined;
+	// The newest run: a superseded exit settling late must not end a later exit.
+	let latest: unknown;
 
 	const bond = PopoverContext.getOptional();
 
@@ -74,9 +76,17 @@ export function animatePopoverContent(params: AnimatePopoverContentParams = {}) 
 					: { duration, ease: [0.16, 1, 0.3, 1] as const, delay }
 			);
 
-			animation.finished.then(() => {
-				node.style.pointerEvents = 'auto';
-			});
+			latest = animation;
+
+			animation.finished
+				.then(() => {
+					node.style.pointerEvents = 'auto';
+				})
+				// A lazy surface (Popover, Tooltip) unmounts once its exit settles — on rejection too, so
+				// a cancelled animation never pins it mounted.
+				.finally(() => {
+					if (!isOpen && latest === animation) bond?.endExit?.();
+				});
 		});
 	};
 }

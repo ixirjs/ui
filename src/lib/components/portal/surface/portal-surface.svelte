@@ -88,7 +88,9 @@
 		z === undefined ? style : [style, `z-index: ${z}; --ixir-z: ${z}`].filter(Boolean).join('; ')
 	);
 
-	const content = $derived(targetElement ? ui : undefined);
+	// A lazy owner (closed Popover/Tooltip) renders nothing here. Folded into this existing dispatch
+	// rather than a new one, so no family gains a hydration anchor.
+	const content = $derived(targetElement && owner?.isSurfaceMounted !== false ? ui : undefined);
 
 	$effect(() => {
 		if (!owner || band === undefined || !targetPortal || !isOpen || owner.isDisposed) return;

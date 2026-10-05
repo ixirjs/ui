@@ -1,3 +1,9 @@
+<script module lang="ts">
+	// One shared empty list rather than a fresh `[]` per keystroke; frozen so no reader can grow it.
+	// Never written back to the consumer's `bind:files`, which stays a list they own.
+	const EMPTY_FILES = Object.freeze([]) as unknown as File[];
+</script>
+
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
@@ -38,7 +44,7 @@
 
 	function commitBond() {
 		bond.props.value = value;
-		bond.props.files = files ?? [];
+		bond.props.files = files ?? EMPTY_FILES;
 		bond.props.date = date;
 		// Field.Control is type-agnostic; undefined means the active control has no numeric value.
 		bond.props.number = number as number;
@@ -53,7 +59,7 @@
 			...context,
 			bond,
 			value,
-			files: files ?? [],
+			files: files ?? EMPTY_FILES,
 			date,
 			number,
 			checked
@@ -103,7 +109,7 @@
 		if ('value' in context) value = context.value;
 		applyContext(context);
 		commitBond();
-		onfileschange?.(files ?? [], callbackContext(context));
+		onfileschange?.(files ?? EMPTY_FILES, callbackContext(context));
 	}
 
 	function handleDateChange(next: Date | null, context: IncomingContext) {

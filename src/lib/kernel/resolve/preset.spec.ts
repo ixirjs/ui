@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { mergePresetLayers } from '$ixirjs/ui/preset/context.svelte';
-import { mergePresetRecords, resolvePreset } from './preset';
+import { getPreset, installPreset, mergePresetLayers } from '$ixirjs/ui/preset/context.svelte';
+import { defaultPreset } from '$ixirjs/ui/preset/default';
+import { mergePresetRecords, preparePresetEntry, resolvePreset } from './preset';
+import { simpleRecord } from './default-record';
 
 describe('resolvePreset', () => {
 	it('resolves a record without adding another factory protocol', () => {
@@ -101,5 +103,40 @@ describe('mergePresetRecords', () => {
 		expect(result?.variants?.state?.open).toMatchObject({
 			motion: { initial: null, enter: null, exit, animate: null }
 		});
+	});
+});
+
+describe('simpleRecord', () => {
+	it('serves a registered defaultPreset factory its frozen record, by reference', () => {
+		const record = simpleRecord(defaultPreset.button);
+		expect(record).toBeDefined();
+		expect(Object.isFrozen(record)).toBe(true);
+		expect(simpleRecord(defaultPreset.button)).toBe(record);
+		expect(record).toBe(defaultPreset.button({ bond: undefined, props: {} } as never));
+	});
+
+	it('leaves an unregistered look-alike factory reactive', () => {
+		expect(simpleRecord(() => ({ class: [] }))).toBeUndefined();
+	});
+});
+
+describe('simpleRecord on a theme merged over a static entry', () => {
+	it('merges once into a stable record equal to the per-resolve merge', () => {
+		installPreset({ badge: defaultPreset.badge });
+		installPreset({
+			badge: { class: 'theme-badge', attrs: { 'data-theme': 'x' } } as never
+		});
+		const merged = getPreset('badge')!;
+		expect(merged).not.toBe(defaultPreset.badge);
+		const record = simpleRecord(merged);
+		expect(record).toBeDefined();
+		expect(simpleRecord(merged)).toBe(record);
+		expect(record).toEqual(preparePresetEntry(merged)!.resolve({ bond: undefined } as never));
+	});
+
+	it('stays reactive when either side is an unregistered factory', () => {
+		installPreset({ card: defaultPreset.card });
+		installPreset({ card: () => ({ class: 'live' }) });
+		expect(simpleRecord(getPreset('card'))).toBeUndefined();
 	});
 });

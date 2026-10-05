@@ -134,3 +134,20 @@ export function errorsForPath(
 	const target = normalizePath(name);
 	return errors.filter((error) => formatPath(error.path as PathSegment[]) === target);
 }
+
+/**
+ * Every error keyed by its canonical path string, in one pass. `errorsForPath` per field formats
+ * every error's path again for each field — O(fields × errors); index once and look up instead.
+ */
+export function groupErrorsByPath(
+	errors: readonly ValidationError[]
+): Map<string, ValidationError[]> {
+	const byPath = new Map<string, ValidationError[]>();
+	for (const error of errors) {
+		const key = formatPath(error.path as PathSegment[]);
+		const bucket = byPath.get(key);
+		if (bucket) bucket.push(error);
+		else byPath.set(key, [error]);
+	}
+	return byPath;
+}

@@ -55,21 +55,27 @@ function tabbables(root: Element, selectors: string[]): HTMLElement[] {
 }
 
 export function focusTrap(ev: KeyboardEvent) {
-	const node = ev.currentTarget as HTMLElement;
-
 	// cycle Tab/Shift+Tab within the container
-	if (ev.key === 'Tab') {
-		const focusableElements = tabbables(node, FOCUSABLE_SELECTORS);
-		const firstElement = focusableElements[0];
-		const lastElement = focusableElements[focusableElements.length - 1];
+	if (ev.key !== 'Tab') return;
+	const node = ev.currentTarget as HTMLElement;
+	const selector = FOCUSABLE_SELECTORS.join(', ');
+	const active = document.activeElement;
+	// Only the first or last tabbable wraps; focus on anything else is left to the browser, and the
+	// visibility probes below run on one or two candidates instead of every focusable.
+	if (!(active instanceof HTMLElement) || !node.contains(active) || !active.matches(selector))
+		return;
 
-		if (ev.shiftKey && document.activeElement === firstElement) {
-			ev.preventDefault();
-			lastElement?.focus();
-		} else if (!ev.shiftKey && document.activeElement === lastElement) {
-			ev.preventDefault();
-			firstElement?.focus();
-		}
+	const candidates = node.querySelectorAll<HTMLElement>(selector);
+	const scan = (from: number, step: 1 | -1) => {
+		for (let i = from; i >= 0 && i < candidates.length; i += step)
+			if (isTabbable(candidates[i]!)) return candidates[i];
+	};
+	const first = () => scan(0, 1);
+	const last = () => scan(candidates.length - 1, -1);
+
+	if (ev.shiftKey ? active === first() : active === last()) {
+		ev.preventDefault();
+		(ev.shiftKey ? last() : first())?.focus();
 	}
 }
 

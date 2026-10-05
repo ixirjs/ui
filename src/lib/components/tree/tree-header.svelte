@@ -50,6 +50,10 @@
 		owner.notifyFocused(id);
 	}
 
+	// Gated: the owner's focused id moves on every arrow, so only the two headers whose boolean
+	// flipped re-resolve, not every visible treeitem.
+	const isTabStop = $derived(owner.focusedId === id);
+
 	const el = Kernel.element(() => restProps, {
 		preset: 'tree.header',
 		class: 'cursor-pointer',
@@ -60,7 +64,7 @@
 			// Roving tabindex over the visible treeitems — exactly one node is in the tab order.
 			const attrs: Record<string, unknown> = {
 				id,
-				tabindex: disabled || owner.focusedId !== id ? -1 : 0,
+				tabindex: disabled || !isTabStop ? -1 : 0,
 				role: 'treeitem',
 				// Fixed per node. Set size and position are left to the accessibility tree: with the
 				// body owned here and nested wrappers `role="none"`, each group's children are exactly

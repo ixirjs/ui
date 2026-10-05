@@ -76,11 +76,15 @@ export function evaluateGrowth(results, baseline, required) {
 		exponents[row.name] = measured;
 		const was = baseline.exponents[row.name];
 		if (was === undefined) throw new Error(`${row.name}: missing baseline entry`);
-		if (Math.max(measured.fitted, measured.endpoint) > CEILING) {
+		// A row with its own ceiling (an update fixture) is gated by that ceiling ALONE. Its k reads ~1
+		// whether siblings re-resolve or only re-check a boolean, so baseline drift is noise there;
+		// what the exponent can still catch is a quadratic, and the ceiling does that.
+		const ceiling = row.ceiling ?? CEILING;
+		if (Math.max(measured.fitted, measured.endpoint) > ceiling) {
 			failures.push(
-				`${row.name}: fitted k=${measured.fitted.toFixed(2)}, endpoint k=${measured.endpoint.toFixed(2)} exceeds ceiling ${CEILING}`
+				`${row.name}: fitted k=${measured.fitted.toFixed(2)}, endpoint k=${measured.endpoint.toFixed(2)} exceeds ceiling ${ceiling}`
 			);
-		} else if (measured.endpoint > was + TOLERANCE) {
+		} else if (row.ceiling === undefined && measured.endpoint > was + TOLERANCE) {
 			failures.push(
 				`${row.name}: endpoint k=${measured.endpoint.toFixed(2)} exceeds baseline + tolerance ${(was + TOLERANCE).toFixed(2)}`
 			);

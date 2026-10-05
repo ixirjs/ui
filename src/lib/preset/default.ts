@@ -2,6 +2,7 @@ import type { ClassValue } from 'svelte/elements';
 import { definePreset } from '$ixirjs/ui/preset/context.svelte';
 import type { Preset, PresetEntry, PresetEntryRecord } from './types';
 import { BUILT_IN_PRESET_KEYS, type BuiltInPresetName } from './manifest';
+import { simpleRecords } from './simple-entry';
 
 /** Reusable presentation chunks for the shipped starter theme. */
 const layout = {
@@ -39,9 +40,16 @@ const interaction = {
 	hover: 'transition-colors hover:bg-accent hover:text-accent-foreground'
 } as const;
 
+// Both helpers register their factory in `simpleRecords`, so the kernel serves the frozen record by
+// reference (one resolve per process, the static lane) without importing `defaultPreset`.
+function fixed(record: PresetEntryRecord): PresetEntry {
+	const factory: PresetEntry = () => record;
+	simpleRecords.set(factory, record);
+	return factory;
+}
+
 function entry(...classes: readonly ClassValue[]): PresetEntry {
-	const record = Object.freeze({ class: Object.freeze(classes) });
-	return () => record;
+	return fixed(Object.freeze({ class: Object.freeze(classes) }));
 }
 
 function variantEntry(
@@ -54,7 +62,7 @@ function variantEntry(
 		...(variants ? { variants } : {}),
 		...(defaults ? { defaults } : {})
 	});
-	return () => record;
+	return fixed(record);
 }
 
 const buttonVariants = {

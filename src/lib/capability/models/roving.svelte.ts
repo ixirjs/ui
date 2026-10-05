@@ -26,6 +26,8 @@ export interface RovingBacking<T = unknown> {
 	ids(): readonly string[];
 	// Resolve an id to its item object (for RovingFocus.activeItem). Optional.
 	item?(id: string): T | undefined;
+	// O(1) membership of `ids()`, when the bond has an index. Optional; `goto` scans `ids()` without it.
+	has?(id: string): boolean;
 	// Wrap past the ends. Default `true`.
 	wrap?: boolean;
 	// Controlled active id. Supply it when the highlight *is* some other state the bond already
@@ -108,7 +110,7 @@ export function createRovingFocus<T = unknown>(backing: RovingBacking<T>): Rovin
 			return set(current[current.length - 1] ?? null);
 		},
 		goto(id: string) {
-			return set(ids().includes(id) ? id : null);
+			return set((backing.has ? backing.has(id) : ids().includes(id)) ? id : null);
 		},
 		clear() {
 			set(null);

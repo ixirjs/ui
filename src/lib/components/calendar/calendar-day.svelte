@@ -32,6 +32,9 @@
 
 	// Roving tabindex: one scalar compared per day, so a focus move re-renders two days, not the grid.
 	const isTabStop = $derived(calendarBond?.tabStop === day.id);
+	// Gated the same way: the selection reads the bond's value/range, which every day would
+	// otherwise re-read on each pick. Not `isSelected` — that follows `start`/`end`, a different source.
+	const isAriaSelected = $derived(calendarBond?.isDaySelected(day) ?? false);
 
 	// APG date-picker grid keys. Weeks start on Sunday, as the grid does.
 	function keyTarget(event: KeyboardEvent, date: Date, rtl: boolean): Date | undefined {
@@ -130,7 +133,7 @@
 				? {
 						id: calendarBond.dayId(day),
 						role: 'gridcell',
-						'aria-selected': calendarBond.isDaySelected(day),
+						'aria-selected': isAriaSelected,
 						'aria-disabled': day.disabled,
 						tabindex: isTabStop ? 0 : -1,
 						onkeydown,

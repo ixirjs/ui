@@ -25,6 +25,11 @@
 		bond.select();
 	}
 
+	// Gated: both read the tabs' selected value, so a switch re-resolves the two headers whose
+	// boolean flipped, not the whole tablist.
+	const active = $derived(bond.isActive);
+	const tabStop = $derived(bond.isTabStop);
+
 	const el = Kernel.element(() => restProps, {
 		preset: 'tab.header',
 		class:
@@ -35,7 +40,7 @@
 		// The selected/disabled classes ride the instance layer, under the consumer's own layer.
 		layer: () => {
 			const own = bond.props.presets?.header;
-			const state = `${bond.isActive ? 'text-primary bg-primary/5 hover:bg-primary/10 active:bg-primary/15' : ''} ${bond.props.disabled ? 'opacity-50' : ''}`;
+			const state = `${active ? 'text-primary bg-primary/5 hover:bg-primary/10 active:bg-primary/15' : ''} ${bond.props.disabled ? 'opacity-50' : ''}`;
 			return own === undefined
 				? { class: state }
 				: ({ bond: context }) => {
@@ -45,7 +50,6 @@
 		},
 		attrs: () => {
 			const disabled = bond.props.disabled ?? false;
-			const active = bond.isActive;
 			const attrs: Record<string, unknown> = {
 				id: bond.headerId,
 				'aria-disabled': disabled,
@@ -53,7 +57,7 @@
 				'data-active': active,
 				// Roving tabindex (APG tabs): Tab enters the tablist once, arrows move between tabs.
 				// With nothing selected, the first enabled tab keeps the stop.
-				tabindex: bond.isTabStop ? 0 : -1,
+				tabindex: tabStop ? 0 : -1,
 				'aria-selected': active,
 				'data-selected': active ? '' : undefined,
 				role: 'tab',

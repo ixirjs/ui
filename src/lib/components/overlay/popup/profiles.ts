@@ -10,6 +10,11 @@ export interface PopupProfile {
 	pointerAnchor: boolean;
 	trigger: 'click' | 'hover' | 'context-menu';
 	popupRole: 'dialog' | 'menu' | 'listbox';
+	/**
+	 * Mount the surface only while open (or exiting). Popover and Tooltip only: collection
+	 * families keep their items mounted so labels and selection resolve while closed.
+	 */
+	lazy?: boolean;
 }
 
 const popup: PopupProfile = {
@@ -22,7 +27,8 @@ const popup: PopupProfile = {
 	dates: false,
 	pointerAnchor: false,
 	trigger: 'click',
-	popupRole: 'dialog'
+	popupRole: 'dialog',
+	lazy: false
 };
 const menu: PopupProfile = { ...popup, name: 'dropdown-menu', collection: true, popupRole: 'menu' };
 const select: PopupProfile = {
@@ -33,12 +39,14 @@ const select: PopupProfile = {
 	popupRole: 'listbox'
 };
 
+const popover: PopupProfile = { ...popup, lazy: true };
+
 export const profiles = {
-	popover: popup,
+	popover,
 	'dropdown-menu': menu,
 	select,
 	combobox: { ...select, name: 'combobox', customSelections: true },
-	tooltip: { ...popup, name: 'tooltip', trigger: 'hover' },
+	tooltip: { ...popup, name: 'tooltip', trigger: 'hover', lazy: true },
 	'context-menu': { ...menu, name: 'context-menu', pointerAnchor: true, trigger: 'context-menu' },
 	'date-picker': { ...popup, name: 'date-picker', dates: true },
 	'popover-dialog': { ...popup, name: 'popover-dialog', positioned: false }

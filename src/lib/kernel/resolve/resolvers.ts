@@ -3,6 +3,7 @@ import type { ClassValue } from 'svelte/elements';
 import type { BondLike as Bond } from '$ixirjs/ui/kernel/types';
 import { VARIANT_DEF_TAG } from '$ixirjs/ui/utils';
 import { BUILT_IN_PRESET_KEYS } from '$ixirjs/ui/preset/manifest';
+import { isBuiltInPresetKey } from '$ixirjs/ui/preset/known-keys';
 import type {
 	FallbackPreset,
 	Motion,
@@ -28,25 +29,20 @@ export function resolvePreset(
 	if (typeof presetKey === 'string') {
 		const entry = getPreset(presetKey);
 		if (!entry) warnMissingPreset(presetKey, getPresetKeys);
-		return entry ? resolveEntry(entry, presetKey, bond) : undefined;
+		return entry ? resolveEntry(entry, bond) : undefined;
 	}
 	for (const key of (presetKey as FallbackPreset).presets) {
 		const entry = getPreset(key);
-		if (entry) return resolveEntry(entry, key, bond);
+		if (entry) return resolveEntry(entry, bond);
 	}
 	return undefined;
 }
 
-function resolveEntry(
-	entry: PresetEntry,
-	key: PresetModuleName,
-	bond: Bond | undefined
-): PresetEntryRecord | undefined {
+function resolveEntry(entry: PresetEntry, bond: Bond | undefined): PresetEntryRecord | undefined {
 	if (typeof entry !== 'function') return utils.resolvePreset(entry);
 	// The library's own default entries are class-only factories; resolve each once, not per part.
 	return (
-		simpleRecord(entry, key) ??
-		(utils.resolvePreset(entry({ bond })) as PresetEntryRecord | undefined)
+		simpleRecord(entry) ?? (utils.resolvePreset(entry({ bond })) as PresetEntryRecord | undefined)
 	);
 }
 
@@ -59,7 +55,7 @@ function warnMissingPreset(
 	if (!DEV || warnedPresetKeys?.has(key)) return;
 
 	const registeredKeys = new Set(getPresetKeys?.() ?? []);
-	if (BUILT_IN_PRESET_KEYS.includes(key as (typeof BUILT_IN_PRESET_KEYS)[number])) return;
+	if (isBuiltInPresetKey(key)) return;
 	if (registeredKeys.has(key)) return;
 
 	const candidates = new Set<string>(BUILT_IN_PRESET_KEYS);

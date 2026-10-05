@@ -1,6 +1,8 @@
 <script lang="ts" module>
 	// One warning per grid, not one per row.
 	const warned = new WeakSet<object>();
+	// The class list every checkbox without a consumer class shares — one array, not one per row.
+	const DEFAULT_CLASSES = ['datagrid-cell-checkbox', '$preset'];
 </script>
 
 <script lang="ts">
@@ -69,7 +71,11 @@
 	// The `$preset` sentinel is load-bearing: `preset` reroutes the Checkbox to `datagrid.checkbox`,
 	// which the Kernel resolves on its generic path anyway, and the sentinel places that preset
 	// between the checkbox's own classes and the consumer's (pinned by `kernel/resolve/classes.spec`).
-	const classNames = $derived(['datagrid-cell-checkbox', '$preset', klass]);
+	// `value`/`onclick` are passed explicitly rather than spread in conditionally: `undefined` is the
+	// Checkbox's own default for both, and a spread allocates an object per row per render.
+	const classNames = $derived(
+		klass ? ['datagrid-cell-checkbox', '$preset', klass] : DEFAULT_CLASSES
+	);
 
 	function handleCallbacks(ev: Event, checked: boolean) {
 		const onInput = oninput as ((event: Event, options: { checked: boolean }) => void) | undefined;
@@ -118,8 +124,8 @@
 
 {#snippet headerCheckbox()}
 	<Checkbox
-		{...value !== undefined ? { value: value as string } : {}}
-		{...onclick ? { onclick: onclick as (ev?: Event) => void } : {}}
+		value={value as string}
+		onclick={onclick as (event: MouseEvent) => void}
 		class={classNames}
 		checked={isAllSelected()}
 		indeterminate={isHeaderIndeterminate()}
@@ -131,8 +137,8 @@
 
 {#snippet rowCheckbox()}
 	<Checkbox
-		{...value !== undefined ? { value: value as string } : {}}
-		{...onclick ? { onclick: onclick as (ev?: Event) => void } : {}}
+		value={value as string}
+		onclick={onclick as (event: MouseEvent) => void}
 		class={classNames}
 		checked={isRowSelected}
 		oninput={handleRowChange}

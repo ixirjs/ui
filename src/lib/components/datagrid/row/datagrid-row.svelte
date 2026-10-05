@@ -71,6 +71,10 @@
 	let unselectedAttrs: Record<string, unknown> | undefined;
 	let plainAttrs: Record<string, unknown> | undefined;
 
+	// Gated so a toggle elsewhere in the grid (a new membership Set) re-resolves only the rows whose
+	// boolean actually flips, not every row.
+	const isSelected = $derived(!row.isHeader && row.isSelected);
+
 	const el = Kernel.element(() => restProps, {
 		preset: 'datagrid.row',
 		class: 'border-border datagrid-row items-center border-b bg-transparent',
@@ -78,7 +82,7 @@
 		layer: () => grid.presets?.row,
 		attrs: () => {
 			const header = row.isHeader;
-			const selected = !header && row.isSelected;
+			const selected = isSelected;
 			// `aria-selected` only once the grid is selectable: one equality-gated boolean per grid.
 			const selectable = !header && grid.isSelectable;
 			if (!header && rows === 'auto') {

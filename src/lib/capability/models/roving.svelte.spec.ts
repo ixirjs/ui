@@ -223,3 +223,17 @@ it.each(['next', 'previous', 'first', 'last', 'goto'] as const)(
 		expect(reads).toBe(2);
 	}
 );
+
+describe('RovingFocus — goto membership', () => {
+	it('answers membership from `has` when the backing indexes its ids', () => {
+		const ids = ['a', 'b', 'c'];
+		const asked: string[] = [];
+		const r = createRovingFocus({
+			ids: () => ids,
+			has: (id) => (asked.push(id), ids.includes(id))
+		});
+		expect(r.goto('b')).toBe('b');
+		expect(r.goto('z')).toBe(null);
+		expect(asked).toEqual(['b', 'z']);
+	});
+});

@@ -2,11 +2,11 @@
  * In-page half of `bun run bench:growth`. `scripts/bench-growth.mjs` builds it, injects it and
  * gates the result.
  *
- * A `.svelte.ts` because mounting components needs the client runtime; there is no `$state` here —
- * this harness only ever mounts, never updates.
+ * A `.svelte.ts` because mounting components needs the client runtime; there is no `$state` here.
+ * A mount fixture times the mount; an update fixture (`act`) mounts untimed and times its action.
  */
 import { flushSync, mount, unmount } from 'svelte';
-import { DEFAULT_COUNTS, FIXTURES } from './fixtures.js';
+import { DEFAULT_COUNTS, FIXTURES, type GrowthFixture } from './fixtures.js';
 
 export const fixtureNames = FIXTURES.map((fixture) => fixture.name);
 
@@ -18,7 +18,11 @@ export type Result = {
 	ms: number[];
 	/** Live elements at each count — the proof the fixture actually rendered its n children. */
 	elements: number[];
+	ceiling?: number;
 };
+
+/** Actions per update sample: one toggle at n=50 is sub-millisecond, so 100 make a sample long enough to time steadily. */
+const ACTIONS = 100;
 
 /**
  * Drain before a timed mount, never inside one. These fixtures allocate enough that a collection
@@ -35,16 +39,26 @@ async function drain(): Promise<void> {
 	}
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function mountOnce(component: any, n: number): Promise<{ ms: number; elements: number }> {
+async function mountOnce(
+	fixture: GrowthFixture,
+	n: number
+): Promise<{ ms: number; elements: number }> {
 	const target = document.createElement('div');
 	document.body.appendChild(target);
 	const started = performance.now();
-	const app = mount(component, { target, props: { n } });
+	const app = mount(fixture.component, { target, props: { n } });
 	// An unflushed mount has not done the work — the client-side analogue of never reading SSR's
 	// lazy `body`.
 	flushSync();
-	const ms = performance.now() - started;
+	let ms = performance.now() - started;
+	if (fixture.act) {
+		const acted = performance.now();
+		for (let i = 0; i < ACTIONS; i++) {
+			fixture.act(target);
+			flushSync();
+		}
+		ms = (performance.now() - acted) / ACTIONS;
+	}
 	// Count the whole document, not just `target`: a portalling family (Select, DropdownMenu) puts
 	// its content in a host elsewhere in the body, and counting only the mount target would report
 	// the trigger and call it the whole component.
@@ -73,7 +87,7 @@ export async function run(options: Options = {}): Promise<Result[]> {
 			let census = 0;
 			for (let round = 0; round < rounds; round++) {
 				await drain();
-				const sample = await mountOnce(fixture.component, n);
+				const sample = await mountOnce(fixture, n);
 				best = Math.min(best, sample.ms);
 				census = sample.elements;
 			}
@@ -95,7 +109,14 @@ export async function run(options: Options = {}): Promise<Result[]> {
 			);
 		}
 
-		results.push({ name: fixture.name, unit: fixture.unit, counts: [...counts], ms, elements });
+		results.push({
+			name: fixture.name,
+			unit: fixture.unit,
+			counts: [...counts],
+			ms,
+			elements,
+			...(fixture.ceiling === undefined ? {} : { ceiling: fixture.ceiling })
+		});
 	}
 	return results;
 }

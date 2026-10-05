@@ -23,6 +23,11 @@
 		bond.parent.notifyFocused(bond.id);
 	}
 
+	// Gated per header: `isOpen` reads the root's value list and `isTabStop` its roving stop, so a
+	// toggle or an arrow re-resolves the headers whose boolean flipped, not every sibling.
+	const open = $derived(bond.isOpen);
+	const tabStop = $derived(bond.parent.isTabStop(bond));
+
 	const el = Kernel.element(() => restProps, {
 		preset: 'accordion.item.header',
 		class: 'border-border relative box-border flex w-full cursor-pointer items-center',
@@ -30,13 +35,12 @@
 		layer: () => bond.props.presets?.header,
 		attrs: () => {
 			const disabled = bond.isDisabled;
-			const open = bond.isOpen;
 			const attrs: Record<string, unknown> = {
 				id: bond.headerId,
 				type: 'button',
 				'aria-expanded': open,
 				'data-state': open ? 'open' : 'closed',
-				tabindex: bond.parent.isTabStop(bond) ? 0 : -1,
+				tabindex: tabStop ? 0 : -1,
 				onclick,
 				onkeydown,
 				onfocus

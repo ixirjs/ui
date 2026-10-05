@@ -39,7 +39,7 @@ export interface SelectionBacking<T> {
 
 const EMPTY_VALUES: readonly never[] = [];
 
-// Below this a linear scan beats building a Set. See `membership`.
+// Below this a linear scan beats building a temporary Set in the bulk operations.
 const SET_MIN = 8;
 
 // Match Set membership semantics while still allowing callers to define equality for proxied values.
@@ -57,15 +57,15 @@ export function createSelection<T>(backing: SelectionBacking<T>): SelectionModel
 	 * Membership index, or `undefined` whenever the scan has to answer instead.
 	 *
 	 * Built only for a backing that declares itself `indexed`. Skipped when the caller defines its
-	 * own `equals` (a `Set` is SameValueZero and cannot honour it), and below a handful of values,
-	 * where allocating the Set costs more than the comparisons it saves — including single-mode
-	 * selections. Bulk operations below use temporary indexes, independent of backing reactivity.
+	 * own `equals` (a `Set` is SameValueZero and cannot honour it). Built at every size, including
+	 * single-mode and empty selections: an indexed backing is a collection (a grid's rows), and
+	 * below a threshold every row's `has()` would subscribe to the raw array scan instead. Callers
+	 * gate per item with a `$derived(isSelected(id))`, so only rows whose boolean flips re-render.
+	 * Bulk operations below use temporary indexes, independent of backing reactivity.
 	 */
-	const membership = $derived.by(() => {
-		if (!backing.indexed || backing.equals) return undefined;
-		const current = values();
-		return current.length < SET_MIN ? undefined : new Set(current);
-	});
+	const membership = $derived.by(() =>
+		!backing.indexed || backing.equals ? undefined : new Set(values())
+	);
 
 	// O(1) for an indexed backing, and the scan this model has always done for anything else.
 	const has = (value: T): boolean => {

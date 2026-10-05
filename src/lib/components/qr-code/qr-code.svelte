@@ -26,9 +26,10 @@
 	let canvasElement: HTMLCanvasElement | undefined = $state();
 
 	let clientWidth = $state(0);
-	let isReady = $state(false);
 	let render: Render | undefined = $state();
-	let computedColor = $state('black');
+	// One renderer per canvas: `setOptions` replaces every option, so reuse redraws nothing stale.
+	let qrcode: ReturnType<Render> | undefined;
+	let qrCanvas: HTMLCanvasElement | undefined;
 
 	// Loaded client-side only: an effect never runs on the server, and `alive` drops a result that
 	// lands after unmount instead of writing state on a destroyed component.
@@ -47,18 +48,22 @@
 	});
 
 	$effect(() => {
-		if (!canvasElement) return;
-		if (!render) return;
-		if (!isReady) return;
+		// A zero width (not laid out yet, or hidden) has nothing to draw.
+		if (!canvasElement || !render || clientWidth === 0) return;
 
-		computedColor = getComputedStyle(canvasElement).color;
+		// Read once per draw and deliberately untracked (computed style is not reactive): a theme
+		// switch that changes only `color` repaints on the next value/size change, not by itself.
+		const color = getComputedStyle(canvasElement).color;
 
-		const qrcode = render(canvasElement);
+		if (qrCanvas !== canvasElement) {
+			qrcode = render(canvasElement);
+			qrCanvas = canvasElement;
+		}
 
-		qrcode.setOptions({
+		qrcode!.setOptions({
 			text: value,
 			size: clientWidth,
-			color: computedColor,
+			color,
 			dots,
 			finder,
 			drawFunction,
@@ -68,7 +73,7 @@
 			...(qr && { qr })
 		});
 
-		qrcode.draw();
+		qrcode!.draw();
 	});
 
 	const el = Kernel.element(() => restProps, { preset: 'qr-code', class: '' });
@@ -79,7 +84,6 @@
 		<canvas
 			{@attach (node) => {
 				canvasElement = node;
-				isReady = true;
 			}}
 			width={clientWidth}
 			height={clientWidth}

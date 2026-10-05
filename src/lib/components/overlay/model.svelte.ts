@@ -30,6 +30,9 @@ export interface OverlayLike {
 	/** True once disposed. A portal surface drops retained state for a dead owner instead of
 	 * keeping a phantom elevation. Optional: implementations without disposal omit it. */
 	readonly isDisposed?: boolean;
+	/** False while a lazy overlay is closed: the portal surface renders no content. Optional: an
+	 * overlay that omits it is always mounted. */
+	readonly isSurfaceMounted?: boolean;
 	open(): void;
 	close(): void;
 	toggle(): void;

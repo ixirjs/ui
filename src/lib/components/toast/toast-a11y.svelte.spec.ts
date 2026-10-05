@@ -93,4 +93,17 @@ describe('Toaster', () => {
 		expect(dismiss).toHaveBeenCalledWith(id);
 		expect(toaster.toasts).toEqual([]);
 	});
+
+	it('keeps at most `limit` toasts, dismissing the oldest first', () => {
+		const toaster = new Toaster({ limit: 2 });
+		const [, b, c] = ['a', 'b', 'c'].map((id) => toaster.add('info', { id, duration: 0 })) as [
+			string,
+			string,
+			string
+		];
+		expect(toaster.toasts.map((t) => t.id)).toEqual([b, c]);
+		// Updating an existing id is not an addition: nothing else is dismissed.
+		toaster.add('error', { id: b });
+		expect(toaster.toasts.map((t) => t.id)).toEqual([b, c]);
+	});
 });

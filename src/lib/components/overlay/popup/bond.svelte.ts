@@ -78,6 +78,7 @@ function createCollection(owner: {
 	);
 	const roving = createRovingFocus<DropdownMenuItem>({
 		ids: () => owner.navigableItems.keys,
+		has: (id) => owner.navigableItems.indexOf(id) >= 0,
 		item: (id) => items.get(id)
 	});
 	const typeahead = createTypeahead(
@@ -158,6 +159,7 @@ export class PopupBond<F extends PopupFamily = PopupFamily> {
 	#commit: ((next: boolean, context: StateChangeContext<never>) => void) | undefined;
 	#staged: OverlayOpenChange | undefined;
 	#disposed = $state(false);
+	#exiting = $state(false);
 	// Captured once, at construction (the root's init): the registry and ambient portal the target
 	// resolves through. `portalBond` re-derives from the live `portal` prop, never re-reading either.
 	readonly #portals = PortalsContext.getOptional();
@@ -228,6 +230,23 @@ export class PopupBond<F extends PopupFamily = PopupFamily> {
 	/** True once disposed, so a portal surface stops retaining rank for a dead owner. */
 	get isDisposed() {
 		return this.#disposed;
+	}
+	/**
+	 * True from the open→closed edge until the exit motion ends. A `lazy` profile (Popover, Tooltip)
+	 * keeps its surface mounted only while open or exiting, so the exit keyframes have a node to run on.
+	 */
+	get isExiting() {
+		return this.#exiting;
+	}
+	beginExit() {
+		this.#exiting = true;
+	}
+	endExit() {
+		this.#exiting = false;
+	}
+	/** Whether the portal surface renders its content: always for an eager profile; open or exiting for a lazy one. */
+	get isSurfaceMounted() {
+		return !this.profile.lazy || this.isOpen || this.#exiting;
 	}
 	get id() {
 		return this.props.id ?? this.name;

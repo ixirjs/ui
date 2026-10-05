@@ -44,7 +44,8 @@ export class ScrollableBond {
 	readonly name = 'scrollable';
 	readonly props: ScrollableBondProps;
 	readonly #parent: ScrollableBond | undefined;
-	#dragOrigin = 0;
+	// Resolved once per drag: a pointermove then reads no ids and forces no layout.
+	#drag: { container: HTMLElement; size: number; max: number; origin: number } | undefined;
 
 	constructor(props: ScrollableBondProps, parent?: ScrollableBond) {
 		this.props = props;
@@ -112,12 +113,20 @@ export class ScrollableBond {
 		const container = this.elements.container;
 		if (!container) return;
 
-		this.props.scrollX = container.scrollLeft;
-		this.props.scrollY = container.scrollTop;
-		this.props.scrollWidth = container.scrollWidth;
-		this.props.scrollHeight = container.scrollHeight;
-		this.props.clientWidth = container.clientWidth;
-		this.props.clientHeight = container.clientHeight;
+		// Write only what moved: a scroll tick then wakes the readers of one axis, not all six.
+		const props = this.props;
+		const next = {
+			scrollX: container.scrollLeft,
+			scrollY: container.scrollTop,
+			scrollWidth: container.scrollWidth,
+			scrollHeight: container.scrollHeight,
+			clientWidth: container.clientWidth,
+			clientHeight: container.clientHeight
+		};
+		for (const key in next) {
+			const k = key as keyof typeof next;
+			if (props[k] !== next[k]) props[k] = next[k];
+		}
 	}
 
 	getThumbXPosition(): number {
@@ -179,30 +188,33 @@ export class ScrollableBond {
 	}
 
 	beginThumbDrag(axis: ScrollAxis) {
-		const container = this.elements.container;
+		const { container } = this.elements;
+		const track = axis === 'x' ? this.elements.trackX : this.elements.trackY;
 		// Stage `isScrolling` only once the drag can actually run, so a press with no container
 		// cannot leave the scrollbars pinned visible.
 		if (!container) return;
-		this.#dragOrigin = axis === 'x' ? container.scrollLeft : container.scrollTop;
+		const rect = track?.getBoundingClientRect();
+		this.#drag = rect && {
+			container,
+			size: axis === 'x' ? rect.width : rect.height,
+			max: this.#maxScroll(axis),
+			origin: axis === 'x' ? container.scrollLeft : container.scrollTop
+		};
 		this.props.isScrolling = true;
 	}
 
 	dragThumbBy(axis: ScrollAxis, delta: number) {
-		const container = this.elements.container;
-		const track = axis === 'x' ? this.elements.trackX : this.elements.trackY;
-		if (!container || !track || !this.props.isScrolling) return;
+		const drag = this.#drag;
+		if (!drag || !this.props.isScrolling || drag.size <= 0) return;
 
-		const rect = track.getBoundingClientRect();
-		const trackSize = axis === 'x' ? rect.width : rect.height;
-		if (trackSize <= 0) return;
-
-		const maxScroll = this.#maxScroll(axis);
-		const next = clamp(this.#dragOrigin + (delta / trackSize) * maxScroll, 0, maxScroll);
+		const { container, max } = drag;
+		const next = clamp(drag.origin + (delta / drag.size) * max, 0, max);
 		if (axis === 'x') container.scrollLeft = next;
 		else container.scrollTop = next;
 	}
 
 	endThumbDrag() {
+		this.#drag = undefined;
 		this.props.isScrolling = false;
 	}
 }

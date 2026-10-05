@@ -5,6 +5,7 @@
  * `values`, `errors`), none of the runtime. Fields register at their root's init in document order.
  */
 import type { FieldBond } from './field/bond.svelte';
+import { SvelteMap } from 'svelte/reactivity';
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 import {
 	createValidation,
@@ -14,8 +15,9 @@ import {
 	type ValidationResult
 } from '$ixirjs/ui/capability';
 import {
-	errorsForPath,
 	flattenErrorRecord,
+	groupErrorsByPath,
+	normalizePath,
 	parsePath,
 	setByPath,
 	standardSchemaSource,
@@ -55,11 +57,34 @@ export class FormBond<Props extends FormProps = FormProps> {
 	readonly name = 'form';
 	readonly props: Props;
 	/** Mounted fields in document order. */
-	readonly items = new Map<string, FieldBond>();
+	readonly items = new SvelteMap<string, FieldBond>();
 	/** Form-level results only. Field-level results live on each `FieldBond`. */
 	readonly validation: ValidationModel = createValidation({ run: () => this.#run() });
 
 	#submitted = $state(false);
+
+	// Indexed once per error-set change, so n fields asking `errorsFor` cost O(n + e), not O(n·e).
+	#errorsByPath = $derived(groupErrorsByPath(this.errors));
+	#schemaSource = $derived.by(() => {
+		const schema = this.props.schema;
+		return schema ? standardSchemaSource(schema) : undefined;
+	});
+	#isValidating = $derived(
+		this.validation.isValidating || this.fields.some((field) => field.isValidating)
+	);
+	#values = $derived.by(() => {
+		const owned = this.props.source?.values;
+		if (owned) return owned;
+
+		const values: Record<string, unknown> = {};
+		for (const field of this.fields) {
+			const name = field.props.name;
+			if (name) setByPath(values, parsePath(name), field.value);
+		}
+		return values;
+	});
+	#allErrors = $derived([...this.errors, ...this.fields.flatMap((field) => field.ownErrors)]);
+	#isDirty = $derived(this.fields.some((field) => field.isDirty));
 
 	constructor(props: Props) {
 		this.props = props;
@@ -87,7 +112,7 @@ export class FormBond<Props extends FormProps = FormProps> {
 	}
 
 	get isValidating(): boolean {
-		return this.validation.isValidating || this.fields.some((field) => field.isValidating);
+		return this.#isValidating;
 	}
 
 	/**
@@ -95,15 +120,7 @@ export class FormBond<Props extends FormProps = FormProps> {
 	 * values wins — when Superforms holds `$form`, that is the truth, not what the DOM last echoed.
 	 */
 	get values(): Record<string, unknown> {
-		const owned = this.props.source?.values;
-		if (owned) return owned;
-
-		const values: Record<string, unknown> = {};
-		for (const field of this.fields) {
-			const name = field.props.name;
-			if (name) setByPath(values, parsePath(name), field.value);
-		}
-		return values;
+		return this.#values;
 	}
 
 	/** Errors published by an external owner, as opposed to produced by `validate()`. */
@@ -124,11 +141,12 @@ export class FormBond<Props extends FormProps = FormProps> {
 
 	/** Every error in the form, including each field's own. This is what `isValid` reads. */
 	get allErrors(): readonly ValidationError[] {
-		return [...this.errors, ...this.fields.flatMap((field) => field.ownErrors)];
+		return this.#allErrors;
 	}
 
 	errorsFor(name: string | undefined): ValidationError[] {
-		return errorsForPath(this.errors, name);
+		if (!name) return [];
+		return this.#errorsByPath.get(normalizePath(name)) ?? [];
 	}
 
 	get isInvalid(): boolean {
@@ -144,10 +162,12 @@ export class FormBond<Props extends FormProps = FormProps> {
 	}
 
 	get isDirty(): boolean {
-		return this.fields.some((field) => field.isDirty);
+		return this.#isDirty;
 	}
 
 	get fields(): FieldBond[] {
+		// A getter, not a `$derived`: a class derived is owned by the root's effect and goes inert
+		// (stale) once the form unmounts, and `fields` is read after teardown to prove release.
 		return [...this.items.values()];
 	}
 
@@ -198,8 +218,9 @@ export class FormBond<Props extends FormProps = FormProps> {
 	}
 
 	#run(): ValidationResult | Promise<ValidationResult> {
-		const { schema, source } = this.props;
-		if (schema) return standardSchemaSource(schema).validate!(this.values);
+		const { source } = this.props;
+		const schema = this.#schemaSource;
+		if (schema) return schema.validate!(this.values);
 		if (source?.validate) return source.validate(this.values);
 		return { errors: [] };
 	}

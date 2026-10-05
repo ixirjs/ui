@@ -10,7 +10,9 @@
 		...restProps
 	}: ImageProps = $props();
 
-	let hasError = $state(false);
+	// Keyed to the src that failed, so a new `src` retries instead of staying on the fallback.
+	let failedSrc: unknown = $state();
+	const hasError = $derived(failedSrc !== undefined && failedSrc === src);
 
 	// The error class is the part's own `attrs.class`: merged before the preset, where the old
 	// in-consumer `$preset` sentinel put it. The consumer's props pass through untouched unless their
@@ -33,8 +35,9 @@
 		class={[hasError && 'hidden size-full object-cover']}
 		{src}
 		{alt}
+		decoding="async"
 		onerror={() => {
-			hasError = true;
+			failedSrc = src;
 		}}
 	/>
 

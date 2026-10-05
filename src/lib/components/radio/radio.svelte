@@ -75,7 +75,9 @@
 		const detach = radioGroupBond.attachItem(handle);
 		$effect(() => detach);
 	}
-	const tabindex = () => (radioGroupBond ? (radioGroupBond.isTabStop(handle) ? 0 : -1) : undefined);
+	// Gated: the group's tab stop moves on every selection, so only the two radios whose boolean
+	// flipped re-render, not every radio in the group. Read by `tabindex` and `required` both.
+	const isTabStop = $derived(radioGroupBond?.isTabStop(handle) ?? false);
 	// The checked, enabled radio holds the tab stop; a disabled or unmounted one leaves it to the first.
 	$effect.pre(() => {
 		if (radioGroupBond && isChecked && !isDisabled) return radioGroupBond.hold(handle);
@@ -87,11 +89,11 @@
 	// reports the missing choice itself. A named group keeps native behaviour.
 	const inputName = $derived(_name ?? name);
 	const unnamedGroup = $derived(radioGroupBond !== undefined && isRequired && !inputName);
-	const requiredAttr = () => (unnamedGroup ? radioGroupBond!.isTabStop(handle) : isRequired);
+	const requiredAttr = $derived(unnamedGroup ? isTabStop : isRequired);
 	const VALUE_MISSING = 'Please select one of these options.';
 	// An attachment re-runs when what it reads changes; only the stop of such a group reads `isHeld`.
 	function validity(input: HTMLInputElement) {
-		const missing = unnamedGroup && requiredAttr() && !radioGroupBond!.isHeld;
+		const missing = unnamedGroup && requiredAttr && !radioGroupBond!.isHeld;
 		input.setCustomValidity(missing ? VALUE_MISSING : '');
 	}
 
@@ -224,9 +226,9 @@ children the box is the label itself, as it always was. -->
 			type="radio"
 			name={inputName}
 			disabled={isDisabled}
-			required={requiredAttr()}
+			required={requiredAttr}
 			readonly={isReadonly}
-			tabindex={tabindex()}
+			tabindex={radioGroupBond ? (isTabStop ? 0 : -1) : undefined}
 			aria-label={ariaLabel}
 			aria-labelledby={ariaLabelledby}
 			aria-describedby={ariaDescribedby}

@@ -8,7 +8,6 @@
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	let { children = undefined, ...restProps }: TabsContentProps = $props();
 
-	const value = $derived(bond?.props.value);
 	const items = $derived(Array.from(bond?.tabContents ?? []));
 
 	// This part owns no element: its presentation (the `tabs.content` preset, its layer and its
@@ -21,11 +20,8 @@
 	});
 </script>
 
+<!-- No read of the selected value here: each panel gates its own, so a switch re-renders two
+     panels rather than every spread. -->
 {#each items as item (item.value)}
-	{@render item.render({
-		...(item.props ?? {}),
-		...(value === item.value ? {} : { children: undefined }),
-		...content.attrs,
-		selected: value === item.value
-	})}
+	{@render item.render({ ...item.props, ...content.attrs })}
 {/each}

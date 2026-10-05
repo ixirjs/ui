@@ -12,6 +12,9 @@
 	const tabBond = TabContext.getOrThrow('<Tab.Body /> must be used within a <Tab.Root />');
 	const tabsBond = TabsContext.get();
 	const value = $derived(tabBond.props.value);
+	// Gated here rather than handed in by `Tabs.Content`: that spread read the selected value for
+	// every panel, so a switch re-rendered all n; this flips for the two panels that changed.
+	const active = $derived(tabBond.isActive);
 
 	// The rendered panel hands the header its id (a consumer id wins on the element and is
 	// followed) for as long as `Tabs.Content` renders it.
@@ -40,35 +43,40 @@
 
 {#snippet body({
 	children = undefined,
-	selected = false,
+	selected = undefined,
 	class: contentClass = undefined,
 	...props
 }: {
 	children?: Snippet<[Record<string, unknown>]>;
-	selected?: boolean;
+	selected?: boolean | undefined;
 	class?: string;
 	[key: string]: unknown;
 } = {})}
+	<!-- `selected` is still honoured when a caller passes it; otherwise the gated `active`. -->
+	{@const on = selected ?? active}
 	<StackItem
 		class={[
 			'tab-body pointer-events-none flex h-auto w-full min-w-full flex-1 flex-col',
-			selected && 'pointer-events-auto',
+			on && 'pointer-events-auto',
 			klass,
 			contentClass
 		]}
 		{value}
 		preset={preset ?? 'tab.body'}
-		inert={selected ? undefined : true}
+		inert={on ? undefined : true}
 		id={tabBond.bodyId}
 		role="tabpanel"
 		aria-labelledby={tabBond.headerId}
-		hidden={selected ? undefined : true}
-		tabindex={selected ? 0 : -1}
-		data-active={tabBond.isActive}
+		hidden={on ? undefined : true}
+		tabindex={on ? 0 : -1}
+		data-active={active}
 		{...restProps}
 		{...props}
 		{...{ [panelKey]: panel }}
 	>
-		{@render children?.({ tab: tabBond, ...(tabsBond ? { tabs: tabsBond } : {}) })}
+		{@render (on ? children : undefined)?.({
+			tab: tabBond,
+			...(tabsBond ? { tabs: tabsBond } : {})
+		})}
 	</StackItem>
 {/snippet}

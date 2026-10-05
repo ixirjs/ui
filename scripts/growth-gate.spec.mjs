@@ -22,6 +22,11 @@ describe('growth evidence gate', () => {
 		expect(check([row(1.4)]).failures).toHaveLength(1);
 		expect(check([row(1.29)]).failures).toEqual([]);
 	});
+	it('gates a row carrying its own ceiling by that ceiling alone', () => {
+		expect(check([{ ...row(1.4), ceiling: 1.5 }]).failures).toEqual([]);
+		expect(check([{ ...row(1.6), ceiling: 1.5 }]).failures).toHaveLength(1);
+		expect(check([{ ...row(1.2), ceiling: 1.1 }]).failures).toHaveLength(1);
+	});
 	it('rejects missing, extra, duplicate and unknown scenarios', () => {
 		expect(() => check([])).toThrow();
 		expect(() => check([row(), row()])).toThrow();

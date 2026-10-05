@@ -222,7 +222,11 @@ describe('createVirtual — the two layout paths agree', () => {
 			const measured = new Source(geometry.count);
 			measured.viewport = geometry.viewport;
 			measured.scroll = scroll;
-			const byPrefixSum = createVirtualLayout(measured.backing());
+			// A per-index estimator forces the prefix-sum path: a measurement equal to a *uniform*
+			// estimate is skipped and would leave this layout on the arithmetic path too.
+			const byPrefixSum = createVirtualLayout(
+				measured.backing({ estimateSize: () => geometry.size })
+			);
 			// Every size equals its estimate, so only the code path differs.
 			for (let index = 0; index < geometry.count; index++) {
 				byPrefixSum.measure(index, geometry.size);
@@ -350,5 +354,68 @@ describe('createVirtual — measured layout', () => {
 		// overlaps by nothing; 41 is first visible.
 		expect(model.range.first).toBe(41);
 		expect(model.items[0]).toEqual({ index: 41, key: 'item-41', start: 500, size: 10 });
+	});
+});
+
+describe('createVirtual — fixed-height lists stay uniform', () => {
+	it('skips a measurement equal to the uniform estimate, and sub-pixel jitter', () => {
+		let keyReads = 0;
+		const source = new Source(1000);
+		const model = createVirtualLayout(
+			source.backing({
+				keyAt: (index) => {
+					keyReads += 1;
+					return source.keys[index];
+				}
+			})
+		);
+		for (let index = 0; index < 1000; index++) model.measure(index, 10);
+		keyReads = 0;
+
+		// Still arithmetic: no index resolves to a key for the total.
+		expect(model.totalSize).toBe(10_000);
+		expect(keyReads).toBe(0);
+
+		model.measure(0, 30);
+		model.measure(0, 30.2);
+		expect(model.sizeOf(0)).toBe(30);
+	});
+
+	it('returns the same items and range across a scroll that moves neither edge', () => {
+		const source = new Source(1000);
+		source.viewport = 95;
+		const model = createVirtualLayout(source.backing());
+		const items = model.items;
+		const range = model.range;
+
+		// 4..99 still overlaps exactly items 0..9.
+		source.scroll = 4;
+		expect(model.items).toBe(items);
+		expect(model.range).toBe(range);
+
+		source.scroll = 25;
+		expect(model.items).not.toBe(items);
+		expect(model.range).toEqual({ first: 2, last: 11 });
+	});
+
+	it('extends the prefix sums on append instead of rebuilding them', () => {
+		let estimateReads = 0;
+		const source = new Source(100);
+		const model = createVirtualLayout(
+			source.backing({
+				version: () => undefined,
+				estimateSize: () => {
+					estimateReads += 1;
+					return 10;
+				}
+			})
+		);
+		model.measure(0, 50);
+		expect(model.totalSize).toBe(50 + 99 * 10);
+		estimateReads = 0;
+
+		source.keys = [...source.keys, 'item-100', 'item-101'];
+		expect(model.totalSize).toBe(50 + 101 * 10);
+		expect(estimateReads).toBe(2);
 	});
 });

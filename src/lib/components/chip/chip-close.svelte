@@ -1,6 +1,11 @@
+<script lang="ts" module>
+	// The default icon's props, as a consumer would have passed them to `<Icon>`: after the preset.
+	const ICON_PROPS = { class: 'h-full', 'aria-hidden': 'true' } as const;
+</script>
+
 <script lang="ts">
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-	import { Icon } from '$ixirjs/ui/components/icon';
+	import { ICON_CLASS } from '$ixirjs/ui/components/icon/icon-class';
 	import type { ChipCloseButtonProps } from './types';
 	import CloseIcon from '$ixirjs/ui/icons/icon-close.svelte';
 
@@ -14,10 +19,13 @@
 			'bg-foreground/0 hover:bg-foreground/5 active:bg-foreground/10 relative inline-flex aspect-square h-full cursor-pointer items-center justify-center rounded-xs p-0.5 after:absolute after:-inset-1',
 		attrs: () => ({ type: 'button', 'aria-label': 'Remove', onclick })
 	});
+	// The default icon renders its element itself rather than mounting `<Icon>`: a chip list repeats
+	// this part per chip, and the boundary was the whole cost of the default icon.
+	const iconEl = Kernel.element(() => ICON_PROPS, { preset: 'icon', class: ICON_CLASS });
 </script>
 
 <button {...el.attrs}>{@render (icon ?? defaultIcon)()}</button>
 
 {#snippet defaultIcon()}
-	<Icon src={CloseIcon} class="h-full" aria-hidden="true" />
+	<div {...iconEl.attrs}><CloseIcon /></div>
 {/snippet}

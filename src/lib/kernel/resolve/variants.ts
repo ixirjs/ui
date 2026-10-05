@@ -251,7 +251,17 @@ export function resolveVariants(
 		...attributes
 	};
 
-	if (variantMap && !compounds?.length && (bond === null || bond === undefined)) {
+	// Room is checked BEFORE the snapshot (as in `classes.ts`): a full bucket would otherwise pay the
+	// snapshot's arrays per call forever, on exactly the call sites hot enough to have filled it. The
+	// snapshot's prop reads repeat ones the resolve above already made, so skipping them drops no
+	// dependency.
+	const bucket = variantMap ? variantMemo.get(def) : undefined;
+	if (
+		variantMap &&
+		!compounds?.length &&
+		(bond === null || bond === undefined) &&
+		(bucket === undefined || bucket.length < VARIANT_BUCKET_LIMIT)
+	) {
 		// Snapshot the reads that decide the packet, one axis at a time — INCLUDING inactive axes,
 		// which must still probe so a later activation misses instead of inheriting a packet that
 		// never included them. A non-storable slot disqualifies the whole entry: a packet is never
@@ -293,24 +303,21 @@ export function resolveVariants(
 			}
 		}
 		if (storable) {
-			const bucket = variantMemo.get(def);
-			if (bucket === undefined || bucket.length < VARIANT_BUCKET_LIMIT) {
-				// One freeze at store time, then served by reference: identical bytes per call, and
-				// the downstream class merge can pointer-compare the `class` array instead of
-				// re-walking it. Every consumer reads the packet; none mutate it.
-				Object.freeze(packet);
-				Object.freeze(classes);
-				const entry: VariantMemoEntry = {
-					keys: variantKeys,
-					values,
-					slots,
-					propKeys,
-					propVals,
-					packet
-				};
-				if (bucket === undefined) variantMemo.set(def, [entry]);
-				else bucket.push(entry);
-			}
+			// One freeze at store time, then served by reference: identical bytes per call, and
+			// the downstream class merge can pointer-compare the `class` array instead of
+			// re-walking it. Every consumer reads the packet; none mutate it.
+			Object.freeze(packet);
+			Object.freeze(classes);
+			const entry: VariantMemoEntry = {
+				keys: variantKeys,
+				values,
+				slots,
+				propKeys,
+				propVals,
+				packet
+			};
+			if (bucket === undefined) variantMemo.set(def, [entry]);
+			else bucket.push(entry);
 		}
 	}
 
