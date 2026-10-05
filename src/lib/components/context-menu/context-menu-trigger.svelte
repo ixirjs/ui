@@ -11,17 +11,13 @@
 
 	let {
 		preset = undefined,
-		onclick = undefined,
 		oncontextmenu = undefined,
 		class: klass = '',
 		...restProps
 	}: ContextMenuTriggerProps<E, B> & BasePropsOf<B> = $props();
 
-	function handleClick(event: MouseEvent) {
-		onclick?.(event as Parameters<NonNullable<typeof onclick>>[0]);
-		// ContextMenu opens only from the native contextmenu gesture, never from a plain click.
-		if (!event.defaultPrevented) event.preventDefault();
-	}
+	// No click handler: the context-menu profile already keeps a left click from toggling
+	// (`triggerToggles`), and cancelling the click here killed every link inside the target.
 
 	// Plain `MouseEvent`, cast on forward: annotating the intersection here would pin
 	// `currentTarget` to this component's `E`, which no longer matches the inner trigger's own.
@@ -58,7 +54,6 @@
 <Trigger
 	class={['cursor-context-menu', klass]}
 	{preset}
-	onclick={handleClick}
 	oncontextmenu={handleContextMenu}
 	{...restProps as DropdownMenuTriggerProps<E, B>}
 />

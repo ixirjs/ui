@@ -44,4 +44,19 @@ describe('ContextMenu callbacks', () => {
 		expect(bond.isOpen).toBe(false);
 		expect(onopenchange).not.toHaveBeenCalled();
 	});
+
+	it('leaves a left click uncancelled, so a link inside the target still navigates', () => {
+		// A router (SvelteKit's, for one) ignores a click that is already defaultPrevented: a
+		// trigger wrapping a table row used to cancel every click and so killed the row's links.
+		const { component } = render(CallbackFixture, {});
+		const bond = (component as unknown as { getBond(): ContextMenuBond }).getBond();
+		const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+
+		document
+			.querySelector<HTMLElement>('[data-testid="context-menu-trigger"]')!
+			.dispatchEvent(event);
+
+		expect(event.defaultPrevented).toBe(false);
+		expect(bond.isOpen).toBe(false);
+	});
 });
