@@ -12,7 +12,7 @@
 		checked = $bindable(false),
 		indeterminate = $bindable(false),
 		value = $bindable(undefined),
-		group = $bindable([]),
+		group = $bindable(undefined),
 		disabled = false,
 		id,
 		name,
@@ -36,7 +36,11 @@
 		...restProps
 	}: CheckboxProps = $props();
 
-	const isChecked = $derived(checked === true);
+	// A group is opt-in: a caller who passes one gets group membership, everyone else `checked`.
+	// Not `bind:group`: it sees only the inputs inside this one component, so a click replaced
+	// the whole group with this box's value; and beside `bind:checked` it won, so the default
+	// `[]` unticked every box that started ticked.
+	const isChecked = $derived(group ? group.includes(value as string) : checked === true);
 	const isIndeterminate = $derived(indeterminate === true);
 	const showCheckmark = $derived(isChecked && !isIndeterminate);
 
@@ -54,6 +58,10 @@
 		const changed = checked !== nextChecked;
 
 		checked = nextChecked;
+		if (group) {
+			const rest = group.filter((entry) => entry !== value);
+			group = nextChecked ? [...rest, value as string] : rest;
+		}
 		indeterminate = input.indeterminate;
 		oninput?.(event);
 
@@ -119,8 +127,7 @@
 
 {#snippet body()}
 	<input
-		bind:checked
-		bind:group
+		checked={isChecked}
 		bind:indeterminate
 		{value}
 		{id}

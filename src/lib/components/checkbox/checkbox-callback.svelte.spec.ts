@@ -2,6 +2,7 @@ import { page, userEvent } from '@vitest/browser/context';
 import { render } from 'vitest-browser-svelte';
 import { describe, expect, it, vi } from 'vitest';
 import CheckboxCallbackTest from '$ixirjs/ui/test/components/checkbox/checkbox-callback.test.svelte';
+import CheckboxGroupTest from '$ixirjs/ui/test/components/checkbox/checkbox-group.test.svelte';
 import Checkbox from './checkbox.svelte';
 
 describe('Checkbox callbacks', () => {
@@ -58,5 +59,37 @@ describe('Checkbox callbacks', () => {
 
 		await userEvent.keyboard(' ');
 		expect(input.checked).toBe(false);
+	});
+
+	it('starts ticked when checked starts true, and the first click unticks it', async () => {
+		// `bind:group` on the same input used to win over `bind:checked`: with the default empty
+		// group, the input started unticked under a ticked box, so the first click did nothing.
+		render(Checkbox, { checked: true });
+		const input = document.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+		expect(input.checked).toBe(true);
+
+		input.click();
+		expect(input.checked).toBe(false);
+		await expect
+			.poll(() => document.querySelector('[data-checked]')!.getAttribute('data-checked'))
+			.toBe('false');
+	});
+
+	it('ticks from the bound group and writes clicks back to it', async () => {
+		render(CheckboxGroupTest);
+		const [a, b] = [...document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')] as [
+			HTMLInputElement,
+			HTMLInputElement
+		];
+		expect([a.checked, b.checked]).toEqual([false, true]);
+		expect(
+			[...document.querySelectorAll('[data-checked]')].map((el) => el.getAttribute('data-checked'))
+		).toEqual(['false', 'true']);
+
+		a.click();
+		await expect.element(page.getByTestId('checkbox-group')).toHaveTextContent('b,a');
+		b.click();
+		await expect.element(page.getByTestId('checkbox-group')).toHaveTextContent('a');
+		expect([a.checked, b.checked]).toEqual([true, false]);
 	});
 });
