@@ -13,15 +13,14 @@
 		...restProps
 	}: TabsBodyProps = $props();
 	const bond = TabsContext.getOrThrow('<Tabs.Body /> must be used within a <Tabs.Root />');
-	const value = $derived(bond.props.value);
 	// Stack.Root takes ONE `presetLayer`: the family slot with the consumer's layered on top.
 	const layer = $derived(layerOver(bond.props.presets?.body, presetLayer));
 </script>
 
-<!-- A Stack of the registered panels: the active one is on top. The tabs body preset resolves
-     on the Stack's element in place of `stack.root`. -->
+<!-- A Stack of the registered panels. The tabs body preset resolves on the Stack's element in
+     place of `stack.root`. No `value`: inactive panels are hidden, so stacking order buys nothing,
+     and reordering renumbered every panel's z-index — re-rendering all n on each switch. -->
 <Stack.Root
-	{value}
 	{as}
 	preset={preset ?? 'tabs.body'}
 	presetLayer={layer}

@@ -25,6 +25,9 @@
 		return () => bond.unregisterItem(value);
 	});
 
+	// Gated per item: read raw in `attrs`, every item re-resolved whenever the stack's value moved.
+	const isActive = $derived(bond.props.value === value);
+
 	const el = Kernel.element(() => restProps, {
 		preset: 'stack.item',
 		class: 'stack-item',
@@ -38,7 +41,7 @@
 			(initial || enter || exit || animate ? { initial, enter, exit, animate } : undefined),
 		attrs: () => ({
 			'data-value': value,
-			'data-active': bond.props.value === value,
+			'data-active': isActive,
 			id: bond.itemId(value),
 			'data-atom': bond.id,
 			'data-kind': 'stack-item',
