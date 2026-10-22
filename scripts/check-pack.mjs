@@ -11,13 +11,14 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-// Growth ratchet, measured from the packed tarball on 2026-09-21 (1184 entries, 385 KiB packed,
-// 1518 KiB unpacked, zero forbidden artifacts): any packaging change that reintroduces dead weight
-// or a wholesale regression trips the gate. Headroom is ~15% on entries and packed size, ~25% on
-// unpacked size.
-const ENTRY_CEILING = 1250;
-const PACKED_CEILING = 450_000; // bytes (tarball, not unpacked)
-const UNPACKED_CEILING = 1_900_000; // bytes
+// Growth ratchet, re-measured from the packed tarball on 2026-10-21 (1239 entries, 446 KiB packed,
+// 1701 KiB unpacked, zero forbidden artifacts) after the `./vite` entry and the fusion recipes
+// shipped; first set on 2026-09-21 at 1184 / 385 KiB / 1518 KiB. Any packaging change that
+// reintroduces dead weight or a wholesale regression trips the gate. Headroom is ~15% on entries
+// and packed size, ~25% on unpacked size.
+const ENTRY_CEILING = 1425;
+const PACKED_CEILING = 525_000; // bytes (tarball, not unpacked)
+const UNPACKED_CEILING = 2_175_000; // bytes
 
 // Test/build-only artifact classes that must never ship.
 const FORBIDDEN = [

@@ -1,9 +1,13 @@
 import tailwindcss from '@tailwindcss/vite';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
+import { ixir } from './src/lib/vite/index';
 
 export default defineConfig({
-	plugins: [tailwindcss(), sveltekit()],
+	// `IXIR_FUSE=1` (`bun run test:fused`) compiles the repo through the `ixir()` plugin with fusion on,
+	// so the Card and DataGrid suites re-run against fused output — in the browser project that is
+	// also the dev-server path for the plugin's virtual modules.
+	plugins: [...(process.env.IXIR_FUSE ? [ixir({ fuse: true })] : []), tailwindcss(), sveltekit()],
 	// Per-checkout, not under node_modules: worktrees that share a node_modules symlink would
 	// otherwise fight over one dependency cache and fail each other's runs mid-scan.
 	cacheDir: '.vite-cache',

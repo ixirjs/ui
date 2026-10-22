@@ -1404,3 +1404,11 @@ Mechanical inventory is not per-member behavioral verification. The CSS entry is
 - `VariantProps`
 - `VariantPropsType`
 - `VariantValue`
+
+## ./vite
+
+- `ixir`
+- `IxirFuseOptions`
+- `IxirNote`
+- `IxirOptions`
+- `IxirScope`

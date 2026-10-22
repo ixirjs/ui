@@ -1,0 +1,27 @@
+{
+	"$comment": "Read by the ixir() Vite plugin's `fuse` optimization. The unit is one FIELD: Input.Root and Input.TextControl fuse into one component; every other control renders from the call site and reads the root's Bond from context. The root dispatches through its recipe's leaf ({ el, leaf, args }); `bind:value` on the text control is fused (the recipe's third argument), any other directive is not.",
+	"family": "input",
+	"recipes": "./recipes.svelte",
+	"parts": {
+		"input-root.svelte": {
+			"recipe": "inputRoot",
+			"tag": "div",
+			"root": true,
+			"dispatch": true,
+			"input": [
+				"value",
+				"checked",
+				"files",
+				"presets",
+				"as",
+				"base",
+				"initial",
+				"enter",
+				"exit",
+				"animate"
+			],
+			"once": ["factory"]
+		},
+		"input-text-control.svelte": { "recipe": "inputTextControl", "tag": "input", "bind": ["value"] }
+	}
+}

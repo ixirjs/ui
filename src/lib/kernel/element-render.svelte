@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import type { Component, Snippet } from 'svelte';
 	import HtmlElement from '$ixirjs/ui/kernel/element/html-element.svelte';
-	import { componentBase, resolveRendererProps } from './render/render-target';
+	import { componentBase, resolveRendererProps, type RenderTarget } from './render/render-target';
 	import {
 		divPlain,
 		headingPlain,
@@ -57,6 +57,31 @@
 	type KernelBranch = Snippet<[el: KernelElement, body?: ElementBody, arg?: unknown]>;
 	export const elementBranch: KernelBranch = elementBranchLeaf;
 	export const componentBranch: KernelBranch = componentBranchLeaf;
+	export const listBranch: KernelBranch = listBranchLeaf;
+
+	// Kernel's own handle offers target metadata separately from resolved props. A branch decision
+	// must never subscribe to an item's attrs: child registration can invalidate those at mount.
+	type TargetView = KernelElement & { renderTarget(): RenderTarget };
+	type TargetBranch = Snippet<[el: TargetView, body?: ElementBody, arg?: unknown]>;
+	export const targetBranch: TargetBranch = targetBranchLeaf;
+
+	function targetProps(el: KernelElement, target: RenderTarget) {
+		return resolveRendererProps(
+			target,
+			el.class(),
+			el.tag(),
+			el.attributes(),
+			el.resolvedMotion() as never,
+			{
+				presentationResolved: target.kind === 'component' && target.component === HtmlElement
+			}
+		);
+	}
+
+	function forwardBody(body: ElementBody | undefined) {
+		return (...args: unknown[]) =>
+			(body as ((...values: unknown[]) => unknown) | undefined)?.(...args);
+	}
 </script>
 
 {#snippet elementBranchLeaf(el: KernelElement, body: ElementBody | undefined, arg: unknown)}
@@ -72,6 +97,46 @@
 	>
 		{@render body?.(arg)}
 	</HtmlElement>
+{/snippet}
+
+{#snippet listBranchLeaf(el: KernelElement, body: ElementBody | undefined, arg: unknown)}
+	<li {...el.attrs}>{@render body?.(arg)}</li>
+{/snippet}
+
+{#snippet targetBranchLeaf(el: TargetView, body: ElementBody | undefined, arg: unknown)}
+	{@const target = el.renderTarget()}
+	{@render (target.kind === 'snippet' ? snippetTarget : componentTarget)(el, target, body, arg)}
+{/snippet}
+
+{#snippet snippetTarget(
+	el: KernelElement,
+	target: RenderTarget,
+	body: ElementBody | undefined,
+	arg: unknown
+)}
+	{@const { snippet, ...props } = targetProps(el, target)}
+	{@const renderSnippet = snippet as Snippet<[Record<string | symbol, unknown>]>}
+	{@const children = arg === FORWARD_BODY_ARG ? forwardBody(body) : fixedChildren}
+	{@render renderSnippet({ ...props, children })}
+
+	{#snippet fixedChildren()}
+		{@render body?.(arg)}
+	{/snippet}
+{/snippet}
+
+{#snippet componentTarget(
+	el: KernelElement,
+	target: RenderTarget,
+	body: ElementBody | undefined,
+	arg: unknown
+)}
+	<RendererAdapter
+		component={(target as Extract<RenderTarget, { kind: 'component' }>).component}
+		props={targetProps(el, target)}
+		{...body ? { children: body } : {}}
+		{...arg !== undefined ? { bodyArg: arg } : {}}
+		forwardBodyArg={arg === FORWARD_BODY_ARG}
+	/>
 {/snippet}
 
 {#snippet componentBranchLeaf(el: KernelElement, body: ElementBody | undefined, arg: unknown)}

@@ -16,7 +16,8 @@
 		"tabs-switch": 1.0206967994718275,
 		"tree-arrow": 0.813215434297378,
 		"datagrid-select": 0.9208986230128555,
-		"radio-select": 0.8869415054399774
+		"radio-select": 0.8869415054399774,
+		"stack": 0.512672999804447
 	},
 	"note3": "tree-depth is the tree family's SECOND axis, recorded 2026-08-23. The node fixture renders n siblings at depth 2, so every read that walks the ANCESTOR chain costs O(1) there and was unmeasured -- the same blind spot datagrid-columns closed for the grid. k=1.40 on depth against 0.91 on breadth. The residual is OURS, not Svelte's: a bare self-recursive component with a div and a span per level, mounted at the same four depths, measures k=0.86.",
 	"note2": "datagrid-columns is the datagrid's SECOND axis, recorded 2026-08-23. The row fixture renders no columns, so the family's only owner-wide per-child read -- every cell resolving its column through columns.values -- was unreachable from the gate that exists for it. k=0.75 confirms Collection's cached `values` holds: without that cache an R x C grid is O(R*C^2) and this arm reads ~2.",
@@ -25,5 +26,6 @@
 	"note6": "2026-10-05: update-axis fixtures (`act`: accordion-toggle, tabs-switch, tree-arrow, datagrid-select, radio-select) and radio mount added. Recorded AFTER the per-part $derived gates; before them, at n=400: accordion 3.59 ms/toggle, tabs 18.68, tree 3.25, datagrid 3.27, radio 1.42 (k 0.97 / 1.24 / 0.69 / 0.98 / 0.64). After: 1.0 / 12.0 / 1.3 / 2.3 / 1.1 ms. k stays ~1 by design (each sibling re-checks one cheap boolean), so these rows are gated by their 1.5 ceiling only; their exponents here are informational. tabs-switch remains the heaviest: Stack.Item re-renders per switch (follow-up).",
 	"known": {
 		"tree-depth": "NOT a target, and the cause is OPEN. `keyboardOwner` walked `#parentNode?.keyboardOwner` on every read and every header's `attrs` reads it, which is O(depth) per header and O(n^2) over a chain; caching it at construction (the parent chain is fixed then) moved k only 1.37 -> 1.30, inside run-to-run spread. So that walk was real and is fixed, but it was not the dominant term. Ruled out as the cause: Svelte's own component nesting (control fixture, k=0.86). 2026-08-25: also ruled out the eager block re-run that was accordion's cause -- the call-count probe shows every per-level count flat (44 effects, 16 deriveds, 3 renders, 6 mark_reactions per level) and the mode() fix left k unchanged. What grows is per-level work in an uncounted frame; DOM insertion depth and the effect-tree walk are the remaining suspects. Still unexplained. Never raise this entry."
-	}
+	},
+	"note7": "2026-10-15: Stack added as an explicit mount axis after indexed membership; its recorded endpoint is informational under the fixture's 1.5 ceiling. All existing exponent entries are unchanged. Deterministic stack-work tests separately cover registration and teardown scans."
 }

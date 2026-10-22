@@ -16,6 +16,7 @@ import Stepper from './stepper.test.svelte';
 import Tabs from './tabs.test.svelte';
 import Tree from './tree.test.svelte';
 import TreeDepth from './tree-depth.test.svelte';
+import Stack from './stack.test.svelte';
 
 export type GrowthFixture = {
 	name: string;
@@ -66,6 +67,8 @@ const UPDATE_CEILING = 1.5;
 export const FIXTURES: GrowthFixture[] = [
 	{ name: 'accordion', unit: 'item', component: Accordion },
 	{ name: 'tabs', unit: 'tab', component: Tabs },
+	// A first-class Stack axis; Tabs only exercises it indirectly and never times teardown.
+	{ name: 'stack', unit: 'item', component: Stack, ceiling: 1.5 },
 	{ name: 'tree', unit: 'node', component: Tree },
 	// The other axis of the same family. The node fixture renders n siblings at depth 2, so every
 	// read that walks the ancestor chain -- `keyboardOwner`, which every header's `attrs` goes

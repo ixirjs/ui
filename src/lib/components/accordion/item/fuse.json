@@ -1,0 +1,28 @@
+{
+	"$comment": "Read by the ixir() Vite plugin's `fuse` optimization. The unit is the ITEM: Root, Header, Indicator and Body fuse into one component; the Accordion around them stays one. `dispatch` parts render through their recipe's leaf ({ el, leaf, args }); the Body is `gate`d on its recipe's `open()`, so no part may sit inside it; the Indicator's default arrow is the `fallback` snippet the shipped part renders too.",
+	"family": "accordion-item",
+	"recipes": "./recipes.svelte",
+	"parts": {
+		"accordion-item-root.svelte": {
+			"recipe": "accordionItemRoot",
+			"tag": "div",
+			"root": true,
+			"dispatch": true,
+			"input": ["value", "data", "disabled", "presets", "as", "base"],
+			"once": ["factory"]
+		},
+		"accordion-item-header.svelte": { "recipe": "accordionItemHeader", "tag": "button" },
+		"accordion-item-indicator.svelte": {
+			"recipe": "accordionItemIndicator",
+			"tag": "div",
+			"dispatch": true,
+			"fallback": "./indicator-fallback.svelte#defaultIndicator"
+		},
+		"accordion-item-body.svelte": {
+			"recipe": "accordionItemBody",
+			"tag": "div",
+			"dispatch": true,
+			"gate": true
+		}
+	}
+}

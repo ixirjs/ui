@@ -21,7 +21,7 @@ the `port` primitive (`utils/port.ts`). Whole-library application of the same me
 | C4  | Reactivity contract      | plain `#topOverlay`; plain `#disposed` — the retained-rank guard never fired | All state that gates a guard/effect/derived is `$state`; every behavioral guard ships a reaction test that fails when the guard is inert                        | real-owner dispose spec + liveness probe, `D4` |
 | C5  | Layering inversion       | `attachments/portal` → `components/portal/mounting/port`                     | Primitives live at the bottom (`utils/`); infra never imports family folders                                                                                    | `layer-arrow-audit.spec.ts`                    |
 | C6  | Dead / vestigial surface | `waitForSink`                                                                | undefined headroom, `resetOverlayStackForTest`, `boundaryElement` alias, `port()` unconditional remove                                                          | Rationalized in place, §4 registry             | `D6` |
-| C7  | Latent scale             | `rankOf` O(n) per surface; flat-band renumbering                             | Every non-Collection O(n) structure states its bound + gate status at the structure                                                                             | `rankOf` comment + `D7`                        |
+| C7  | Latent scale             | `rankOf` O(n) per surface (fixed: per-overlay cell); flat-band renumbering   | Every non-Collection O(n) structure states its bound + gate status at the structure                                                                             | `rankOf` comment + `D7`                        |
 | C8  | Structural accidents     | barrel-value import cycle (portal)                                           | Internal seams import direct files; barrels at family boundaries only                                                                                           | `no-restricted-imports` + audits               |
 | C9  | Fix did not fire         | F3 dead until the second pass                                                | Folded into C4 — a guard's proof is its reaction test                                                                                                           | —                                              |
 | C10 | Collateral churn         | lane-triage `path:line` refs shifted 4× under doc edits                      | Code refs are content-anchored (`lane-justification:` markers)                                                                                                  | `family-lane-audit.spec.ts`                    |
@@ -70,11 +70,16 @@ the `port` primitive (`utils/port.ts`). Whole-library application of the same me
   the live entry in place would double-decrement). O(entry) copy per enroll; fine.
 - **`#topOverlay = $state.raw`**; `isTopOverlay` tracks, so a call-time predicate and a derived
   render read agree (C4 — the value is always replaced, never mutated in place).
-- **`rankOf` is O(overlays in the stack)**: a surface's rank depends on every other member of its
-  band+scope, so an enroll/remove re-ranks each mounted surface. Fine at one-to-three overlays.
+- **`rankOf` is O(1) and reads one per-overlay cell** (2026-10-22). Ranks are computed once per
+  membership change and written only where one moved, so enrolling a surface on top of n others
+  invalidates none of them. It used to scan the stack, which subscribed every open surface to every
+  enrollment: n open popovers mounting together cost O(n²) invalidations (`mark_reactions` 4246 per
+  popover at n=200, now 26 flat; `bench:vs-shadcn:primitives popover`). `PortalSurface` creates its
+  owner's cell at init, because Svelte does not track a signal inside the derived that created it; a
+  reader that skips that follows a registry-wide signal until the cell's first write.
   **Flat-band bound (F2):** a single band of N surfaces is dense; a membership change renumbers the
-  band in O(band size). Not a child Collection under one Bond, so `bench:growth` does not apply —
-  the bound is documented, not gated.
+  band in O(stack size) plain work. Not a child Collection under one Bond, so `bench:growth` does not
+  apply — the bound is documented, not gated.
 - Boundary: the registry owns **structural** invariants (enrollment lifecycle, idempotence). Prop
   semantics (`order`/`z-index` without a `band`) are validated by the props' consumer,
   `PortalSurface` — the registry only ever sees resolved bands.

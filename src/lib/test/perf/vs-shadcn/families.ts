@@ -2,6 +2,7 @@
 import IxirCard from './ixir-card.test.svelte';
 import ShadcnCard from './shadcn-card.test.svelte';
 import IxirCardDirect from './ixir-card-direct.test.svelte';
+import IxirCardFused from './ixir-card-fused.test.svelte';
 import IxirButton from './ixir-button.test.svelte';
 import ShadcnButton from './shadcn-button.test.svelte';
 import IxirAccordion from './ixir-accordion.test.svelte';
@@ -54,6 +55,16 @@ export const FAMILIES: Family[] = [
 		unit: 'per card',
 		opponent: 'zero',
 		ixir: IxirCardDirect,
+		shadcn: ShadcnCard
+	},
+	// Fusion ceiling: each card's four parts compiled into ONE component (same Bond, context, Kernel
+	// parts and ARIA). Prices three component boundaries per card — what a call-site compiler could
+	// remove. A probe, not a shipped shape.
+	{
+		name: 'card-fused',
+		unit: 'per card',
+		opponent: 'zero',
+		ixir: IxirCardFused,
 		shadcn: ShadcnCard
 	},
 	{ name: 'button', unit: 'per button', opponent: 'zero', ixir: IxirButton, shadcn: ShadcnButton },

@@ -75,10 +75,11 @@ import { KERNEL_PROP_NAMES } from './render/kernel-props';
 import {
 	resolveRendererComponent,
 	resolveRendererProps,
-	resolveRenderTarget
+	resolveRenderTarget,
+	type RenderTarget
 } from './render/render-target';
 import SnippetAdapter from './snippet.svelte';
-import { branchForMode } from './element-render.svelte';
+import { branchForMode, listBranch, targetBranch } from './element-render.svelte';
 import type { ElementBody } from './render/element-branches.svelte';
 import type { LeafAttrs } from './types';
 
@@ -460,17 +461,16 @@ function element(props: () => Record<string, unknown>, spec: ElementSpec): Kerne
 				: toRecord(initialEntry({ bond: state } as never))
 			: undefined);
 	// L1: a static preset entry — resolved once above, from a non-function entry or a cached
-	// `simpleRecord` hit, never a fresh call — with no `variantProps` and no variants/compounds of
-	// its OWN. A declared `layer` does not disqualify it: most layers are an optional family slot
+	// `simpleRecord` hit, never a fresh call — with no variants/compounds of its OWN. Dormant
+	// `variantProps` do not disqualify it: nothing consumes them without a variant definition, and
+	// consumer-local variants and preset rerouting still fall through inside `#resolve()`.
+	// A declared `layer` does not disqualify it: most layers are an optional family slot
 	// (`bond.props.presets?.body`) that is unset, so `#resolve()` reads the thunk (tracked) and stays
 	// on the static lane while it yields `undefined`. A consumer-local `variants` prop still routes
 	// through the generic branch inside `#resolve()`, checked there since it can change reactively.
 	// `#resolve()` reuses `staticRecordValue` instead of probing the registry a second time.
 	const staticEntry =
-		staticRecordValue !== undefined &&
-		!spec.variantProps &&
-		!staticRecordValue.variants &&
-		!staticRecordValue.compounds;
+		staticRecordValue !== undefined && !staticRecordValue.variants && !staticRecordValue.compounds;
 	// Precomputed once PER (record, base class) PAIR, shared module-wide (L6): the exact attrs
 	// object a static part resolves to when the consumer passes no class, no `defaults` and the part
 	// has no own attrs — `#resolve()` hands this back BY REFERENCE, so the common part (a card
@@ -953,8 +953,13 @@ class Handle implements KernelElement {
 		}
 		return this.#mode;
 	}
+	// Internal dispatch metadata, deliberately not added to the structural KernelElement contract.
+	// Unlike renderer(), this reads no attributes or Bond state through presentation resolution.
+	renderTarget(): RenderTarget {
+		return resolveRenderTarget(this.#base(), HtmlElement);
+	}
 	renderer() {
-		const target = resolveRenderTarget(this.#base(), HtmlElement);
+		const target = this.renderTarget();
 		const { class: klass, ...rest } = this.#attrsFn();
 		const rendererProps = resolveRendererProps(
 			target,
@@ -997,7 +1002,14 @@ type Branch = Snippet<[view: KernelElement, body?: ElementBody, arg?: unknown]>;
 
 /** The leaf a rich part renders — bind it once: `const leaf = Kernel.render(el)`, then `{@render leaf(el, children, arg)}`. */
 function render(el: KernelElement): Branch {
-	return branchForMode(el.mode()) as unknown as Branch;
+	const mode = el.mode();
+	// Specialize the common list tag without widening the public RenderMode union. Arbitrary tags
+	// and transitioning lists keep their existing fallback. Selection is init-only, never Bond state.
+	if (mode === 'dynamic' && el instanceof Handle && el.tag() === 'li')
+		return listBranch as unknown as Branch;
+	if (mode === 'renderer' && el instanceof Handle && el.renderTarget().kind === 'snippet')
+		return targetBranch as unknown as Branch;
+	return branchForMode(mode) as unknown as Branch;
 }
 
 export type { KernelContext };

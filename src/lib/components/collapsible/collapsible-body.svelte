@@ -29,6 +29,15 @@
 			inert: bond.isOpen ? undefined : true
 		})
 	});
+
+	// The element always renders (the header names it); its content is built on first open, then
+	// kept. Same rule as `Popover.Content`: a closed collapsible paid for content never shown.
+	let opened = false;
+	const live = $derived((opened ||= bond.isOpen));
 </script>
 
-<div {...el.attrs}>{@render children?.({ collapsible: bond })}</div>
+<div {...el.attrs}>{@render (live ? content : undefined)?.()}</div>
+
+{#snippet content()}
+	{@render children?.({ collapsible: bond })}
+{/snippet}

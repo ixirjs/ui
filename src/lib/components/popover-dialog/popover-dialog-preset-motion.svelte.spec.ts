@@ -24,6 +24,8 @@ describe('PopoverDialog with preset-supplied content motion', () => {
 	it('warns that a preset-declared transition never plays', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 		const { unmount } = render(Fixture, { motion: { enter: () => ({}), exit: () => ({}) } });
+		// The content is built on first open (`Dialog.Content` defers it), so the warning comes then.
+		click('trigger');
 		await expect
 			.poll(() => warn.mock.calls.some((c) => String(c[0]).includes('`exit` never plays')))
 			.toBe(true);

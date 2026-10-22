@@ -460,7 +460,8 @@
 		"./preset",
 		"./shared",
 		"./styles/root.css",
-		"./utils"
+		"./utils",
+		"./vite"
 	],
 	"componentFacades": [
 		"accordion.ts",

@@ -101,7 +101,7 @@ come from the perf notes; this section is where their meaning is defined once.
 ### L1 — static entry, zero allocation
 
 If the preset entry is **static** — resolved once, not a function call depending on the
-Bond — the part declares no `variantProps`, and the record has no `variants`/`compounds` of
+Bond — and the record has no `variants`/`compounds` of
 its own, then `staticEntry` is true (`element()` in `kernel.svelte.ts`). A part with **no**
 entry — no preset installed, or none for its key — is static too: `staticRecordFor` hands it
 the shared empty `NO_RECORD`, which resolves to exactly what "no record" did. `#resolve()`
@@ -109,6 +109,10 @@ can then serve the exact attrs **by reference** from `staticBase` (`getStaticBas
 frozen `{ class, ...attrs }` computed once per `(preset record, base class)` pair, shared
 across every instance of that part. The common part — a card header, a badge — allocates
 nothing per resolution and reads no context.
+
+Dormant `variantProps` do not disqualify a static record: with no variant definition there is
+nothing to select. Live consumer variants, preset rerouting and non-inert layers still fall
+through normally. The state/context eligibility check remains conservative and unchanged.
 
 **A declared `layer` does not disqualify a part.** `#resolve()` calls `spec.layer?.()` inside
 the memo, resolves it once, and takes the static lane (`useStatic`) only while it is
@@ -167,7 +171,7 @@ can't grow it forever.
 ### The generic branch
 
 Taken when the static preconditions fail: preset `variants`/`compounds`, a part `layer` that
-currently yields something to apply, `variantProps`, consumer `variants`/`defaults`/`presetLayer`,
+currently yields something to apply, consumer `variants`/`defaults`/`presetLayer`,
 a live `preset` prop, a function-form preset entry that genuinely needs the Bond. `#resolve()`
 resolves the record, unwraps a tagged consumer `variants` definition once
 (`unwrapLocalVariants`, shared by the resolve and the consumed-key scan), merges variants
@@ -184,7 +188,7 @@ Classified **static-means-cheap, generic-means-justified**: a part moving from t
 lane to the generic lane is a real cost change, invisible in rendered output — see
 §10 (the perf contract) and the lane audit.
 
-**The generic branch's deliberate majority.** Three causes, each with a design reason, make up
+**The generic branch's deliberate majority.** Two causes, each with a design reason, make up
 every generic-lane part in the shipped library today (with the shipped `defaultPreset`):
 
 - **A record with a `variant` dimension** — `button`, `alert`, `badge`, `toast`. Resolving the
@@ -195,9 +199,9 @@ every generic-lane part in the shipped library today (with the shipped `defaultP
   cascade itself (`Tabs.Content` → `bond.props.presets?.content`, `Dialog.Body`, `Tree.Header`)
   is **not** a cause: an unset slot is inert and keeps the static lane (L1); only a consumer who
   fills the slot pays the generic branch, for that part.
-- **`variantProps`** — Bond state mapped to effective variant values
-  (`variantProps: () => bondProps`). Same reactive-variant reason as the record-carried
-  dimension, driven from the Bond instead of the record.
+
+`variantProps` maps Bond state to effective selectors when variants exist; its presence alone
+does not justify the generic lane.
 
 The shared `input/shared.ts` control seam rounds the list out (a per-control
 parameterization). Every one of them is named in the lane audit —

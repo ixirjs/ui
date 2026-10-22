@@ -11,7 +11,7 @@
  *
  * A `.svelte.ts` because the update legs need a `$state` props object.
  */
-import { flushSync, hydrate, mount, unmount } from 'svelte';
+import { flushSync, hydrate, mount, tick, unmount } from 'svelte';
 import { FAMILIES } from './families.js';
 import { assertButtons } from './parity';
 import { median, roundOrder, validateSampling } from '../samples';
@@ -185,6 +185,11 @@ export async function run(
 					if (family.name === 'button')
 						assertButtons(target, n, `t${broadIterations - 1}`, `b${storm - 1}`);
 
+					// Settle before teardown, outside every timed region: bits-ui's accordion content
+					// schedules a dimensions read with `afterTick` on each open/update, and unmounting in
+					// the same microtask has it read a destroyed derived (`derived_inert`, ~500 per
+					// round) — the opponent's work, not ours, and no real app unmounts that fast.
+					await tick();
 					await unmount(app);
 					target.remove();
 
@@ -203,6 +208,7 @@ export async function run(
 						flushSync();
 						hydrateMs = performance.now() - t3;
 						if (family.name === 'button') assertButtons(hydrateTarget, n);
+						await tick();
 						await unmount(hydrated);
 						hydrateTarget.remove();
 					}

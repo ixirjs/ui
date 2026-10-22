@@ -7,12 +7,12 @@ import { LANE_TRIAGE, type LaneTriageEntry } from './lane-triage';
 
 /**
  * The lane audit: every generic-lane part in the shipped library must be a named, justified entry
- * in `LANE_TRIAGE` — a `layer` or `variantProps` sliding onto a hot part, or a preset growing a
+ * in `LANE_TRIAGE` — a computed `layer` sliding onto a hot part, or a preset growing a
  * variant dimension, is a test failure, not a silent drift.
  *
  * Classification mirrors the runtime (`kernel.svelte.ts` `staticEntry` and `#resolve()`'s
  * `useStatic`): a part takes the static lane iff its preset record is class-only
- * (`simpleRecord`-resolved from the shipped `defaultPreset`), it declares no `variantProps`, and its
+ * (`simpleRecord`-resolved from the shipped `defaultPreset`), and its
  * `layer` — if any — yields `undefined`. A layer that is a plain optional-slot read
  * (`() => bond.props.presets?.body`, `() => presetLayer`) is unset unless a consumer fills the slot,
  * so it is NOT a cause: filling it is a consumer-driven runtime fact, like a caller's
@@ -133,10 +133,6 @@ function withoutComments(text: string): string {
 	return text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 }
 
-function hasSpecKey(spec: string, key: string): boolean {
-	return new RegExp(`(^|[,\\{])\\s*${key}\\s*:`).test(withoutComments(spec));
-}
-
 /** The value text of a top-level-ish `key:` in the spec (up to the next comma or closing bracket at
  * its own depth), or `undefined` when the key is absent. */
 function specValue(spec: string, key: string): string | undefined {
@@ -205,7 +201,7 @@ function recordFor(preset: string | undefined): PresetEntryRecord | undefined {
 		: undefined;
 }
 
-type Cause = 'preset.variants' | 'preset.compounds' | 'spec.layer' | 'spec.variantProps';
+type Cause = 'preset.variants' | 'preset.compounds' | 'spec.layer';
 type Lane = 'static' | 'generic' | 'unknown';
 
 type Classified = {
@@ -220,7 +216,6 @@ function classify(call: Call, preset: string | undefined): Classified {
 	const causes: Cause[] = [];
 	const layer = specValue(call.spec, 'layer');
 	if (layer !== undefined && !isSlotRead(layer)) causes.push('spec.layer');
-	if (hasSpecKey(call.spec, 'variantProps')) causes.push('spec.variantProps');
 	const record = recordFor(preset);
 	if (record?.variants) causes.push('preset.variants');
 	if (record?.compounds) causes.push('preset.compounds');

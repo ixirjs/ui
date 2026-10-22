@@ -59,4 +59,19 @@ describe('ContextMenu callbacks', () => {
 		expect(event.defaultPrevented).toBe(false);
 		expect(bond.isOpen).toBe(false);
 	});
+
+	it('leaves arrows, Home and End uncancelled while closed, so a grid row inside keeps its cursor', () => {
+		// A trigger wrapping a data-grid row used to cancel every arrow, and the grid skips a
+		// cancelled key, so its cells could not be walked.
+		const { component } = render(CallbackFixture, {});
+		const bond = (component as unknown as { getBond(): ContextMenuBond }).getBond();
+		const trigger = document.querySelector<HTMLElement>('[data-testid="context-menu-trigger"]')!;
+
+		for (const key of ['ArrowDown', 'ArrowUp', 'Home', 'End']) {
+			const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+			trigger.dispatchEvent(event);
+			expect(event.defaultPrevented, key).toBe(false);
+		}
+		expect(bond.isOpen).toBe(false);
+	});
 });

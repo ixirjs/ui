@@ -14,15 +14,41 @@ export function renderFixture(fixture: Fixture) {
  * - every family (PORTAL_HOST): PortalHost renders PortalRoot/PortalInner by direct import, not
  *   through the `Portal.*` namespace, so the dynamic-component block anchors around them are gone;
  *   the elements are unchanged.
+ * - CONTENT_GATE (2026-10-22, reviewed with the user): `Popover.Content` mounts its surface through
+ *   one render tag, so a lazy profile (Popover, Tooltip) builds it only on first open. An eager family
+ *   gains that tag's one anchor; a closed tooltip renders no surface, so its block markers go; the
+ *   date-picker's inner block close becomes the anchor. Elements, attributes and ids are unchanged.
  */
 const PORTAL_HOST: [from: string, to: string] = [
 	'<!--[--><!--$parity--s3--><div class="border-border portal-root pointer-events-none absolute inset-0" id="root.l0"><!--[--><div class="border-border relative size-full" id="portal-inner-root.l0"><!----></div><!--]--><!----></div><!--]-->',
 	'<!--$parity--s3--><div class="border-border portal-root pointer-events-none absolute inset-0" id="root.l0"><div class="border-border relative size-full" id="portal-inner-root.l0"><!----></div><!----></div><!---->'
 ];
 
+const GATE_ANCHOR: [from: string, to: string] = [
+	'-><!----></div><!---',
+	'-><!----><!----></div><!---'
+];
+const CONTENT_GATE: Record<string, [from: string, to: string][]> = {
+	popover: [GATE_ANCHOR],
+	'dropdown-menu': [GATE_ANCHOR],
+	select: [GATE_ANCHOR],
+	'context-menu': [GATE_ANCHOR],
+	combobox: [['----><!----></div><!----><', '----><!----><!----></div><!----><']],
+	tooltip: [['[--><!----><!--]', '']],
+	'date-picker': [[']--><!--]--><!--', ']--><!----><!--]--><!--']]
+};
+
 const INTENDED: Record<string, [from: string, to: string][]> = {
-	select: [['role="button"', 'role="combobox"']],
-	tooltip: [[' aria-expanded="false" aria-disabled="false" aria-haspopup="dialog"', '']]
+	select: [['role="button"', 'role="combobox"'], ...CONTENT_GATE.select!],
+	tooltip: [
+		[' aria-expanded="false" aria-disabled="false" aria-haspopup="dialog"', ''],
+		...CONTENT_GATE.tooltip!
+	],
+	popover: CONTENT_GATE.popover!,
+	'dropdown-menu': CONTENT_GATE['dropdown-menu']!,
+	'context-menu': CONTENT_GATE['context-menu']!,
+	combobox: CONTENT_GATE.combobox!,
+	'date-picker': CONTENT_GATE['date-picker']!
 };
 
 /** Frozen pre-removal HTML, not a retained implementation or a self-comparison. */

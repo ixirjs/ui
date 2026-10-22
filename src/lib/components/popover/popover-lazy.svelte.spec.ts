@@ -7,6 +7,10 @@ import Probe, {
 	resetCapturedBond
 } from '$ixirjs/ui/test/components/popover/popover-atom-probe.test.svelte';
 
+import Deferred, {
+	capturedBond as deferredBond
+} from '$ixirjs/ui/test/components/popover/popover-deferred.test.svelte';
+
 const byId = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 const tooltip = () => document.querySelector<HTMLElement>('[role="tooltip"]');
@@ -48,6 +52,27 @@ describe('lazy popup surfaces', () => {
 		// Reopening mounts it again.
 		popover.open();
 		await expect.poll(() => popover.element('content')).toBeInstanceOf(HTMLElement);
+		screen.unmount();
+	});
+
+	it("defers a closed popover's surface until it first opens, then keeps it", async () => {
+		const screen = render(Deferred);
+		const popover = deferredBond!;
+		await frame();
+		// The trigger still names the content it controls ...
+		expect(document.querySelector('button')).toHaveAttribute(
+			'aria-controls',
+			popover.partId('content')!
+		);
+		// ... but nothing of the surface was set up: its overlay part never announced itself.
+		expect(popover.partId('overlay')).toBeUndefined();
+
+		popover.open();
+		await expect.poll(() => popover.element('content')).toBeInstanceOf(HTMLElement);
+		popover.close();
+		await expect.poll(() => popover.element('content'), { timeout: 3000 }).toBeNull();
+		// Kept after the first open: closing runs the exit exactly as before.
+		expect(popover.partId('overlay')).toBeDefined();
 		screen.unmount();
 	});
 

@@ -1,40 +1,13 @@
 <script lang="ts">
-	import { useControl, INPUT_FIELD_CLASS } from './shared';
+	import { inputTextControl } from './recipes.svelte';
 	import type { InputTextControlProps } from './types';
 
-	let {
-		value = $bindable(''),
-		class: klass = '',
-		placeholder = '',
-		disabled = false,
-		readonly = false,
-		type = 'text',
-		preset: presetKey = 'input.text',
-		onchange = undefined,
-		oninput = undefined,
-		onvaluechange = undefined,
-		...restProps
-	}: InputTextControlProps = $props();
+	let { value = $bindable(''), ...props }: InputTextControlProps = $props();
 
-	const control = useControl({
-		preset: () => presetKey,
-		restProps: () => restProps,
-		class: () => klass,
-		variantProps: () => ({ disabled, readonly, type }),
-		type: () => type,
-		base: INPUT_FIELD_CLASS
+	// `value` is an attribute, not a binding: the recipe's input handler is the sole writer.
+	const el = inputTextControl(() => props, undefined, {
+		value: [() => value, (next) => (value = next)]
 	});
 </script>
 
-<!-- `value` is an attribute, not a binding: `control.handleInput` below is the sole writer. -->
-<input
-	{value}
-	{type}
-	{placeholder}
-	{disabled}
-	{readonly}
-	class={control.class}
-	{...control.attrs}
-	{onchange}
-	oninput={control.handleInput(oninput, onvaluechange, (next) => (value = next))}
-/>
+<input {...el.attrs} />

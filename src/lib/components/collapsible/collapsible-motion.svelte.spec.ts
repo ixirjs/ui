@@ -8,6 +8,17 @@ import Probe from '$ixirjs/ui/test/components/collapsible/collapsible-motion-pro
  * mount initialization and disclosure-driven updates.
  */
 describe('Collapsible body motion', () => {
+	it("builds a closed body's content on its first open, then keeps it", async () => {
+		const screen = render(Probe, { open: false });
+		const body = screen.container.querySelector('[data-testid="body"]') as HTMLElement;
+		// The element renders (the header names it); its content waits.
+		expect(body.textContent).toBe('');
+		await screen.rerender({ open: true });
+		expect(body.textContent).toBe('Body');
+		await screen.rerender({ open: false });
+		expect(body.textContent).toBe('Body');
+	});
+
 	it('applies the closed initial state at mount', async () => {
 		const screen = render(Probe, { open: false });
 		const body = screen.container.querySelector('[data-testid="body"]') as HTMLElement;

@@ -2,60 +2,30 @@
 	import { untrack } from 'svelte';
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import type { Base, BasePropsOf, HtmlElementTagName } from '$ixirjs/ui/authoring';
-	import type { Motion } from '$ixirjs/ui/preset';
-	import { PortalHost } from '$ixirjs/ui/components/portal/instance';
-	import { focusContentOnMount } from '$ixirjs/ui/components/overlay/behavior.svelte';
 	import { DrawerContext } from './bond.svelte';
 	import type { SlideoverContentProps } from './types';
-	import { animateDrawerContent, type DrawerSide } from './motion.svelte';
+	import { type DrawerSide } from './motion.svelte';
+	import Surface from './drawer-content-surface.svelte';
 
-	let {
-		as = undefined,
-		base = undefined,
-		motion = undefined,
-		children = undefined,
-		...restProps
-	}: SlideoverContentProps<E, B> & { side?: DrawerSide } & BasePropsOf<B> = $props();
+	const props: SlideoverContentProps<E, B> & { side?: DrawerSide } & BasePropsOf<B> = $props();
 
 	const bond = DrawerContext.getOrThrow('<Drawer.Content /> must be used within a <Drawer.Root />');
-	const id =
-		untrack(() => restProps.id as string | undefined) ?? Kernel.id(bond.id, 'drawer-content');
+
+	// Announced here, not by the surface, so the content id resolves while the surface is deferred.
+	const id = untrack(() => props.id as string | undefined) ?? Kernel.id(bond.id, 'drawer-content');
 	const detach = bond.attachPart('content', id);
 	$effect(() => detach);
 
-	const defaults = {
-		animate: animateDrawerContent({}),
-		initial: animateDrawerContent({ duration: 0 })
-	};
-
-	// A driver, not a transition: the panel slides on every open/close, so this part dispatches.
-	// The open-state class is the part's own `attrs.class` (after the base, before the preset — no
-	// shipped preset touches `pointer-events`), so the consumer's props pass through untouched.
-	const el = Kernel.element(() => restProps, {
-		preset: 'drawer.content',
-		class: 'bg-card text-foreground border-border pointer-events-none absolute',
-		state: bond,
-		as: () => as,
-		base: () => base,
-		layer: () => bond.props.presets?.content,
-		motion: () => motion as Motion<never> | undefined,
-		defaultMotion: () => defaults,
-		attrs: () => ({
-			class: bond.isOpen ? 'pointer-events-auto' : '',
-			id,
-			role: 'document',
-			onmount: (node: HTMLElement) => focusContentOnMount(bond, node)
-		})
-	});
-	// Bound once: an identifier callee in `{@render}` compiles to a direct call — no snippet block,
-	// no hydration anchor.
-	const leaf = Kernel.render(el);
+	// The panel is built on first open, then kept, so it closes exactly as before: a closed drawer
+	// paid ~84% of its mount for content never shown. Same rule as `Popover.Content`. Closed at init
+	// means the surface mounts on an open, and its first motion run is that opening.
+	const late = !untrack(() => bond.isOpen);
+	let opened = false;
+	const live = $derived((opened ||= bond.isOpen));
 </script>
 
-{@render leaf(el, drawerBody)}
+{@render (live ? surface : undefined)?.()}
 
-{#snippet drawerBody()}
-	<PortalHost>
-		{@render children?.({ drawer: bond })}
-	</PortalHost>
+{#snippet surface()}
+	<Surface {...props} {late} />
 {/snippet}

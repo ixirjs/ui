@@ -66,6 +66,8 @@
 		if (!bond.props.multiple) bond.close();
 	}
 
+	const isSelected = $derived(item.isSelected);
+	const isHighlighted = $derived(item.isHighlighted);
 	const el = Kernel.element(() => restProps, {
 		preset: 'combobox.item' as PresetModuleName,
 		class: LIST_ITEM_CLASS,
@@ -74,11 +76,10 @@
 		layer: () => bond.props.presets?.item,
 		...(withMotion ? { motion: () => restProps.motion as never } : {}),
 		attrs: () => {
-			const isSelected = item.isSelected;
 			return {
 				class: [
 					'cursor-pointer',
-					item.isHighlighted && 'bg-foreground/5',
+					isHighlighted && 'bg-foreground/5',
 					isSelected && 'bg-primary/5 hover:bg-primary/10 active:bg-primary/15',
 					'border-border'
 				]
@@ -86,7 +87,7 @@
 					.join(' '),
 				id: item.domId,
 				role: 'option',
-				'data-highlighted': item.isHighlighted,
+				'data-highlighted': isHighlighted,
 				'aria-selected': isSelected,
 				'data-selected': isSelected ? '' : undefined,
 				onclick

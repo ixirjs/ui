@@ -24,6 +24,16 @@ type OverlayStackEntry = {
 	bands: Map<LayerInput, Map<OverlayScope, number>>;
 };
 
+type RankTable = ReadonlyMap<LayerInput, ReadonlyMap<OverlayScope, number>>;
+
+// One overlay's published ranks, per band and target portal. Replaced only when one of them moved.
+class RankCell {
+	table = $state.raw<RankTable | undefined>(undefined);
+	// Created inside the read that first asked for it: Svelte does not track a signal in the
+	// reaction that created it, so that reader follows `#unseen` until the cell's first write.
+	unseen = false;
+}
+
 export const PortalsContext = Kernel.context<PortalsBond>('portals');
 
 // The per-app-root registry: portals by id, named elevation bands, and the open-overlay stack
@@ -41,6 +51,9 @@ export class PortalsBond {
 	// `$state.raw`: replaced on every membership change, never mutated in place. Reading it through
 	// `isTopOverlay` tracks, so a call-time predicate and a derived render read agree.
 	#topOverlay = $state.raw<OverlayLike | undefined>(undefined);
+	// Weak: a surface reads its cell before it enrolls, and may outlive its enrollment.
+	#ranks = new WeakMap<OverlayLike, RankCell>();
+	#unseen = $state(0);
 
 	constructor(props: PortalsStateProps) {
 		this.props = props;
@@ -101,6 +114,7 @@ export class PortalsBond {
 			if (shouldPromote && current) this.#overlayStack.delete(overlay);
 			this.#overlayStack.set(overlay, entry);
 			if (shouldPromote) this.#topOverlay = overlay;
+			this.#rerank();
 
 			let active = true;
 			return () => {
@@ -115,29 +129,26 @@ export class PortalsBond {
 		return !this.#overlayStack.has(overlay) || this.#topOverlay === overlay;
 	}
 
-	// O(overlays in the stack): a surface's rank depends on every other member of its band+scope, so
-	// it cannot be read in isolation. Every mounted surface subscribes to the whole stack through
-	// this call, which is why an enroll/remove re-ranks each of them. Fine at the one-to-three
-	// overlays an app keeps open at once; if that ever grows, the shape to reach for is rank computed
-	// once per membership change and published per overlay, not re-derived per surface.
-	//
-	// Flat-band bound (F2): a single band of N surfaces is dense, so a membership change renumbers
-	// the band's ranks in O(band size) — the documented scale bound for this stack. It is not a
-	// child Collection under one Bond, so `bench:growth` does not apply; the bound is documented,
-	// not gated (docs/architecture/portal.md §L1).
+	// O(1) and reads only this overlay's own cell. Ranks are computed once per membership change
+	// (`#rerank`) and written only where one moved, so enrolling a surface on top of n others
+	// invalidates none of them. Reading the whole stack here instead made every open surface
+	// subscribe to it: n open popovers mounting together cost O(n²) invalidations. A reader that
+	// re-runs per enrollment should call this once untracked first (PortalSurface does, at init) so
+	// the cell exists before its derived reads it; otherwise it also follows `#unseen` once.
 	rankOf(overlay: OverlayLike, band: LayerInput, scope?: OverlayScope): number {
-		let rank = 0;
-		for (const [entry, stackEntry] of this.#overlayStack) {
-			if (!hasBandScope(stackEntry.bands, band, scope)) continue;
-			rank += 1;
-			if (entry === overlay) return rank;
+		let cell = this.#ranks.get(overlay);
+		if (!cell) {
+			this.#ranks.set(overlay, (cell = new RankCell()));
+			cell.unseen = $effect.tracking();
 		}
-		return 0;
+		if (cell.unseen) void this.#unseen;
+		return cell.table?.get(band)?.get(scope) ?? 0;
 	}
 
 	resetOverlayStackForTest(): void {
 		this.#overlayStack.clear();
 		this.#topOverlay = undefined;
+		this.#ranks = new WeakMap();
 	}
 
 	#removeOverlay(overlay: OverlayLike, band?: LayerInput | undefined, scope?: OverlayScope): void {
@@ -155,6 +166,52 @@ export class PortalsBond {
 
 		this.#overlayStack.delete(overlay);
 		if (this.#topOverlay === overlay) this.#topOverlay = this.#lastOverlay();
+		const dropped = this.#ranks.get(overlay);
+		if (dropped) dropped.table = undefined;
+		if (dropped?.unseen) {
+			dropped.unseen = false;
+			this.#unseen++;
+		}
+		this.#rerank();
+	}
+
+	// Flat-band bound (F2): a single band of N surfaces is dense, so a membership change renumbers
+	// the band's ranks in O(stack size) plain work — the documented scale bound for this stack
+	// (docs/architecture/portal.md §L1). Only an overlay whose ranks moved is written.
+	#rerank(): void {
+		const counts = new Map<LayerInput, Map<OverlayScope, number>>();
+		const ranks: [LayerInput, OverlayScope, number][] = [];
+		for (const [overlay, { bands }] of this.#overlayStack) {
+			const cell = this.#ranks.get(overlay);
+			const old = cell?.table;
+			let same = (old?.size ?? 0) === bands.size;
+			ranks.length = 0;
+			for (const [band, scopes] of bands) {
+				let counted = counts.get(band);
+				if (!counted) counts.set(band, (counted = new Map()));
+				const oldScopes = old?.get(band);
+				if (oldScopes?.size !== scopes.size) same = false;
+				for (const scope of scopes.keys()) {
+					const rank = (counted.get(scope) ?? 0) + 1;
+					counted.set(scope, rank);
+					if (oldScopes?.get(scope) !== rank) same = false;
+					ranks.push([band, scope, rank]);
+				}
+			}
+			if (same) continue;
+			if (cell?.unseen) {
+				cell.unseen = false;
+				this.#unseen++;
+			}
+			const table = new Map<LayerInput, Map<OverlayScope, number>>();
+			for (const [band, scope, rank] of ranks) {
+				let scoped = table.get(band);
+				if (!scoped) table.set(band, (scoped = new Map()));
+				scoped.set(scope, rank);
+			}
+			if (cell) cell.table = table;
+			else this.#ranks.set(overlay, Object.assign(new RankCell(), { table }));
+		}
 	}
 
 	#lastOverlay(): OverlayLike | undefined {
@@ -196,12 +253,4 @@ function decrementBandScope(
 	if (refs > 0) scopes.set(scope, refs);
 	else scopes.delete(scope);
 	if (scopes.size === 0) bands.delete(band);
-}
-
-function hasBandScope(
-	bands: ReadonlyMap<LayerInput, ReadonlyMap<OverlayScope, number>>,
-	band: LayerInput,
-	scope: OverlayScope
-): boolean {
-	return (bands.get(band)?.get(scope) ?? 0) > 0;
 }

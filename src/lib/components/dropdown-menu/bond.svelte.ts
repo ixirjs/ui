@@ -67,7 +67,9 @@ export function menuKeydown(bond: DropdownMenuBondBase) {
 	return (event: KeyboardEvent): void => {
 		const before = bond.roving.activeId;
 		const move = MOVES[event.key as keyof typeof MOVES];
-		if (move && !event.defaultPrevented) {
+		// Only an open menu owns them: a closed context-menu target wraps a whole region (a grid
+		// row), whose own arrows must reach it. A closed button opens first, so it is open here.
+		if (move && bond.isOpen && !event.defaultPrevented) {
 			bond.roving[move]();
 			// Navigation keys never scroll the page or move a text caret.
 			event.preventDefault();

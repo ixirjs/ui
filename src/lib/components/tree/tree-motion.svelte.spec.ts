@@ -37,6 +37,20 @@ describe('Tree node motion', () => {
 		expect(keyframes.opacity).toEqual(['0', '1']);
 	});
 
+	it('writes nothing to an open body at mount, and animates its first close', async () => {
+		const screen = render(Probe, { open: true });
+		const { body } = parts(screen);
+		await tick();
+		expect(body.getAttribute('style')).toBeNull();
+
+		const animateSpy = vi.spyOn(body, 'animate');
+		screen.rerender({ open: false });
+		await tick();
+
+		const keyframes = animateSpy.mock.calls[0]?.[0] as Record<string, unknown>;
+		expect(keyframes.opacity).toEqual(['1', '0']);
+	});
+
 	it('re-runs the indicator rotation when the node expands', async () => {
 		const screen = render(Probe, { open: false });
 		const { indicator } = parts(screen);

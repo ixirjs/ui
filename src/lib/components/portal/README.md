@@ -65,10 +65,9 @@ each other; offsets can reorder within a stacking context but cannot escape ance
 
 ## Cost notes
 
-- `PortalsBond.rankOf` is O(overlays): a surface's rank depends on every other member of its
-  band+scope, and every mounted surface subscribes to the stack through it. Fine at the one-to-three
-  overlays an app keeps open; a central rank published per membership change is the shape to reach
-  for if that grows.
+- `PortalsBond.rankOf` reads one cell per overlay; ranks are recomputed once per membership change
+  (O(stack) plain work) and written only where one moved. `PortalSurface` creates its owner's cell at
+  init so the derived reading it tracks it — see the `rankOf` comment.
 - A target flip between two live sinks re-ports through the element update (the rebuilt `teleport`
   attachment), not a declared dependency — keep a target-derived read on the part.
 

@@ -71,6 +71,7 @@
 
 	const ITEM_CLASS =
 		'border-border last:border-b-0 hover:bg-foreground/5 active:bg-foreground/10 outline-primary cursor-pointer border-b';
+	const isHighlighted = $derived(item.isHighlighted);
 	const el = Kernel.element(() => restProps, {
 		preset: `${menu.name}.item` as PresetModuleName,
 		class: LIST_ITEM_CLASS,
@@ -79,7 +80,6 @@
 		layer: () => menu.props.presets?.item,
 		...(withMotion ? { motion: () => restProps.motion as never } : {}),
 		attrs: () => {
-			const isHighlighted = item.isHighlighted;
 			return {
 				// The highlight class only on the highlighted item, as `Select.Item` does: no bytes on
 				// the rest.

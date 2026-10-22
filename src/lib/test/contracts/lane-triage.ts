@@ -2,10 +2,9 @@
  * The named allowance for generic-lane parts.
  *
  * A part resolves through the kernel's static lane (L1: the exact attrs served by reference, zero
- * allocation per resolution) when its preset record is class-only, the part declares no
- * `variantProps`, and its `layer` — if any — yields `undefined`. Anything that trips those
- * preconditions — a preset record with `variants`/`compounds`, a layer that always yields, a part
- * `variantProps` — resolves through the generic
+ * allocation per resolution) when its preset record is class-only and its `layer` — if any —
+ * yields `undefined`. Dormant `variantProps` do not consume anything without a variant definition.
+ * A preset record with `variants`/`compounds` or a layer that always yields resolves through the generic
  * branch (`docs/architecture/kernel-resolve.md` §3), where every resolution re-merges layers and,
  * for a Bond-bearing preset, reads the Bond. It is a real cost change, invisible in rendered
  * output — which is why this table exists and why a new one must be a deliberate, justified change.
@@ -24,10 +23,8 @@
  *   state classes). The family preset-layer cascade — a root handing a sub-surface slot
  *   (`bond.props.presets?.body`, a `presetLayer` prop) — is a plain optional-slot read: unset, it
  *   keeps the static lane, and a consumer filling it is a runtime fact the audit does not see.
- * - `spec.variantProps` — Bond state mapped to effective variant values
- *   (`variantProps: () => bondProps`).
  * - Infra: `input/shared.ts` is a per-control hub whose lane is decided by each control's
- *   `variantProps`/`instance` options. (A part with no preset key at all — `portal-host`,
+ *   `instance` option and active preset. (A part with no preset key at all — `portal-host`,
  *   `portal-surface` — has no record to serve statically and is outside the audit's scope.)
  *
  * `<name>` in a `preset` key is the normalized form of a template-literal family key
@@ -89,83 +86,13 @@ export const LANE_TRIAGE: LaneTriageEntry[] = [
 		note: 'family preset-layer slot (presets?.header) — layer reads the Bond'
 	},
 
-	// ── Bond-driven effective variants (spec.variantProps): Bond state → variant selectors ────
+	// ── Bond-driven effective variants on a record that declares variants ─────────────────────
 	{
 		part: 'alert/alert-root.svelte',
 		preset: 'alert',
 		verdict: 'justified',
 		ref: VARIANTS,
 		note: 'variantProps from Bond (disabled) on a record that also declares variants'
-	},
-	{
-		part: 'collapsible/collapsible-root.svelte',
-		preset: 'collapsible',
-		verdict: 'justified',
-		ref: VARIANTS,
-		note: 'variantProps (open, disabled) drive effective variants from the Bond'
-	},
-	{
-		part: 'form/field/field-root.svelte',
-		preset: 'field',
-		verdict: 'justified',
-		ref: VARIANTS,
-		note: 'variantProps (disabled/readonly/required) from the Bond, plus the presets?.root layer'
-	},
-	{
-		part: 'input/input-root.svelte',
-		preset: 'input',
-		verdict: 'justified',
-		ref: VARIANTS,
-		note: 'variantProps (value/checked/files) from the Bond, plus the presets?.root layer'
-	},
-	{
-		part: 'pagination/pagination-root.svelte',
-		preset: 'pagination',
-		verdict: 'justified',
-		ref: VARIANTS,
-		note: 'variantProps (bondProps) drive effective variants from the Bond'
-	},
-	{
-		part: 'scrollable/scrollable-root.svelte',
-		preset: 'scrollable',
-		verdict: 'justified',
-		ref: VARIANTS,
-		note: 'variantProps (disabled/open) plus a family preset-layer slot'
-	},
-	{
-		part: 'stack/stack-root.svelte',
-		preset: 'stack.root',
-		verdict: 'justified',
-		ref: VARIANTS,
-		note: 'variantProps (bondProps) drive effective variants from the Bond'
-	},
-	{
-		part: 'stepper/stepper-root.svelte',
-		preset: 'stepper',
-		verdict: 'justified',
-		ref: VARIANTS,
-		note: 'variantProps (bondProps) drive effective variants from the Bond'
-	},
-	{
-		part: 'switch/switch.svelte',
-		preset: 'switch.thumb',
-		verdict: 'justified',
-		ref: VARIANTS,
-		note: 'variantProps (checked) plus a family preset-layer slot'
-	},
-	{
-		part: 'tabs/tabs-root.svelte',
-		preset: 'tabs',
-		verdict: 'justified',
-		ref: VARIANTS,
-		note: 'variantProps (bondProps) plus a family preset-layer slot'
-	},
-	{
-		part: 'tree/tree-root.svelte',
-		preset: 'tree',
-		verdict: 'justified',
-		ref: VARIANTS,
-		note: 'variantProps (open/disabled) plus a family preset-layer slot'
 	},
 
 	// ── Record-carried variant dimensions (preset.variants) ──────────────────────────────────
@@ -197,6 +124,6 @@ export const LANE_TRIAGE: LaneTriageEntry[] = [
 		preset: '<none>',
 		verdict: 'justified',
 		ref: SHARED_CONTROL_JUSTIFICATION,
-		note: 'per-control hub: each control decides its lane via variantProps/instance options'
+		note: 'per-control hub: each control decides its lane via its instance layer and active preset'
 	}
 ];

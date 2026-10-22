@@ -41,6 +41,11 @@ function marginalComments(
 // the library (792 → 611 in the SSR snapshots). The trade-off, accepted: a part whose props turn
 // rich after init keeps its initial leaf. Rows re-pinned: collapsible 16 → 13, tree 16 → 15, menu
 // item 9 → 8, the two lane rows 13 → 11 (still equal). docs/research/whiteboard-2026-08.md.
+//
+// 2026-10-22: a body builds its content on first open (`{@render (live ? content : undefined)?.()}`),
+// one render-tag anchor. Reviewed with the user: a closed tree node paid ~83% of its mount for a
+// subtree never expanded. Rows re-pinned: tree 15 → 16 (open nodes: the new anchor); collapsible
+// 13 → 12 (a closed body: its deferred content's anchors leave with it).
 describe('hydration-anchor budget (comments per rendered unit)', () => {
 	// Card's parts became their own element on 2026-08-25 (`PlainPartProps`): Header, Title and Body
 	// each dropped the `{@render Kernel.render(el)}` dispatch and its one anchor, so every card row
@@ -58,7 +63,7 @@ describe('hydration-anchor budget (comments per rendered unit)', () => {
 	});
 
 	it('collapsible (stateful compound)', () => {
-		expect(marginalComments(Ablation, (n) => ({ n, layer: 'collapsible' }))).toBe(13);
+		expect(marginalComments(Ablation, (n) => ({ n, layer: 'collapsible' }))).toBe(12);
 	});
 
 	// 20 → 19 on 2026-08-25: the row IS its element (`PlainPartProps`), no dispatch anchor. §17.
@@ -71,7 +76,7 @@ describe('hydration-anchor budget (comments per rendered unit)', () => {
 	// Pinned the day Tree's root/header/body became their element: 3 anchors fewer per node than the
 	// dispatching shape (the family-ssr snapshot moved 19 → 13 over two nodes). §17.
 	it('tree node (Root + Header + Body)', () => {
-		expect(marginalComments(TreeAblation, (n) => ({ n }))).toBe(15);
+		expect(marginalComments(TreeAblation, (n) => ({ n }))).toBe(16);
 	});
 
 	/**
@@ -85,7 +90,8 @@ describe('hydration-anchor budget (comments per rendered unit)', () => {
 	 * wrapper, and it is the number that keeps the wrapper from coming back.
 	 */
 	it('menu item (Atom + registration, rendering its own element)', () => {
-		expect(marginalComments(MenuAblation, (n) => ({ n }))).toBe(8);
+		// 2026-10-15: literal li removes three anchors; other init-time tags keep the generic leaf.
+		expect(marginalComments(MenuAblation, (n) => ({ n }))).toBe(5);
 	});
 
 	/**
@@ -94,7 +100,7 @@ describe('hydration-anchor budget (comments per rendered unit)', () => {
 	 * element through the seam, so it prices like a menu item.
 	 */
 	it('combobox item (Atom + registration, rendering its own element)', () => {
-		expect(marginalComments(ComboboxAblation, (n) => ({ n }))).toBe(8);
+		expect(marginalComments(ComboboxAblation, (n) => ({ n }))).toBe(5);
 	});
 
 	/**

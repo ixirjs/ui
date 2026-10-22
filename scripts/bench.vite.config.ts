@@ -1,5 +1,6 @@
 import { svelte, vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
+import { ixir } from '../src/lib/vite/index';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,7 +18,19 @@ const outDir = process.env.BENCH_OUT ?? '.bench-out';
 
 export default defineConfig({
 	root,
-	plugins: [svelte({ preprocess: [vitePreprocess()] })],
+	plugins: [
+		// Opt-in call-site optimizations: `BENCH_IXIR=static` or `BENCH_IXIR=fuse`. The shadcn
+		// fixtures are excluded so the opponent is measured as shipped.
+		...(process.env.BENCH_IXIR
+			? [
+					ixir({
+						staticParts: { exclude: /shadcn-/ },
+						fuse: process.env.BENCH_IXIR === 'fuse'
+					})
+				]
+			: []),
+		svelte({ preprocess: [vitePreprocess()] })
+	],
 	resolve: {
 		alias: [
 			{ find: /^\$ixirjs\/ui$/, replacement: lib },

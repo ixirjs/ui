@@ -13,9 +13,10 @@ describe('DataGrid SSR', () => {
 		expect(body).toContain('Pending');
 		// A hidden column's cell is rendered with `hidden` rather than omitted: the cell is a literal
 		// tag with no block of its own (ADR 0008, 2026-08-30), and `hidden` keeps it out of the
-		// layout and the accessibility tree alike.
-		expect(body).toMatch(/role="gridcell" hidden=""><!---->classified</);
-		expect(body).toMatch(/role="gridcell" hidden=""><!---->private</);
+		// layout and the accessibility tree alike. The children anchor is optional: a cell fused by
+		// the `ixir()` plugin (`bun run test:fused`) renders its text with no `<!---->` before it.
+		expect(body).toMatch(/role="gridcell" hidden="">(<!---->)?classified</);
+		expect(body).toMatch(/role="gridcell" hidden="">(<!---->)?private</);
 	});
 
 	it('uses the explicit fallback template during server rendering', () => {

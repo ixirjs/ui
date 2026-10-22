@@ -1,4 +1,5 @@
 <script lang="ts" generics="E extends HtmlElementTagName = 'div', B extends Base = Base">
+	import { untrack } from 'svelte';
 	import { DEV } from 'esm-env';
 	import { createAttachmentKey } from 'svelte/attachments';
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
@@ -40,6 +41,9 @@
 	const targetElement = $derived(targetPortal?.sinkElement);
 	const unresolvedExplicitTarget = $derived(hasUnresolvedExplicitTarget(portalsBond, portal));
 	const isOpen = $derived(owner ? owner.isOpen : true);
+	// Creates the owner's rank cell here, outside the derived below: a signal created inside a
+	// derived is not tracked by it (PortalsBond.rankOf).
+	untrack(() => owner && portalsBond?.rankOf(owner, 0));
 	const liveRank = $derived(
 		owner !== undefined && band !== undefined && targetPortal
 			? (portalsBond?.rankOf(owner, band, targetPortal) ?? 0)

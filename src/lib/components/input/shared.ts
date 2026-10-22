@@ -19,12 +19,14 @@ export interface ControlOptions {
 	type?: () => string | undefined;
 	/** The control's own base class, merged once by the seam ahead of the preset's. */
 	base?: string;
+	/** The field's Bond, when the caller already holds it (a fused field); otherwise read from context. */
+	bond?: InputBond | undefined;
 }
 
 // lane-justification: per-control hub; each control decides its lane via variantProps/instance options.
 /** Internal control seam: identity, presentation, state mutation, and callback context. */
 export function useControl(options: ControlOptions) {
-	const bond = InputContext.get();
+	const bond = 'bond' in options ? options.bond : InputContext.get();
 	if (bond && options.type) bond.declareType(options.type);
 
 	const klass = options.class;

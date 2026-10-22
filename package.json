@@ -29,6 +29,7 @@
 		"format": "prettier --write .",
 		"lint": "prettier --check . && eslint . && node scripts/sync-props.mjs --check --strict",
 		"test:unit": "vitest",
+		"test:fused": "IXIR_FUSE=1 vitest --run src/lib/components/card src/lib/components/datagrid src/lib/components/accordion src/lib/components/tree src/lib/components/input",
 		"test": "npm run test:unit -- --run && npm run test:e2e",
 		"test:e2e": "playwright test",
 		"storybook:dev": "storybook dev -p 6006 --no-open",
@@ -106,6 +107,10 @@
 			"svelte": "./dist/public/experimental.js",
 			"default": "./dist/public/experimental.js"
 		},
+		"./vite": {
+			"types": "./dist/vite/index.d.ts",
+			"default": "./dist/vite/index.js"
+		},
 		"./styles/root.css": {
 			"style": "./dist/components/root/root.css",
 			"svelte": "./dist/components/root/root.css",
@@ -114,7 +119,8 @@
 	},
 	"peerDependencies": {
 		"svelte": "^5.46.4",
-		"@qrcode-js/browser": "^1.2.0"
+		"@qrcode-js/browser": "^1.2.0",
+		"vite": ">=7"
 	},
 	"devDependencies": {
 		"@chromatic-com/storybook": "^5.2.1",
@@ -194,10 +200,14 @@
 	"dependencies": {
 		"@floating-ui/dom": "^1.7.6",
 		"cn": "^0.2.4",
-		"esm-env": "^1.2.2"
+		"esm-env": "^1.2.2",
+		"magic-string": "^0.30.21"
 	},
 	"peerDependenciesMeta": {
 		"@qrcode-js/browser": {
+			"optional": true
+		},
+		"vite": {
 			"optional": true
 		}
 	}

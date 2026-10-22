@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { flushSync } from 'svelte';
 import { PortalBond } from '$ixirjs/ui/components/portal/instance/bond.svelte';
 import { PortalsBond } from './bond.svelte';
 import type { OverlayLike } from '$ixirjs/ui/components/overlay';
@@ -99,6 +100,33 @@ describe('PortalsBond overlay stack', () => {
 		expect(portals.rankOf(a, 'modal')).toBe(1);
 		expect(portals.rankOf(c, 'modal')).toBe(2);
 		expect(portals.rankOf(b, 'positioned')).toBe(1);
+	});
+
+	it('keeps a derived rank live, whether or not its cell existed before the read', () => {
+		const props = $state({ id: 'root' });
+		const portals = PortalsBond.create(props);
+		const a = fakeOverlay('a');
+		const b = fakeOverlay('b');
+		// `a` is read cold, inside the derived; `b`'s cell is created first, as PortalSurface does.
+		portals.rankOf(b, 'modal');
+		const seen: string[] = [];
+		const stop = $effect.root(() => {
+			const ranks = $derived(`${portals.rankOf(a, 'modal')}/${portals.rankOf(b, 'modal')}`);
+			$effect(() => {
+				seen.push(ranks);
+			});
+		});
+		flushSync();
+
+		const offA = portals.enrollOverlay(a, 'modal');
+		flushSync();
+		portals.enrollOverlay(b, 'modal');
+		flushSync();
+		offA();
+		flushSync();
+
+		expect(seen).toEqual(['0/0', '1/0', '1/2', '0/1']);
+		stop();
 	});
 
 	it('ranks the same band independently in each target portal', () => {

@@ -1,0 +1,17 @@
+{
+	"$comment": "Read by the ixir() Vite plugin's `fuse` optimization. The unit is one NODE: Root, Header, Body and Indicator fuse into one component; a nested <Tree.Root> is its own unit, rendered from the call site inside the body. `bind:open` is not fused (the shipped root owns the $bindable); the Indicator dispatches through its recipe's leaf ({ el, leaf, args }); the Body is lazy ({ el, live }): its children render from the node's first open on.",
+	"family": "tree",
+	"recipes": "./recipes.svelte",
+	"parts": {
+		"tree-root.svelte": {
+			"recipe": "treeRoot",
+			"tag": "div",
+			"root": true,
+			"input": ["open", "disabled", "presets", "onopenchange"],
+			"once": ["factory"]
+		},
+		"tree-header.svelte": { "recipe": "treeHeader", "tag": "div" },
+		"tree-body.svelte": { "recipe": "treeBody", "tag": "div", "lazy": true },
+		"tree-indicator.svelte": { "recipe": "treeIndicator", "tag": "div", "dispatch": true }
+	}
+}

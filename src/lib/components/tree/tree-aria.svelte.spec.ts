@@ -22,13 +22,16 @@ describe('Tree ARIA structure', () => {
 		const trees = container.querySelectorAll('[role="tree"]');
 		expect(trees).toHaveLength(1);
 		expect(trees[0]!.getAttribute('aria-labelledby')).toBe(item('root').id);
-		// root, a, a1, b, b1 — every node but the outermost.
-		expect(container.querySelectorAll('[role="none"]')).toHaveLength(4);
+		// a, b, b1 — every node but the outermost; `a1` waits for `a`'s first open.
+		expect(container.querySelectorAll('[role="none"]')).toHaveLength(3);
 		unmount();
 	});
 
-	it('gives each treeitem its nesting level and owns its group', () => {
+	it('gives each treeitem its nesting level and owns its group', async () => {
 		const { item, unmount } = setup();
+		// `a` is closed, so its subtree is not built yet: open it once.
+		item('a').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		await tick();
 		expect(item('root').getAttribute('aria-level')).toBe('1');
 		expect(item('a').getAttribute('aria-level')).toBe('2');
 		expect(item('b').getAttribute('aria-level')).toBe('2');
@@ -65,6 +68,23 @@ describe('Tree ARIA structure', () => {
 		expect(document.activeElement).toBe(item('a'));
 		await key('ArrowRight');
 		expect(item('a').getAttribute('aria-expanded')).toBe('false');
+		unmount();
+	});
+
+	it("builds a closed node's subtree on its first open, then keeps it", async () => {
+		const { item, unmount } = setup();
+		const toggle = async () => {
+			item('a').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+			await tick();
+		};
+		expect(item('a1')).toBeUndefined();
+		// Expandable though its subtree is deferred: ArrowRight still opens it.
+		item('a').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+		await tick();
+		expect(item('a1')).toBeDefined();
+		await toggle();
+		expect(item('a').getAttribute('aria-expanded')).toBe('false');
+		expect(item('a1')).toBeDefined();
 		unmount();
 	});
 

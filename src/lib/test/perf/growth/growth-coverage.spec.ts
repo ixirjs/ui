@@ -20,7 +20,7 @@ const COMPONENTS = join(process.cwd(), 'src/lib/components');
 // just facts derived from it — so the reactive spelling counts as ownership too.
 // Second child collections (tabs' panels, stepper's contents) and radio's `Set` count as well.
 const OWNS_COLLECTION =
-	/\bthis\.collection<|(?:readonly|const) items = new (Svelte)?(?:Map|Set)<|#contents = new SvelteMap<|stepContents = new SvelteMap<|new Collection</;
+	/\bthis\.collection<|(?:readonly|const) (?:items|#members) = new (Svelte)?(?:Map|Set)<|#order = \$state\.raw<[^\n]+\[\]>|#contents = new SvelteMap<|stepContents = new SvelteMap<|new Collection</;
 
 function familiesOwningACollection(): string[] {
 	const owners = new Set<string>();
@@ -52,6 +52,12 @@ function* walk(dir: string): Generator<string> {
 }
 
 describe('growth benchmark coverage', () => {
+	it('recognizes indexed and array-backed Stack ownership', () => {
+		expect(OWNS_COLLECTION.test('readonly #members = new Map<string, Item>();')).toBe(true);
+		expect(OWNS_COLLECTION.test('#order = $state.raw<{ id: string; index: number }[]>([]);')).toBe(
+			true
+		);
+	});
 	it('has a fixture for every family whose Bond owns a child collection', () => {
 		const covered = new Set(FIXTURES.map((fixture) => fixture.name));
 		// `form` fields register through the same `Collection`, but a form is composed per field

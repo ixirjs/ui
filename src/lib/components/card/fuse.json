@@ -1,0 +1,22 @@
+{
+	"$comment": "Read by the ixir() Vite plugin's `fuse` optimization: which component files are Card parts, which recipe (recipes.ts) builds each, and the element it renders. A root recipe is (id, input, rest) => { bond, el }, its `input` keys read live through thunks and its `once` keys read at init; a leaf recipe is (rest, bond) => el. fuse-manifest.spec.ts keeps this in step with the parts.",
+	"family": "card",
+	"recipes": "./recipes",
+	"imports": ["./card.css"],
+	"parts": {
+		"card-root.svelte": {
+			"recipe": "cardRoot",
+			"tag": "div",
+			"root": true,
+			"input": ["disabled", "clickable", "onclick", "onkeydown"],
+			"once": ["factory"]
+		},
+		"card-header.svelte": { "recipe": "cardHeader", "tag": "div" },
+		"card-title.svelte": { "recipe": "cardTitle", "tag": "h3" },
+		"card-subtitle.svelte": { "recipe": "cardSubtitle", "tag": "p" },
+		"card-description.svelte": { "recipe": "cardDescription", "tag": "p" },
+		"card-body.svelte": { "recipe": "cardBody", "tag": "div" },
+		"card-media.svelte": { "recipe": "cardMedia", "tag": "div" },
+		"card-footer.svelte": { "recipe": "cardFooter", "tag": "div" }
+	}
+}

@@ -1,0 +1,18 @@
+{
+	"$comment": "Read by the ixir() Vite plugin's `fuse` optimization. The fusion unit is the ROW (rows sit inside the consumer's {#each}); Root, Body, Header and Column stay components. `ordered`: cells claim column ordinals and the initial tab stop in init order, so fusion refuses a row where a snippet that could initialize a part precedes a fused cell; `inert` components only read context and may sit anywhere.",
+	"family": "datagrid",
+	"recipes": "./recipes.svelte",
+	"imports": ["./row/datagrid-row.css"],
+	"ordered": true,
+	"inert": ["datagrid-checkbox.svelte"],
+	"parts": {
+		"row/datagrid-row.svelte": {
+			"recipe": "datagridRow",
+			"tag": "div",
+			"root": true,
+			"input": ["value", "data", "rows"],
+			"once": ["factory"]
+		},
+		"cell/datagrid-cell.svelte": { "recipe": "datagridCell", "tag": "div" }
+	}
+}

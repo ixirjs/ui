@@ -1,5 +1,6 @@
 import { svelte, vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
+import { ixir } from '../src/lib/vite/index';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,6 +20,16 @@ const lib = path.join(root, 'src/lib');
 export default defineConfig({
 	root,
 	plugins: [
+		// Opt-in call-site optimizations: `BENCH_IXIR=static` or `BENCH_IXIR=fuse`. The shadcn
+		// fixtures are excluded so the opponent is measured as shipped.
+		...(process.env.BENCH_IXIR
+			? [
+					ixir({
+						staticParts: { exclude: /shadcn-/ },
+						fuse: process.env.BENCH_IXIR === 'fuse'
+					})
+				]
+			: []),
 		svelte({ preprocess: [vitePreprocess()] }),
 		...(process.env.BENCH_STYLED ? [tailwindcss()] : [])
 	],
