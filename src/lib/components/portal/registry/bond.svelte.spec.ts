@@ -102,6 +102,21 @@ describe('PortalsBond overlay stack', () => {
 		expect(portals.rankOf(b, 'positioned')).toBe(1);
 	});
 
+	it('re-ranks a band when an overlay that stays enrolled leaves it', () => {
+		const props = $state({ id: 'root' });
+		const portals = PortalsBond.create(props);
+		const a = fakeOverlay('a');
+		const b = fakeOverlay('b');
+
+		portals.enrollOverlay(a);
+		const leave = portals.enrollOverlay(a, 'modal');
+		portals.enrollOverlay(b, 'modal');
+		leave();
+
+		expect(portals.rankOf(a, 'modal')).toBe(0);
+		expect(portals.rankOf(b, 'modal')).toBe(1);
+	});
+
 	it('keeps a derived rank live, whether or not its cell existed before the read', () => {
 		const props = $state({ id: 'root' });
 		const portals = PortalsBond.create(props);

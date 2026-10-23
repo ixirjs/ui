@@ -16,4 +16,19 @@ describe('Dialog.Content', () => {
 		expect(inside()).not.toBeNull();
 		screen.unmount();
 	});
+
+	it("builds an eager dialog's content at mount, while closed", async () => {
+		const screen = render(Fixture, { eager: true });
+		await expect.poll(inside).not.toBeNull();
+		screen.unmount();
+	});
+
+	it('keeps the id it announced at mount when the id changes before the first open', async () => {
+		const screen = render(Fixture, { dialogId: 'first' });
+		await screen.rerender({ dialogId: 'second' });
+		await screen.rerender({ dialog: true });
+		await expect.poll(inside).not.toBeNull();
+		expect(document.getElementById('first')?.contains(inside())).toBe(true);
+		screen.unmount();
+	});
 });

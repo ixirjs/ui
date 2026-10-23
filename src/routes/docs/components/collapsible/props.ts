@@ -49,6 +49,15 @@ export const collapsibleRootProps: PropDefinition[] = [
 
 export const collapsibleHeaderProps: PropDefinition[] = [renderPropsRow];
 
-export const collapsibleBodyProps: PropDefinition[] = [renderPropsRow];
+export const collapsibleBodyProps: PropDefinition[] = [
+	{
+		name: 'eager',
+		type: 'boolean',
+		default: 'undefined',
+		description:
+			'Builds the content at mount even while closed — for a `bind:this`, a mount-time read, or server-rendered content. By default it is built on its first open, then kept. Read once.'
+	},
+	renderPropsRow
+];
 
 export const collapsibleIndicatorProps: PropDefinition[] = [renderPropsRow];

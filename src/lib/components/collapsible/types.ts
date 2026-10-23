@@ -58,7 +58,13 @@ export type CollapsibleHeaderProps = RenderProps<'div', Base, CollapsibleChildre
 	CollapsibleHeaderExtendProps;
 
 export type CollapsibleBodyProps = RenderProps<'div', Base, CollapsibleChildren> &
-	CollapsibleBodyExtendProps;
+	CollapsibleBodyExtendProps & {
+		/**
+		 * Builds the content at mount even while closed — for a `bind:this`, a mount-time read, or
+		 * server-rendered content. By default it is built on its first open, then kept. Read once.
+		 */
+		eager?: boolean;
+	};
 
 export type CollapsibleIndicatorProps = RenderProps<'div', Base, CollapsibleChildren> &
 	CollapsibleIndicatorExtendProps;

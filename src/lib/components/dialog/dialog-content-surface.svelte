@@ -1,6 +1,5 @@
 <script lang="ts" generics="E extends HtmlElementTagName = 'div', B extends Base = Base">
 	import { untrack } from 'svelte';
-	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import { layerOver } from '$ixirjs/ui/components/internal/preset-layer';
 	import type { PresetModuleName } from '$ixirjs/ui/preset';
 	import type { Base, BasePropsOf, HtmlElementTagName } from '$ixirjs/ui/authoring';
@@ -16,13 +15,13 @@
 		presetLayer = undefined,
 		children = undefined,
 		late = false,
+		contentId,
 		...restProps
-	}: DialogContentProps<E, B> & BasePropsOf<B> & { late?: boolean } = $props();
+	}: DialogContentProps<E, B> & BasePropsOf<B> & { late?: boolean; contentId: string } = $props();
 
 	const bond = DialogContext.getOrThrow('<Dialog.Content /> must be used within a <Dialog.Root />');
-	// Announced by the gate (`dialog-content.svelte`), which computes the same id.
-	const id =
-		untrack(() => restProps.id as string | undefined) ?? Kernel.id(bond.id, `${bond.name}-content`);
+	// The id the gate (`dialog-content.svelte`) announced, so a later `id` change cannot split them.
+	const id = untrack(() => contentId);
 
 	const defaults = {
 		// Read once: the gate decides it at its own init.

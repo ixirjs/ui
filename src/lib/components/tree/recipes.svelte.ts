@@ -191,9 +191,10 @@ export function treeHeader(rest: Props, bond = treeBond('Header')) {
 
 /**
  * The body IS its group `<div>`: a literal part. Its element always renders (the header names it);
- * a node closed at mount renders its children once `live()` holds, from its first open on.
+ * a node closed at mount renders its children once `live()` holds, from its first open on, unless
+ * the shipped part passes `eager` (fusion refuses a body that sets it).
  */
-export function treeBody(rest: Props, bond = treeBond('Body')) {
+export function treeBody(rest: Props, bond = treeBond('Body'), eager = false) {
 	// The group's id, written here so the header can name it in `aria-controls`.
 	const id = Kernel.id(bond.id, 'tree-body');
 	bond.bodyId = id;
@@ -225,7 +226,8 @@ export function treeBody(rest: Props, bond = treeBond('Body')) {
 	// A node open at mount needs no gate, and gets none (`live` undefined): its children render
 	// through a direct call. A gate there cost an open node 37% — Bond state read from a block
 	// re-runs it as children register (perf-vs-shadcn-2026-08.md §15) — and 17% as a constant.
-	if (openAtMount) return { el, live: undefined };
+	// An `eager` body is built at mount, open or not, so it needs none either.
+	if (openAtMount || eager) return { el, live: undefined };
 	let opened = false;
 	const live = $derived((opened ||= bond.isOpen));
 	return { el, live: (): boolean => live };

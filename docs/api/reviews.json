@@ -741,9 +741,13 @@
 	{
 		"key": "declarations:dist/components/collapsible/types.d.ts",
 		"before": "fbe8a4fe5b88609ef3cde23ec5fe96969e37d9e464aa5f2c0a0affb57c7e06b9",
-		"after": "b6238b25648fa5d344bc9a102993cd9d6b885a1cd33714f184b5dd3880163cc8",
-		"reason": "Additive: new CollapsiblePresets interface and optional presets root prop (per-part layers, family layer then consumer presetLayer). Today: unchanged when omitted. Tomorrow: new slots stay optional.",
-		"checks": ["src/lib/components/collapsible/collapsible-presets.svelte.spec.ts"]
+		"after": "495c9c041c07cf7c0456b760c622dd661ae442bd86bd98b7f777de427968a0d9",
+		"reason": "Additive: new CollapsiblePresets interface and optional presets root prop (per-part layers, family layer then consumer presetLayer). Today: unchanged when omitted. Tomorrow: new slots stay optional. Also: Additive: optional eager prop (read once at init) builds the content at mount while closed, restoring the pre-deferral timing; default unchanged from the approved first-open deferral. Today: omitted means first open. Tomorrow: an unmount-on-close mode is a separate prop. See deferred-content-review.md.",
+		"checks": [
+			"src/lib/components/collapsible/collapsible-presets.svelte.spec.ts",
+			"docs/api/deferred-content-review.md",
+			"src/lib/components/collapsible/collapsible-motion.svelte.spec.ts"
+		]
 	},
 	{
 		"key": "declarations:dist/components/combobox/combobox-root.svelte.d.ts",
@@ -1377,5 +1381,35 @@
 		"after": "0fcca25fea5535bbe995e7ad6d9a8dd846e99ae3541d3239b8d02be13f600063",
 		"reason": "Surface of ./vite: ixir plus its option/note types. The transform stays internal. Today/tomorrow in vite-plugin-review.md.",
 		"checks": ["docs/api/vite-plugin-review.md", "src/lib/vite/ixir.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/dialog/types.d.ts",
+		"before": "b05771d39af6c41a8ac3d9e2d0d3abe2576df9fb25ebfc34c229a675f15d3f3d",
+		"after": "eb1eba5565c8fadf109d568dbdf49d96535ee4a7f38cf62c3dcf071f59c77d18",
+		"reason": "Additive: optional eager prop (read once at init) builds the content at mount while closed, restoring the pre-deferral timing; default unchanged from the approved first-open deferral. Today: omitted means first open. Tomorrow: an unmount-on-close mode is a separate prop. See deferred-content-review.md.",
+		"checks": [
+			"docs/api/deferred-content-review.md",
+			"src/lib/components/dialog/dialog-deferred.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/drawer/types.d.ts",
+		"before": "abd1f3e05542ce9a9c35bda7314ee638a54fafe9081e2e08bf3b7264c91f3c58",
+		"after": "44127a53a8f67c18005541a304d21b9746f3894125e63a509c0a486732453482",
+		"reason": "Additive: optional eager prop (read once at init) builds the content at mount while closed, restoring the pre-deferral timing; default unchanged from the approved first-open deferral. Today: omitted means first open. Tomorrow: an unmount-on-close mode is a separate prop. See deferred-content-review.md.",
+		"checks": [
+			"docs/api/deferred-content-review.md",
+			"src/lib/components/drawer/drawer-deferred.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/tree/types.d.ts",
+		"before": "b09fa6c94a6a2bbb7ca2996d875c8a9380225a0e8e4cba71d9ee1eac65c68c32",
+		"after": "3e82c3cb9b26ae3d6023668086c05fa17a8ef636b918d7258b16cb668f83a964",
+		"reason": "Additive: optional eager prop (read once at init) builds the content at mount while closed, restoring the pre-deferral timing; default unchanged from the approved first-open deferral. Today: omitted means first open. Tomorrow: an unmount-on-close mode is a separate prop. See deferred-content-review.md.",
+		"checks": [
+			"docs/api/deferred-content-review.md",
+			"src/lib/components/tree/tree-motion.svelte.spec.ts"
+		]
 	}
 ]

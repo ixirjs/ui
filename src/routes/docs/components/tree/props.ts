@@ -77,6 +77,13 @@ export const treeBodyProps: PropDefinition[] = [
 		description: 'Disables the control: it stops responding and is removed from the tab order.'
 	},
 	{
+		name: 'eager',
+		type: 'boolean',
+		default: 'undefined',
+		description:
+			"Builds the child nodes at mount even while closed — for a `bind:this`, `bond.items`, or server-rendered content. By default they are built on the node's first open, then kept. Read once. Not fused: a body that sets it renders through the shipped part."
+	},
+	{
 		name: 'open',
 		type: 'boolean',
 		default: 'undefined',

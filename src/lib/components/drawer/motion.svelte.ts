@@ -79,7 +79,6 @@ export function animateDrawerContent(params: AnimateDrawerContentParams = {}) {
 					}
 				}
 			);
-			animated = true;
 		} else {
 			const resolvedEase = ease ?? (isOpen ? easeOpen : easeClose);
 
@@ -103,6 +102,9 @@ export function animateDrawerContent(params: AnimateDrawerContentParams = {}) {
 				}
 			});
 		}
+		// Either branch settles the panel: a run that first finds it open (a drawer mounted open, or
+		// content built on its first open) must still animate the close that follows.
+		animated = true;
 
 		return () => {
 			controller?.stop();

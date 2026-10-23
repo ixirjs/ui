@@ -161,6 +161,8 @@ export class PortalsBond {
 
 		if (entry.refs > 0) {
 			this.#overlayStack.set(overlay, entry);
+			// Still enrolled, but a band registration may have gone: the band's ranks move.
+			if (band !== undefined) this.#rerank();
 			return;
 		}
 

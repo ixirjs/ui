@@ -54,7 +54,13 @@ export interface DialogProps<
 export interface DialogContentProps<
 	E extends keyof HTMLElementTagNameMap = 'div',
 	B extends Base = Base
-> extends RenderProps<E, B, DialogChildren> {}
+> extends RenderProps<E, B, DialogChildren> {
+	/**
+	 * Builds the content at mount even while closed — for a `bind:this` or a mount-time read. By
+	 * default it is built on its first open, then kept. Read once.
+	 */
+	eager?: boolean;
+}
 
 // Every layout part below IS its element — a literal `<div>`/`<h3>`/`<p>` spreading the part's
 // attributes — so none takes `as`, `base` or motion. See `PlainPartProps`.

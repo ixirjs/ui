@@ -23,6 +23,12 @@ describe('Tree node motion', () => {
 		expect(body.style.opacity).toBe('0');
 	});
 
+	it("builds an eager body's content at mount, while closed", async () => {
+		const screen = render(Probe, { open: false, eager: true });
+		const body = screen.container.querySelector('[data-testid="body"]') as HTMLElement;
+		expect(body.textContent).toBe('Body');
+	});
+
 	it('re-runs the body motion when the node expands', async () => {
 		const screen = render(Probe, { open: false });
 		const { body } = parts(screen);

@@ -19,6 +19,12 @@ describe('Collapsible body motion', () => {
 		expect(body.textContent).toBe('Body');
 	});
 
+	it("builds an eager body's content at mount, while closed", async () => {
+		const screen = render(Probe, { open: false, eager: true });
+		const body = screen.container.querySelector('[data-testid="body"]') as HTMLElement;
+		expect(body.textContent).toBe('Body');
+	});
+
 	it('applies the closed initial state at mount', async () => {
 		const screen = render(Probe, { open: false });
 		const body = screen.container.querySelector('[data-testid="body"]') as HTMLElement;

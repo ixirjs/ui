@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { createAttachmentKey } from 'svelte/attachments';
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import { CollapsibleContext } from './bond.svelte';
 	import { attachCollapsibleBodyMotion } from './motion.svelte';
 	import type { CollapsibleBodyProps } from './types';
 
-	let { children = undefined, ...restProps }: CollapsibleBodyProps = $props();
+	let { children = undefined, eager = false, ...restProps }: CollapsibleBodyProps = $props();
 	const bond = CollapsibleContext.getOrThrow(
 		'<Collapsible.Body /> must be used within a <Collapsible.Root />'
 	);
@@ -32,7 +33,8 @@
 
 	// The element always renders (the header names it); its content is built on first open, then
 	// kept. Same rule as `Popover.Content`: a closed collapsible paid for content never shown.
-	let opened = false;
+	// `eager` builds it at mount, for server-rendered content or a read before it opens.
+	let opened = untrack(() => eager);
 	const live = $derived((opened ||= bond.isOpen));
 </script>
 

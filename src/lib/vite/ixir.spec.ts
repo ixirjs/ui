@@ -280,6 +280,18 @@ describe('fuse', () => {
 			expect(out.modules.size).toBe(1);
 		});
 	});
+
+	it("keeps a scoped importer's elements at the call site, where its CSS reaches them", async () => {
+		const src =
+			component(importCard, '<Card.Root><p class="special">hello</p></Card.Root>') +
+			'\n<style>\n\t.special { color: red; }\n</style>\n';
+		const out = await run(src, FUSE);
+		const [module] = [...out.modules.values()];
+		expect(module).toBeDefined();
+		expect(module).not.toContain('special');
+		const { warnings } = compile(out.code, { filename: 'App.svelte' });
+		expect(warnings.map((w) => w.code)).not.toContain('css_unused_selector');
+	});
 });
 
 describe('fuse: AccordionItem, a unit of dispatching parts', () => {
@@ -309,6 +321,29 @@ describe('fuse: AccordionItem, a unit of dispatching parts', () => {
 		expect(out.modules.size).toBe(0);
 		expect(out.notes).toContainEqual(
 			expect.objectContaining({ reason: expect.stringContaining('renders conditionally') })
+		);
+	});
+});
+
+describe('fuse: Tree, a node whose body is lazy', () => {
+	const importTree = `import { Tree } from '$ixirjs/ui/components/tree';`;
+	it.each([
+		['a literal open root inlines', '<Tree.Root open>', false],
+		['any other root keeps it in a call-site snippet', '<Tree.Root open={o}>', true]
+	])("a lazy body's call-site expression: %s", async (_, open, wrapped) => {
+		const body = `${open}<Tree.Header>h</Tree.Header><Tree.Body>{n}</Tree.Body></Tree.Root>`;
+		const out = await run(component(importTree, body), FUSE);
+		const [module] = [...out.modules.values()];
+		expect(module).toBeDefined();
+		expect(module!.includes('p.ixirSnippet')).toBe(wrapped);
+	});
+
+	it('refuses an eager tree body, which only the shipped part reads', async () => {
+		const body = `<Tree.Root><Tree.Header>h</Tree.Header><Tree.Body eager>b</Tree.Body></Tree.Root>`;
+		const out = await run(component(importTree, body), FUSE);
+		expect(out.modules.size).toBe(0);
+		expect(out.notes).toContainEqual(
+			expect.objectContaining({ reason: expect.stringContaining('sets `eager`') })
 		);
 	});
 });
@@ -491,6 +526,24 @@ describe('fuse, end to end through Vite', () => {
 			// A closed root's subtree is deferred to its first open, so only the open case has one.
 			if ('open' in props) expect(fused).not.toMatch(/Node a/);
 			else expect(normalise(fused)).toMatch(/<span [^>]*>›<\/span>/);
+		},
+		60_000
+	);
+
+	it.each([
+		['closed, before its data exists', {}],
+		['open', { open: true, detail: { name: 'Ada' } }]
+	])(
+		'evaluates a fused tree body only once it renders: %s',
+		async (_, props) => {
+			const fixture = 'test/vite-plugin/fuse-tree-deferred.test.svelte';
+			const notes: IxirNote[] = [];
+			const plain = await renderWith({ staticParts: false }, fixture, props);
+			const fused = await renderWith({ fuse: true, debug: (n) => notes.push(n) }, fixture, props);
+			expect(notes.some((n) => n.optimization === 'fuse' && n.applied)).toBe(true);
+			const ownless = (html: string) =>
+				normalise(html).replace(/ aria-owns="[^"]*" aria-controls="[^"]*"/g, '');
+			expect(ownless(fused)).toBe(ownless(plain));
 		},
 		60_000
 	);

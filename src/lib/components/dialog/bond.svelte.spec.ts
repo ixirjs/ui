@@ -99,6 +99,22 @@ describe('Dialog modal behaviour (rendered)', () => {
 		unmount();
 	});
 
+	it('traps Tab inside content built on its first open', async () => {
+		const { rerender, unmount } = render(ModalFixture, { open: false });
+		await settle();
+		await rerender({ open: true });
+		await settle();
+		const inside = document.querySelector<HTMLElement>('[data-testid="inside"]')!;
+		expect(document.activeElement).toBe(inside);
+
+		// The only tabbable inside is both first and last: Tab wraps to it instead of leaving.
+		const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+		inside.dispatchEvent(tab);
+		expect(tab.defaultPrevented).toBe(true);
+		expect(document.activeElement).toBe(inside);
+		unmount();
+	});
+
 	it('projects modal ARIA and inert by default, and neither when non-modal', async () => {
 		const { rerender, unmount } = render(ModalFixture, { open: false });
 		await settle();

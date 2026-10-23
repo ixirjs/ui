@@ -74,7 +74,16 @@ export const slideoverRootProps: PropDefinition[] = [
 	renderPropsRow
 ];
 
-export const slideoverContentProps: PropDefinition[] = [renderPropsRow];
+export const slideoverContentProps: PropDefinition[] = [
+	{
+		name: 'eager',
+		type: 'boolean',
+		default: 'undefined',
+		description:
+			'Builds the content at mount even while closed — for a `bind:this` or a mount-time read. By default it is built on its first open, then kept. Read once.'
+	},
+	renderPropsRow
+];
 
 export const slideoverHeaderProps: PropDefinition[] = [renderPropsRow];
 

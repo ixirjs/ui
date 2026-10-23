@@ -8,5 +8,6 @@
 	"factory-contract.type-test.ts": "28137dafb0e5c2f12b138ece12a945ba67cb843fee7b1fb32e6460682ab7bade",
 	"factory.test.svelte": "f7fed1b24b5030aa41ba54ae168a14221090a65fba3ac202128b38d0f560d908",
 	"input-commands.test.svelte": "13ae69a590b3f6da7e2fb462b63dc0eac007a7d89593fa5bc3253d5739bb1027",
-	"input-state.test.svelte": "18c89a6332714dcffdff34b2d109f8fab70ec391563162db52c233a1b18f8711"
+	"input-state.test.svelte": "18c89a6332714dcffdff34b2d109f8fab70ec391563162db52c233a1b18f8711",
+	"deferred-content.test.svelte": "e29e63fcbdbdf6709d0c9c3d5008a061c286e04d491998ce34c2424ea5890c0f"
 }

@@ -55,6 +55,8 @@ type Context = {
 	tags: Map<string, Promise<Target | { kind: 'none'; reason: string }>>;
 	/** Every file a decision read: barrels, manifests, recipes. Watched, so an edit re-transforms. */
 	deps: Set<string>;
+	/** The importer has a `<style>`: its elements carry its scope class only where it renders them. */
+	scoped: boolean;
 };
 export type TransformOptions = {
 	staticParts: boolean;
@@ -109,7 +111,8 @@ export async function transform(
 		imports: importsOf(ast),
 		shadowed,
 		tags: new Map(),
-		deps: new Set()
+		deps: new Set(),
+		scoped: !!ast.css
 	};
 	const s = new MagicString(code);
 	const notes: IxirNote[] = [];
@@ -242,6 +245,16 @@ async function fusePlan(
 	const locals: string[] = [];
 	const fallbacks = new Map<string, string>();
 	let gated = 0;
+	// `open` or `open={true}` on the root: its lazy parts render at mount.
+	const startsOpen = root.attributes.some(
+		(a: Node) =>
+			a.type === 'Attribute' &&
+			a.name === 'open' &&
+			(a.value === true ||
+				(a.value?.type === 'ExpressionTag' &&
+					a.value.expression.type === 'Literal' &&
+					a.value.expression.value === true))
+	);
 	const used = new Set<string>();
 	// An ordered family's parts claim things in init order (column ordinals, the tab stop), and
 	// every fused recipe runs before any snippet renders. So once a snippet that might initialize
@@ -253,12 +266,15 @@ async function fusePlan(
 		props.push({ key, source: code.slice(node.start, node.end) });
 		return `p.${key}`;
 	};
-	const snippet = async (node: Node) => {
-		if (manifest.ordered && !opaqueBefore && !(await inert(ctx, manifest, node))) {
-			opaqueBefore = true;
+	/** `nodes` (one, or a run of siblings) as one call-site snippet, evaluated only when rendered. */
+	const snippet = async (...nodes: Node[]) => {
+		for (const node of nodes) {
+			if (manifest.ordered && !opaqueBefore && !(await inert(ctx, manifest, node))) {
+				opaqueBefore = true;
+			}
 		}
 		const key = `ixirSnippet${snippets.length}`;
-		snippets.push({ key, source: s.slice(node.start, node.end) });
+		snippets.push({ key, source: s.slice(nodes[0].start, nodes[nodes.length - 1].end) });
 		return `{@render p.${key}()}`;
 	};
 	/** An attribute's value as a JS expression; `dynamic` when it reads a call-site expression. */
@@ -325,7 +341,13 @@ async function fusePlan(
 		if (n.type === 'Text') return code.slice(n.start, n.end);
 		if (n.type === 'Comment') return '';
 		if (n.type === 'ExpressionTag') return `{${prop(n.expression)}}`;
-		if (n.type === 'RegularElement' && n.attributes.every((a: Node) => a.type === 'Attribute')) {
+		// Inlined, an element would render from the generated component, without the importer's
+		// scope class; a call-site snippet keeps it scoped.
+		if (
+			n.type === 'RegularElement' &&
+			!ctx.scoped &&
+			n.attributes.every((a: Node) => a.type === 'Attribute')
+		) {
 			const attrs = n.attributes
 				.map((a: Node) => (a.value === true ? ` ${a.name}` : ` ${a.name}={${value(a).js}}`))
 				.join('');
@@ -359,6 +381,10 @@ async function fusePlan(
 				}
 				const tag = part.spec.tag;
 				if (part.spec.lazy) {
+					// Read once by the shipped part; a fused recipe would see it as an attribute.
+					if (n.attributes.some((a: Node) => a.name === 'eager')) {
+						throw new Abort(`<${n.name}> sets \`eager\``);
+					}
 					calls.push(`const { el: ${el}, live: ${el}$live } = ${call};`);
 					return `<${tag} {...${el}.attrs}>${await deferred(el, n.fragment.nodes, bond)}</${tag}>`;
 				}
@@ -402,8 +428,20 @@ async function fusePlan(
 			return '';
 		gated++;
 		const i = locals.push('') - 1;
-		locals[i] = `{#snippet c${i}()}${await fragment(nodes, bond)}{/snippet}`;
+		const mark = { props: props.length, snippets: snippets.length };
+		let body = await fragment(nodes, bond);
 		gated--;
+		// A call-site expression inlined here becomes a prop of the generated component, and a
+		// server render evaluates its props at the call, before the gate: a closed body would run
+		// what it does not render (and throw where unfused it would not). So such a body is kept
+		// whole in one call-site snippet, which evaluates only once rendered. A root that sets a
+		// literal `open` builds its body at mount, unfused too, and keeps the inlined body.
+		if (props.length > mark.props && !startsOpen) {
+			props.length = mark.props;
+			snippets.length = mark.snippets;
+			body = await snippet(...nodes);
+		}
+		locals[i] = `{#snippet c${i}()}${body}{/snippet}`;
 		const gate = `g${locals.length}`;
 		locals.push(`{#snippet ${gate}()}{@render (${el}$live() ? c${i} : undefined)?.()}{/snippet}`);
 		calls.push(`const ${el}$body = ${el}$live ? ${gate} : c${i};`);

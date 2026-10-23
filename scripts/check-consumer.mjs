@@ -313,6 +313,13 @@ try {
 	assert.equal(await page.getByTestId('time-contract').textContent(), '23:59');
 	await page.getByRole('spinbutton', { name: 'AM/PM' }).press('a');
 	assert.equal(await page.getByTestId('time-contract').textContent(), '11:59');
+	// Closed at mount, so hydrated without their content; the first open builds it.
+	for (const name of ['tree', 'collapsible', 'dialog']) {
+		assert.equal(await page.getByTestId(`deferred-${name}-child`).count(), 0, name);
+		await page.getByTestId(`deferred-${name}`).click();
+		await page.getByTestId(`deferred-${name}-child`).waitFor();
+	}
+	await page.keyboard.press('Escape');
 	const labelled = await page.getByTestId('card').getAttribute('aria-labelledby');
 	assert.ok(labelled);
 	assert.equal(await page.locator(`[id="${labelled}"]`).textContent(), 'Stable title');

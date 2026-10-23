@@ -67,7 +67,16 @@ export const dialogProps: PropDefinition[] = [
 	renderPropsRow
 ];
 
-export const dialogContentProps: PropDefinition[] = [renderPropsRow];
+export const dialogContentProps: PropDefinition[] = [
+	{
+		name: 'eager',
+		type: 'boolean',
+		default: 'undefined',
+		description:
+			'Builds the content at mount even while closed — for a `bind:this` or a mount-time read. By default it is built on its first open, then kept. Read once.'
+	},
+	renderPropsRow
+];
 
 export const dialogHeaderProps: PropDefinition[] = [renderPropsRow];
 

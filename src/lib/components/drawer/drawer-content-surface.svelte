@@ -15,16 +15,17 @@
 		motion = undefined,
 		children = undefined,
 		late = false,
+		contentId,
 		...restProps
 	}: SlideoverContentProps<E, B> & {
 		side?: DrawerSide;
 		late?: boolean;
+		contentId: string;
 	} & BasePropsOf<B> = $props();
 
 	const bond = DrawerContext.getOrThrow('<Drawer.Content /> must be used within a <Drawer.Root />');
-	// Announced by the gate (`drawer-content.svelte`), which computes the same id.
-	const id =
-		untrack(() => restProps.id as string | undefined) ?? Kernel.id(bond.id, 'drawer-content');
+	// The id the gate (`drawer-content.svelte`) announced, so a later `id` change cannot split them.
+	const id = untrack(() => contentId);
 
 	// A late surface mounts on its first open, so mount runs `animate` (the slide in), not `initial`.
 	// Read once: the gate decides it at its own init.

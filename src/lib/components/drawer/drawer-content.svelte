@@ -7,7 +7,10 @@
 	import { type DrawerSide } from './motion.svelte';
 	import Surface from './drawer-content-surface.svelte';
 
-	const props: SlideoverContentProps<E, B> & { side?: DrawerSide } & BasePropsOf<B> = $props();
+	let {
+		eager = false,
+		...props
+	}: SlideoverContentProps<E, B> & { side?: DrawerSide } & BasePropsOf<B> = $props();
 
 	const bond = DrawerContext.getOrThrow('<Drawer.Content /> must be used within a <Drawer.Root />');
 
@@ -19,13 +22,14 @@
 	// The panel is built on first open, then kept, so it closes exactly as before: a closed drawer
 	// paid ~84% of its mount for content never shown. Same rule as `Popover.Content`. Closed at init
 	// means the surface mounts on an open, and its first motion run is that opening.
-	const late = !untrack(() => bond.isOpen);
-	let opened = false;
+	// `eager` builds it at mount instead, for a consumer that reaches into it before it opens.
+	let opened = untrack(() => eager);
+	const late = !opened && !untrack(() => bond.isOpen);
 	const live = $derived((opened ||= bond.isOpen));
 </script>
 
 {@render (live ? surface : undefined)?.()}
 
 {#snippet surface()}
-	<Surface {...props} {late} />
+	<Surface {...props} contentId={id} {late} />
 {/snippet}
