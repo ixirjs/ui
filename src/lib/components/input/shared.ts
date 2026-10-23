@@ -42,14 +42,62 @@ export function useControl(options: ControlOptions) {
 		// A consumer-supplied `id` (Field.Control passes its own `field-control-*`) wins over
 		// `bond.controlId` in restProps merge order — which is why nothing keys a lookup on the
 		// bond id; `bond.date` is told the parsed date via `setDate` instead.
-		attrs: () => (bond ? { id: bond.controlId } : {})
+		// A bare control (no Bond) takes no own-attrs thunk: it would cost a derived returning `{}`.
+		...(bond && { attrs: () => ({ id: bond.controlId }) })
 	});
 
-	function context<Details extends object = Record<never, never>, E extends Event = Event>(
+	return new Control(bond, el);
+}
+
+/**
+ * What a control holds of the seam. A class, not an object literal: the literal allocated a dozen
+ * closures and an accessor object per control (V8's slow path), and its methods only ever read
+ * these two fields.
+ */
+class Control {
+	readonly #bond: InputBond | undefined;
+	readonly #el: { readonly attrs: Record<string, unknown> };
+
+	constructor(bond: InputBond | undefined, el: { readonly attrs: Record<string, unknown> }) {
+		this.#bond = bond;
+		this.#el = el;
+	}
+
+	// `class` and the rest travel apart: a plain-field control hands its base class to the seam
+	// via `base`, while the overlay/pin controls whose class depends on focus/composition state
+	// still fold it at the tag, and the file control's hidden input keeps a literal `sr-only`.
+	get attrs() {
+		const { class: _class, ...attrs } = this.#el.attrs;
+		return attrs;
+	}
+	get class(): string {
+		return this.#el.attrs.class as string;
+	}
+	/** The resolved spread, `class` included, for a control that renders it whole. */
+	get resolved(): Record<string, unknown> {
+		return this.#el.attrs;
+	}
+	get isComposed() {
+		return this.#bond !== undefined;
+	}
+	setValue(value: InputStateProps['value']) {
+		this.#bond?.setValue(value);
+	}
+	setFiles(files: File[]) {
+		this.#bond?.setFiles(files);
+	}
+	setChecked(checked: boolean) {
+		this.#bond?.setChecked(checked);
+	}
+	setDate(date: Date | undefined) {
+		this.#bond?.declareDate(date);
+	}
+	context<Details extends object = Record<never, never>, E extends Event = Event>(
 		event?: E,
 		reason?: InputChangeReason,
 		details?: Details
 	): StateChangeContext<InputBond, E> & Details {
+		const bond = this.#bond;
 		return {
 			...(event ? { event } : {}),
 			...(bond ? { bond } : {}),
@@ -57,68 +105,39 @@ export function useControl(options: ControlOptions) {
 			...(details ?? ({} as Details))
 		};
 	}
+	/**
+	 * The plain-field input handler: consumer hook first, then the bindable write, the bond
+	 * write, and the semantic callback. Controls whose value is not the element's own text
+	 * (number, currency, phone's mask mode) write their own.
+	 */
+	handleInput(
+		oninput: ((event: Event) => void) | undefined,
+		onvaluechange:
+			| ((value: string, context: StateChangeContext<InputBond, Event>) => void)
+			| undefined,
+		onvalue: (value: string) => void
+	) {
+		return (event: Event) => {
+			oninput?.(event);
+			if (event.defaultPrevented) return;
 
-	return {
-		// `class` and the rest travel apart: a plain-field control hands its base class to the seam
-		// via `base`, while the overlay/pin controls whose class depends on focus/composition state
-		// still fold it at the tag, and the file control's hidden input keeps a literal `sr-only`.
-		get attrs() {
-			const { class: _class, ...attrs } = el.attrs;
-			return attrs;
-		},
-		get class(): string {
-			return el.attrs.class as string;
-		},
-		get isComposed() {
-			return bond !== undefined;
-		},
-		setValue(value: InputStateProps['value']) {
-			bond?.setValue(value);
-		},
-		setFiles(files: File[]) {
-			bond?.setFiles(files);
-		},
-		setChecked(checked: boolean) {
-			bond?.setChecked(checked);
-		},
-		setDate(date: Date | undefined) {
-			bond?.declareDate(date);
-		},
-		context,
-		/**
-		 * The plain-field input handler: consumer hook first, then the bindable write, the bond
-		 * write, and the semantic callback. Controls whose value is not the element's own text
-		 * (number, currency, phone's mask mode) write their own.
-		 */
-		handleInput(
-			oninput: ((event: Event) => void) | undefined,
-			onvaluechange:
-				| ((value: string, context: StateChangeContext<InputBond, Event>) => void)
-				| undefined,
-			onvalue: (value: string) => void
-		) {
-			return (event: Event) => {
-				oninput?.(event);
-				if (event.defaultPrevented) return;
-
-				const next = (event.currentTarget as HTMLInputElement).value;
-				onvalue(next);
-				bond?.setValue(next);
-				onvaluechange?.(next, context(event, 'input'));
-			};
-		},
-		notify<Value, Details extends object = Record<never, never>, E extends Event = Event>(
-			callback:
-				| ((value: Value, context: StateChangeContext<InputBond, E> & Details) => void)
-				| undefined,
-			value: Value,
-			event?: E,
-			reason?: InputChangeReason,
-			details?: Details
-		) {
-			callback?.(value, context(event, reason, details));
-		}
-	};
+			const next = (event.currentTarget as HTMLInputElement).value;
+			onvalue(next);
+			this.#bond?.setValue(next);
+			onvaluechange?.(next, this.context(event, 'input'));
+		};
+	}
+	notify<Value, Details extends object = Record<never, never>, E extends Event = Event>(
+		callback:
+			| ((value: Value, context: StateChangeContext<InputBond, E> & Details) => void)
+			| undefined,
+		value: Value,
+		event?: E,
+		reason?: InputChangeReason,
+		details?: Details
+	) {
+		callback?.(value, this.context(event, reason, details));
+	}
 }
 
 export type InputControlHandle = ReturnType<typeof useControl>;

@@ -46,45 +46,82 @@ export type InputRootInput = {
 };
 
 /**
+ * The Bond's props. A class, not an accessor literal: the literal allocated nine closures and a
+ * slow-path object per field. Each value follows the caller's until written, as an unbound prop
+ * does; the shipped root also writes its `$bindable`.
+ */
+class RootProps implements InputStateProps {
+	readonly #id: string;
+	readonly #input: InputRootInput;
+	#value: InputStateProps['value'];
+	#checked: boolean | undefined;
+	#files: InputStateProps['files'];
+
+	constructor(id: string, input: InputRootInput) {
+		this.#id = id;
+		this.#input = input;
+		this.#value = $derived(input.value() as InputStateProps['value']);
+		this.#checked = $derived(input.checked());
+		this.#files = $derived((input.files() ?? []) as InputStateProps['files']);
+	}
+
+	get id() {
+		return this.#id;
+	}
+	get value() {
+		return this.#value as InputStateProps['value'];
+	}
+	set value(v) {
+		this.#value = v;
+		this.#input.write?.value(v);
+	}
+	get checked() {
+		return this.#checked;
+	}
+	set checked(v) {
+		this.#checked = v;
+		this.#input.write?.checked(v);
+	}
+	get files() {
+		return this.#files as InputStateProps['files'];
+	}
+	set files(v) {
+		if (v === this.#files) return;
+		this.#files = v ?? [];
+		this.#input.write?.files(this.#files as File[]);
+	}
+	get presets() {
+		return this.#input.presets();
+	}
+}
+
+const WRITABLE = ['value', 'checked', 'files'] as const;
+
+/** `props` as own enumerable accessors; `id` and `presets` stay read-only. */
+function enumerable(props: RootProps): InputStateProps {
+	const out = {} as InputStateProps;
+	for (const key of ['id', ...WRITABLE, 'presets'] as const) {
+		Object.defineProperty(out, key, {
+			enumerable: true,
+			configurable: true,
+			get: () => props[key],
+			...((WRITABLE as readonly string[]).includes(key) && {
+				set: (v: never) => (props[key as (typeof WRITABLE)[number]] = v)
+			})
+		});
+	}
+	return out;
+}
+
+/**
  * Builds and shares the field's Bond, then the root element. `rest` carries the consumer's `class`
  * and `preset` too: the Kernel interprets both.
  */
 export function inputRoot(id: string, input: InputRootInput, rest: Props) {
-	// Props the Bond writes back: each follows the caller's value until written, as an unbound prop
-	// does; the shipped root also writes its `$bindable`.
-	let value = $derived(input.value());
-	let checked = $derived(input.checked());
-	let files = $derived(input.files() ?? []);
-	const bondProps: InputStateProps = {
-		get id() {
-			return id;
-		},
-		get value() {
-			return value as InputStateProps['value'];
-		},
-		set value(v) {
-			value = v;
-			input.write?.value(v);
-		},
-		get checked() {
-			return checked;
-		},
-		set checked(v) {
-			checked = v;
-			input.write?.checked(v);
-		},
-		get files() {
-			return files as InputStateProps['files'];
-		},
-		set files(v) {
-			if (v === files) return;
-			files = v ?? [];
-			input.write?.files(files as File[]);
-		},
-		get presets() {
-			return input.presets();
-		}
-	};
+	const own = new RootProps(id, input);
+	// A consumer `factory` gets the props as own, enumerable accessors, as it always did: a
+	// prototype getter would hide them from a spread or `Object.keys`.
+	const bondProps: InputStateProps = input.factory ? enumerable(own) : own;
 	const build = input.factory;
 	const bond = InputContext.share(build ? build(bondProps) : InputBond.create(bondProps));
 
@@ -109,7 +146,9 @@ export function inputRoot(id: string, input: InputRootInput, rest: Props) {
 		state: bond,
 		// The Bond's props select preset variants without reaching the DOM. Raw `value`/`checked`/
 		// `files`, unchanged: a theme's variants may already key on them.
-		...(selectsVariants && { variantProps: () => ({ value, checked, files }) }),
+		...(selectsVariants && {
+			variantProps: () => ({ value: own.value, checked: own.checked, files: own.files })
+		}),
 		as: input.as,
 		base: input.base,
 		layer: () => bond.props.presets?.root,
@@ -157,24 +196,27 @@ export function inputTextControl(
 		value = next;
 		bind?.[1](next);
 	};
-	const own = <T>(key: string, fallback: T) => (rest()[key] as T | undefined) ?? fallback;
+	// One `rest()` per reader: a fused call site's thunk builds a fresh object on every call.
 	const others = () => {
 		const all = rest();
 		const out: Record<string, unknown> = {};
-		for (const key in all) if (!TEXT_OWN.has(key)) out[key] = all[key];
+		// `class` stays: the Kernel merges it.
+		for (const key in all) if (key === 'class' || !TEXT_OWN.has(key)) out[key] = all[key];
 		return out;
 	};
 
 	const control = useControl({
-		preset: () => own('preset', 'input.text'),
+		preset: () => (rest().preset as string | undefined) ?? 'input.text',
 		restProps: others,
-		class: () => own('class', ''),
-		variantProps: () => ({
-			disabled: own('disabled', false),
-			readonly: own('readonly', false),
-			type: own('type', 'text')
-		}),
-		type: () => own('type', 'text'),
+		variantProps: () => {
+			const props = rest();
+			return {
+				disabled: props.disabled ?? false,
+				readonly: props.readonly ?? false,
+				type: props.type ?? 'text'
+			};
+		},
+		type: () => (rest().type as string | undefined) ?? 'text',
 		base: INPUT_FIELD_CLASS,
 		bond
 	});
@@ -189,15 +231,16 @@ export function inputTextControl(
 
 	return {
 		get attrs(): Record<string, unknown> {
+			const props = rest();
 			return {
 				value,
-				type: own('type', 'text'),
-				placeholder: own('placeholder', ''),
-				disabled: own('disabled', false),
-				readonly: own('readonly', false),
-				class: control.class,
-				...control.attrs,
-				onchange: rest().onchange,
+				type: props.type ?? 'text',
+				placeholder: props.placeholder ?? '',
+				disabled: props.disabled ?? false,
+				readonly: props.readonly ?? false,
+				// The resolved spread whole, `class` first: the order the split and rejoin wrote.
+				...control.resolved,
+				onchange: props.onchange,
 				oninput
 			};
 		}

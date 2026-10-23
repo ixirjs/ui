@@ -2,6 +2,7 @@ import { flushSync } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import Fixture from '$ixirjs/ui/test/vite-plugin/fuse-input.test.svelte';
+import FactoryFixture from '$ixirjs/ui/test/components/input/input-factory.test.svelte';
 
 type Exports = { getName(): string; setName(next: string): void; getShadow(): string };
 const exports = (screen: { component: unknown }) => screen.component as unknown as Exports;
@@ -37,6 +38,20 @@ describe('Input.TextControl bindings', () => {
 		expect(exports(screen).getShadow()).toBe('ABC');
 		flushSync();
 		expect(byId('shadow').value).toBe('ABC');
+		screen.unmount();
+	});
+});
+
+describe('Input.Root factory', () => {
+	it('hands the factory own, enumerable props that stay live and writable', () => {
+		const screen = render(FactoryFixture);
+		const props = (screen.component as unknown as { getSeen(): Record<string, unknown> }).getSeen();
+		expect(Object.keys(props)).toEqual(['id', 'value', 'checked', 'files', 'presets']);
+		expect({ ...props }.value).toBe('ada');
+
+		props.value = 'grace';
+		expect({ ...props }.value).toBe('grace');
+		expect(() => (props.id = 'x')).toThrow(TypeError);
 		screen.unmount();
 	});
 });
