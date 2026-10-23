@@ -13,6 +13,8 @@ import type { IxirNote } from './index';
 type Node = any;
 export type Resolve = (source: string, importer: string) => Promise<string | undefined | null>;
 type Target = { kind: 'static'; file?: string } | { kind: 'namespace'; id: string };
+/** What a tag name resolves to: `resolveTag` never yields a namespace. */
+type Resolved = { kind: 'static'; file?: string } | { kind: 'none'; reason: string };
 type Spec = {
 	recipe: string;
 	tag: string;
@@ -46,13 +48,13 @@ type Manifest = {
 	/** Absolute path of the `fuse.json`. */
 	path: string;
 };
-type Part = { manifest: Manifest; spec: Spec; file: string };
+type Part = { manifest: Manifest; spec: Spec };
 type Context = {
 	resolve: Resolve;
 	importer: string;
 	imports: Map<string, { source: string; imported: string }>;
 	shadowed: Set<string>;
-	tags: Map<string, Promise<Target | { kind: 'none'; reason: string }>>;
+	tags: Map<string, Promise<Resolved>>;
 	/** Every file a decision read: barrels, manifests, recipes. Watched, so an edit re-transforms. */
 	deps: Set<string>;
 	/** The importer has a `<style>`: its elements carry its scope class only where it renders them. */
@@ -97,8 +99,8 @@ export async function transform(
 	collect(ast.fragment, tags, shadowed);
 	// An instance-script declaration shadows a module-script import of the same name: the template
 	// sees the declaration, so the import proves nothing about the tag.
-	for (const s of ast.instance?.content.body ?? []) {
-		const decl = s.type === 'ExportNamedDeclaration' ? s.declaration : s;
+	for (const stmt of ast.instance?.content.body ?? []) {
+		const decl = stmt.type === 'ExportNamedDeclaration' ? stmt.declaration : stmt;
 		if (decl?.type === 'VariableDeclaration') {
 			for (const d of decl.declarations) identifiers(d.id, shadowed);
 		} else if (decl?.type === 'FunctionDeclaration' || decl?.type === 'ClassDeclaration') {
@@ -138,7 +140,7 @@ export async function transform(
 			if (!aliases.has(tag.name)) {
 				const target = await resolveTag(ctx, tag.name);
 				if (target.kind !== 'static') {
-					note('staticParts', tag, false, 'reason' in target ? target.reason : undefined);
+					note('staticParts', tag, false, target.reason);
 					continue;
 				}
 				aliases.set(tag.name, freeName(code, tag.name.replaceAll('.', '$')));
@@ -154,7 +156,7 @@ export async function transform(
 	}
 
 	const modules = new Map<string, string>();
-	const imports: string[] = [];
+	const fusedImports: string[] = [];
 	if (opts.fuse) {
 		// Inside out: an inner unit is fused first, so an outer unit that hands it to a call-site
 		// snippet slices the inner unit's already-rewritten call site out of the MagicString.
@@ -173,8 +175,8 @@ export async function transform(
 			const hash = createHash('sha1').update(plan.module).digest('hex').slice(0, 12);
 			const vid = `${VIRTUAL}${encode(id)}/${hash}.svelte`;
 			modules.set(vid, plan.module);
-			const name = freeName(code, `IxirFused$${imports.length}`);
-			imports.push(`import ${name} from ${JSON.stringify(vid)};`);
+			const name = freeName(code, `IxirFused$${fusedImports.length}`);
+			fusedImports.push(`import ${name} from ${JSON.stringify(vid)};`);
 			const attrs = plan.props.map(({ key, source }) => ` ${key}={${source}}`).join('');
 			const body = plan.snippets.map(({ key, source }) => `{#snippet ${key}()}${source}{/snippet}`);
 			s.overwrite(
@@ -189,7 +191,7 @@ export async function transform(
 	// An alias whose every use was fused away is not declared.
 	const out = s.toString();
 	const decls = [
-		...imports,
+		...fusedImports,
 		...[...aliases]
 			.filter(([, alias]) => out.includes(`<${alias}`))
 			.map(([name, alias]) => `const ${alias} = ${name};`)
@@ -241,9 +243,10 @@ async function fusePlan(
 	const snippets: { key: string; source: string }[] = [];
 	const hoisted: string[] = [];
 	const calls: string[] = [];
-	/** Snippets the generated component declares: a dispatching part's children and gated branch. */
+	/** Snippets the generated component declares: a dispatching part's children and gated branch, and a
+	 * lazy part's children and live gate. */
 	const locals: string[] = [];
-	const fallbacks = new Map<string, string>();
+	const fallbacks = new Map<string, { file: string; name: string; local: string }>();
 	let gated = 0;
 	// `open` or `open={true}` on the root: its lazy parts render at mount.
 	const startsOpen = root.attributes.some(
@@ -261,11 +264,12 @@ async function fusePlan(
 	// a part has been emitted, no later part may be fused.
 	let opaqueBefore = false;
 
-	const prop = (node: Node) => {
+	const propSource = (source: string) => {
 		const key = `e${props.length}`;
-		props.push({ key, source: code.slice(node.start, node.end) });
+		props.push({ key, source });
 		return `p.${key}`;
 	};
+	const prop = (node: Node) => propSource(code.slice(node.start, node.end));
 	/** `nodes` (one, or a run of siblings) as one call-site snippet, evaluated only when rendered. */
 	const snippet = async (...nodes: Node[]) => {
 		for (const node of nodes) {
@@ -323,13 +327,7 @@ async function fusePlan(
 			e.type === 'SequenceExpression'
 				? e.expressions.map(at)
 				: [`() => ${at(e)}`, `(v) => (${at(e)} = v)`];
-		return `[${pair
-			.map((source: string) => {
-				const key = `e${props.length}`;
-				props.push({ key, source });
-				return `p.${key}`;
-			})
-			.join(', ')}]`;
+		return `[${pair.map(propSource).join(', ')}]`;
 	};
 
 	const fragment = async (nodes: Node[], bond: string) => {
@@ -400,10 +398,9 @@ async function fusePlan(
 	 * a direct call, no block — what the shipped part writes. Children become a local snippet.
 	 */
 	const dispatched = async (el: string, spec: Spec, nodes: Node[], bond: string) => {
-		const empty = nodes.every((n) => n.type === 'Comment' || (n.type === 'Text' && !n.data.trim()));
 		if (spec.gate) gated++;
 		let children = 'undefined';
-		if (!empty) {
+		if (!blank(nodes)) {
 			// Reserved first, so a nested part's own snippets land after it and keep their names.
 			const i = locals.push('') - 1;
 			children = `c${i}`;
@@ -424,8 +421,7 @@ async function fusePlan(
 	 * block). Otherwise a second snippet renders the children once `live()` holds.
 	 */
 	const deferred = async (el: string, nodes: Node[], bond: string) => {
-		if (nodes.every((n) => n.type === 'Comment' || (n.type === 'Text' && !n.data.trim())))
-			return '';
+		if (blank(nodes)) return '';
 		gated++;
 		const i = locals.push('') - 1;
 		const mark = { props: props.length, snippets: snippets.length };
@@ -449,37 +445,49 @@ async function fusePlan(
 	};
 	const fallback = async (ref: string) => {
 		const [source, name] = ref.split('#') as [string, string | undefined];
+		if (!name) throw new Abort(`fallback ${ref} in ${manifest.path} names no export (./file#name)`);
 		const file = await resolveFile(ctx, source, manifest.path);
-		if (!file || !name) throw new Abort(`cannot resolve fallback ${ref} from ${manifest.path}`);
+		if (!file) throw new Abort(`cannot resolve fallback ${ref} from ${manifest.path}`);
 		ctx.deps.add(file);
 		const key = `${file}#${name}`;
-		if (!fallbacks.has(key)) fallbacks.set(key, `f${fallbacks.size}`);
-		return fallbacks.get(key)!;
+		if (!fallbacks.has(key)) fallbacks.set(key, { file, name, local: `f${fallbacks.size}` });
+		return fallbacks.get(key)!.local;
 	};
 
 	try {
 		const spec = rootPart.spec;
-		const own = new Set([...(spec.input ?? []), ...(spec.once ?? [])]);
+		const { input: live = [], once = [] } = spec;
+		const own = new Set([...live, ...once]);
 		checkPart(root);
 		const attr = (name: string) => root.attributes.find((a: Node) => a.name === name);
 		const input = [
-			...(spec.input ?? []).map((k) => `${k}: ${attr(k) ? `() => ${value(attr(k)).js}` : 'u'}`),
-			...(spec.once ?? []).map((k) => `${k}: ${attr(k) ? value(attr(k)).js : 'undefined'}`)
+			...live.map((k) => {
+				const a = attr(k);
+				return `${k}: ${a ? `() => ${value(a).js}` : 'u'}`;
+			}),
+			...once.map((k) => {
+				const a = attr(k);
+				return `${k}: ${a ? value(a).js : 'undefined'}`;
+			})
 		];
 		used.add(spec.recipe);
 		const rootRest = rest(root.attributes.filter((a: Node) => !own.has(a.name)));
 		// A `once` prop is read at init on purpose (the shipped part `untrack`s the same read).
-		if (spec.once?.some((k) => attr(k))) calls.push('// svelte-ignore state_referenced_locally');
-		calls.push('');
-		const template = spec.dispatch
-			? (calls.push(
-					`const { el: n0e, leaf: n0e$leaf, args: n0e$args${spec.gate ? ', open: n0e$open' : ''} } = n0;`
-				),
-				await dispatched('n0e', spec, root.fragment.nodes, 'n0.bond'))
-			: `<${spec.tag} {...n0.el.attrs}>${await fragment(root.fragment.nodes, 'n0.bond')}</${spec.tag}>`;
+		if (once.some((k) => attr(k))) calls.push('// svelte-ignore state_referenced_locally');
+		// Reserved: the root's call is written once its snippets are known.
+		const slot = calls.push('') - 1;
+		let template: string;
+		if (spec.dispatch) {
+			calls.push(
+				`const { el: n0e, leaf: n0e$leaf, args: n0e$args${spec.gate ? ', open: n0e$open' : ''} } = n0;`
+			);
+			template = await dispatched('n0e', spec, root.fragment.nodes, 'n0.bond');
+		} else {
+			template = `<${spec.tag} {...n0.el.attrs}>${await fragment(root.fragment.nodes, 'n0.bond')}</${spec.tag}>`;
+		}
 		// The fourth argument tells the root whether anything below can read its contexts: a unit
 		// with no snippet has no descendant but fused parts, which take the bond directly.
-		calls[calls.indexOf('')] =
+		calls[slot] =
 			`const n0 = ${spec.recipe}(id, { ${input.join(', ')} }, ${rootRest}, ${snippets.length ? 'OPAQUE' : 'SEALED'});`;
 		const recipes = await resolveFile(ctx, manifest.recipes, manifest.path);
 		if (!recipes) throw new Abort(`cannot resolve ${manifest.recipes} from ${manifest.path}`);
@@ -490,11 +498,7 @@ async function fusePlan(
 			if (!file) throw new Abort(`cannot resolve ${source} from ${manifest.path}`);
 			sideEffects.push(`\timport ${JSON.stringify(file)};`);
 		}
-		for (const [key, local] of fallbacks) {
-			const [file, name] = [
-				key.slice(0, key.lastIndexOf('#')),
-				key.slice(key.lastIndexOf('#') + 1)
-			];
+		for (const { file, name, local } of fallbacks.values()) {
 			sideEffects.push(`\timport { ${name} as ${local} } from ${JSON.stringify(file)};`);
 		}
 		const module = [
@@ -566,7 +570,7 @@ async function partOf(ctx: Context, name: string): Promise<Part | null> {
 		const manifest = await manifestFor(ctx, dir);
 		if (!manifest) continue;
 		const spec = manifest.parts[posix(relative(dir, target.file))];
-		return spec ? { manifest, spec, file: target.file } : null;
+		return spec ? { manifest, spec } : null;
 	}
 	return null;
 }
@@ -613,7 +617,7 @@ function importsOf(ast: Node) {
 }
 
 /** `{ kind: 'static', file? }` or `{ kind: 'none', reason }` for a tag name, memoized per file. */
-function resolveTag(ctx: Context, name: string) {
+function resolveTag(ctx: Context, name: string): Promise<Resolved> {
 	let hit = ctx.tags.get(name);
 	if (!hit) {
 		hit = (async () => {
@@ -801,9 +805,14 @@ async function moduleBody(ctx: Context, id: string): Promise<Node[] | null> {
 	return body;
 }
 
+/** No content: only comments and whitespace. */
+const blank = (nodes: Node[]) =>
+	nodes.every((n) => n.type === 'Comment' || (n.type === 'Text' && !n.data.trim()));
+
 function freeName(code: string, base: string) {
 	let name = base;
-	while (new RegExp(`\\b${name.replaceAll('$', '\\$')}\\b`).test(code)) name += '$';
+	// `\b` misses a boundary after a trailing `$`, so it would hand back a taken `Card$Root$`.
+	while (new RegExp(`(?<![\\w$])${name.replaceAll('$', '\\$')}(?![\\w$])`).test(code)) name += '$';
 	return name;
 }
 

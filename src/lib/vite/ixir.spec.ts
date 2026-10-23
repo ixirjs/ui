@@ -1,4 +1,12 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+	cpSync,
+	existsSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	statSync,
+	writeFileSync
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve as resolvePath } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -66,6 +74,12 @@ describe('staticParts', () => {
 		// The point of it: the server output is a direct call, with no dynamic-component branch.
 		expect(ssr(out.code)).toContain('Card$Root($$renderer');
 		expect(ssr(out.code)).not.toMatch(/if \(Card/);
+	});
+
+	it('picks an alias no declaration takes, past a `$`-suffixed one', async () => {
+		const src = `<script lang="ts">\n\t${importCard}\n\tconst Card$Root = 1;\n\tconst Card$Root$ = 2;\n</script>\n\n<Card.Root/>\n`;
+		const out = await run(src, STATIC);
+		expect(out.code).toContain('<Card$Root$$/>');
 	});
 
 	it('follows a namespace re-exported from a local import', async () => {
@@ -313,6 +327,24 @@ describe('fuse: AccordionItem, a unit of dispatching parts', () => {
 		for (const generate of ['server', 'client'] as const) {
 			compile(module!, { generate, filename: 'Fused.svelte' });
 		}
+	});
+
+	it('says so when a manifest fallback names no export', async () => {
+		const copy = join(dir, 'item');
+		cpSync(join(lib, 'components/accordion/item'), copy, { recursive: true });
+		const manifest = JSON.parse(readFileSync(join(copy, 'fuse.json'), 'utf8'));
+		manifest.parts['accordion-item-indicator.svelte'].fallback = './indicator-fallback.svelte';
+		writeFileSync(join(copy, 'fuse.json'), JSON.stringify(manifest));
+		const body = `<AccordionItem.Root value={v}><AccordionItem.Header>H<AccordionItem.Indicator /></AccordionItem.Header></AccordionItem.Root>`;
+		const out = await run(component(`import { AccordionItem } from './item';`, body), FUSE, here);
+		expect(out.modules.size).toBe(0);
+		expect(out.notes).toContainEqual(
+			expect.objectContaining({
+				reason: expect.stringMatching(
+					/^fallback \.\/indicator-fallback\.svelte in .* names no export/
+				)
+			})
+		);
 	});
 
 	it('refuses a part inside a gated part, which unfused would not init while closed', async () => {
