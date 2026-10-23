@@ -57,6 +57,8 @@ type Context = {
 	tags: Map<string, Promise<Resolved>>;
 	/** Every file a decision read: barrels, manifests, recipes. Watched, so an edit re-transforms. */
 	deps: Set<string>;
+	/** `resolve` per `importer\0source`: eight card parts walk the same barrel and namespace hops. */
+	files: Map<string, Promise<string | undefined>>;
 	/** The importer has a `<style>`: its elements carry its scope class only where it renders them. */
 	scoped: boolean;
 };
@@ -114,6 +116,7 @@ export async function transform(
 		shadowed,
 		tags: new Map(),
 		deps: new Set(),
+		files: new Map(),
 		scoped: !!ast.css
 	};
 	const s = new MagicString(code);
@@ -264,10 +267,11 @@ async function fusePlan(
 	// a part has been emitted, no later part may be fused.
 	let opaqueBefore = false;
 
+	/** One prop per distinct call-site expression: `{x}` twice is one getter built, read twice. */
 	const propSource = (source: string) => {
-		const key = `e${props.length}`;
-		props.push({ key, source });
-		return `p.${key}`;
+		let hit = props.find((p) => p.source === source);
+		if (!hit) props.push((hit = { key: `e${props.length}`, source }));
+		return `p.${hit.key}`;
 	};
 	const prop = (node: Node) => propSource(code.slice(node.start, node.end));
 	/** `nodes` (one, or a run of siblings) as one call-site snippet, evaluated only when rendered. */
@@ -279,7 +283,11 @@ async function fusePlan(
 		}
 		const key = `ixirSnippet${snippets.length}`;
 		snippets.push({ key, source: s.slice(nodes[0].start, nodes[nodes.length - 1].end) });
-		return `{@render p.${key}()}`;
+		// Rendered through a plain `const` (`s0`, declared once every snippet is known): an identifier
+		// callee is a direct call, where `p.ixirSnippet0()` is a `$.snippet` block — a BranchManager
+		// and two effects per render tag. A snippet prop is an init value, never a getter, so one read
+		// at init is the value.
+		return `{@render s${snippets.length - 1}()}`;
 	};
 	/** An attribute's value as a JS expression; `dynamic` when it reads a call-site expression. */
 	const value = (attr: Node): { js: string; dynamic?: boolean } => {
@@ -517,6 +525,12 @@ async function fusePlan(
 			'\tconst p = $props();',
 			'\tconst id = $props.id();',
 			...calls.map((c) => `\t${c}`),
+			...(snippets.length
+				? [
+						'\t// svelte-ignore state_referenced_locally',
+						`\tconst { ${snippets.map((sn, i) => `${sn.key}: s${i}`).join(', ')} } = p;`
+					]
+				: []),
 			'</script>',
 			'',
 			template,
@@ -771,9 +785,17 @@ function declared(decl: Node): string[] {
 
 const nameOf = (node: Node): string => node.name ?? node.value;
 
-async function resolveFile(ctx: Context, source: string, importer: string) {
-	const id = (await ctx.resolve(source, importer))?.split('?')[0];
-	return id && id.startsWith('/') ? id : undefined;
+function resolveFile(ctx: Context, source: string, importer: string) {
+	const key = `${importer}\0${source}`;
+	let hit = ctx.files.get(key);
+	if (!hit) {
+		hit = ctx.resolve(source, importer).then((resolved) => {
+			const id = resolved?.split('?')[0];
+			return id && id.startsWith('/') ? id : undefined;
+		});
+		ctx.files.set(key, hit);
+	}
+	return hit;
 }
 
 const bodies = new Map<string, { mtime: number; body: Node[] | null }>();

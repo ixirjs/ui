@@ -180,9 +180,15 @@ describe('fuse', () => {
 		const out = await run(component(importCard, body), FUSE);
 		expect(out.code).toContain('{#snippet ixirSnippet0()}{#if n}<b>{n}</b>{/if}{/snippet}');
 		expect(out.code).toContain('{#snippet ixirSnippet1()}<Button />{/snippet}');
-		expect(only(out)[0]).toContain('{@render p.ixirSnippet0()}{@render p.ixirSnippet1()}');
+		const [module] = only(out);
+		expect(module).toContain('const { ixirSnippet0: s0, ixirSnippet1: s1 } = p;');
+		expect(module).toContain('{@render s0()}{@render s1()}');
+		// The point of the `const`: an identifier callee is a direct call, not a `$.snippet` block.
+		const client = compile(module!, { generate: 'client', filename: 'Fused.svelte' });
+		expect(client.js.code).not.toContain('$.snippet(');
+		expect(client.warnings).toEqual([]);
 		// A snippet may read the root's contexts, so the root publishes them.
-		expect(only(out)[0]).toContain(', OPAQUE);');
+		expect(module).toContain(', OPAQUE);');
 	});
 
 	it('fuses a root nested inside another, inside out', async () => {
@@ -255,8 +261,10 @@ describe('fuse', () => {
 			);
 			expect(module).toContain('const n1 = datagridCell(none, n0.bond);');
 			expect(module).toMatch(/import ".*datagrid\/row\/datagrid-row\.css";/);
-			// Root and Body stay components; only the row inside the each was replaced.
-			expect(out.code).toContain('{#each xs as x (x)}<IxirFused$0 e0={x} e1={x} />{/each}');
+			// Root and Body stay components; only the row inside the each was replaced. `x` is read
+			// twice (`value={x}`, `{x}`) but is one prop.
+			expect(out.code).toContain('{#each xs as x (x)}<IxirFused$0 e0={x} />{/each}');
+			expect(module).toContain('<div {...n1.attrs}>{p.e0}</div>');
 			compile(module!, { generate: 'client', filename: 'Fused.svelte' });
 		});
 
@@ -367,7 +375,7 @@ describe('fuse: Tree, a node whose body is lazy', () => {
 		const out = await run(component(importTree, body), FUSE);
 		const [module] = [...out.modules.values()];
 		expect(module).toBeDefined();
-		expect(module!.includes('p.ixirSnippet')).toBe(wrapped);
+		expect(module!.includes('ixirSnippet0')).toBe(wrapped);
 	});
 
 	it('refuses an eager tree body, which only the shipped part reads', async () => {
