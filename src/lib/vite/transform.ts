@@ -7,7 +7,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 import MagicString from 'magic-string';
 import { parse } from 'svelte/compiler';
-import type { IxirNote } from './index';
+import type { IxirNote } from './index.js';
 /** Svelte's modern AST and ESTree, read structurally; the plugin only ever reads fields. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Node = any;

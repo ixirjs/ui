@@ -23,7 +23,7 @@
 import { readFile } from 'node:fs/promises';
 import MagicString from 'magic-string';
 import { createFilter, type FilterPattern, type Plugin } from 'vite';
-import { callerOf, transform, VIRTUAL, type Resolve } from './transform';
+import { callerOf, transform, VIRTUAL, type Resolve } from './transform.js';
 
 /** Scopes one optimization to some files. Both default to every file the plugin transforms. */
 export interface IxirScope {
