@@ -1,22 +1,18 @@
 import { DEV } from 'esm-env';
-import type { ClassValue } from 'svelte/elements';
 import type { BondLike as Bond } from '$ixirjs/ui/kernel/types';
-import { VARIANT_DEF_TAG } from '$ixirjs/ui/utils';
 import { BUILT_IN_PRESET_KEYS } from '$ixirjs/ui/preset/manifest';
 import { isBuiltInPresetKey } from '$ixirjs/ui/preset/known-keys';
 import type {
 	FallbackPreset,
-	Motion,
 	PresetEntry,
 	PresetEntryRecord,
 	PresetKey,
 	PresetLike,
 	PresetModuleName
 } from '$ixirjs/ui/preset';
-import type { ResolvedProps } from './cache';
-import type { FoldedPresentation } from './fold';
 import type { Variants } from '$ixirjs/ui/kernel/types';
-import * as utils from './index';
+import { resolvePreset as toRecord } from './preset';
+import { unwrapVariantDef, variantSelectorKeys } from './variants';
 import { simpleRecord } from './default-record';
 
 export function resolvePreset(
@@ -39,11 +35,9 @@ export function resolvePreset(
 }
 
 function resolveEntry(entry: PresetEntry, bond: Bond | undefined): PresetEntryRecord | undefined {
-	if (typeof entry !== 'function') return utils.resolvePreset(entry);
+	if (typeof entry !== 'function') return toRecord(entry);
 	// The library's own default entries are class-only factories; resolve each once, not per part.
-	return (
-		simpleRecord(entry) ?? (utils.resolvePreset(entry({ bond })) as PresetEntryRecord | undefined)
-	);
+	return simpleRecord(entry) ?? (toRecord(entry({ bond })) as PresetEntryRecord | undefined);
 }
 
 let warnedPresetKeys: Set<string> | undefined;
@@ -115,29 +109,9 @@ export function resolvePresetLayer(
 	if (!layer) return undefined;
 	// An instance layer has no preset key, so nothing to cache against.
 	if (typeof layer === 'function') {
-		return utils.resolvePreset(layer({ bond })) as PresetEntryRecord | undefined;
+		return toRecord(layer({ bond })) as PresetEntryRecord | undefined;
 	}
-	return utils.resolvePreset(layer);
-}
-
-export function resolveVariants(
-	preset: PresetEntryRecord | undefined,
-	localVariants: ResolvedProps | undefined,
-	bond: Bond | undefined,
-	restProps: Record<string, unknown>
-): ResolvedProps | undefined {
-	return utils.mergeVariants(
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		preset?.variants as Record<string, any> | undefined,
-		preset?.class,
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		preset?.compounds as Array<Record<string, any>> | undefined,
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		preset?.defaults as Record<string, any> | undefined,
-		localVariants,
-		bond ?? null,
-		restProps
-	);
+	return toRecord(layer);
 }
 
 /**
@@ -151,7 +125,7 @@ export function resolveConsumedVariantKeys(
 	localVariants: Variants | undefined,
 	bond: Bond | undefined
 ): ReadonlySet<string> | undefined {
-	const fromPreset = utils.variantSelectorKeys(
+	const fromPreset = variantSelectorKeys(
 		preset?.variants as Record<string, unknown> | undefined,
 		preset?.compounds as ReadonlyArray<Record<string, unknown>> | undefined
 	);
@@ -159,64 +133,28 @@ export function resolveConsumedVariantKeys(
 	if (localVariants === undefined) return fromPreset;
 
 	const local = localVariantDefinition(localVariants, bond);
-	const fromLocal = utils.variantSelectorKeys(local?.variants, local?.compounds);
+	const fromLocal = variantSelectorKeys(local?.variants, local?.compounds);
 	if (!fromLocal?.size) return fromPreset;
 	if (!fromPreset?.size) return fromLocal;
 	return new Set([...fromPreset, ...fromLocal]);
 }
 
-// Mirrors `resolveLocalVariants`' own unwrapping; a plain function stays opaque by design.
+// A plain (untagged) function stays opaque by design.
 function localVariantDefinition(
 	variants: Variants | undefined,
 	bond: Bond | undefined
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 ):
 	| { variants?: Record<string, unknown>; compounds?: ReadonlyArray<Record<string, unknown>> }
 	| undefined {
 	if (!variants) return undefined;
 	if (typeof variants === 'function') {
-		if (!(VARIANT_DEF_TAG in variants)) return undefined;
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		const config = (variants as any)[VARIANT_DEF_TAG];
-		const resolved = typeof config === 'function' ? config(bond ?? null) : config;
-		return resolved && typeof resolved === 'object' ? resolved : undefined;
+		const resolved = unwrapVariantDef(variants, bond ?? null);
+		return resolved !== variants && resolved && typeof resolved === 'object'
+			? (resolved as { variants?: Record<string, unknown> })
+			: undefined;
 	}
 	// An object definition is a `VariantDefinition`, never a bare selector map — `resolveVariants`
 	// reads `variants`/`compounds` off it and ignores anything else. Claiming a key it does not read
 	// would strip an attribute nothing consumed.
 	return variants as { variants?: Record<string, unknown> };
-}
-
-export function foldLayers<E extends Element = Element>(
-	preset: PresetEntryRecord | undefined,
-	variants: ResolvedProps | undefined,
-	restProps: Record<string, unknown>,
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	defaults: Record<string, any> | undefined,
-	consumerMotion?: Motion<E> | null,
-	instance?: PresetEntryRecord | undefined,
-	consumed?: ReadonlySet<string> | undefined
-): FoldedPresentation<E> {
-	return utils.foldPresentation(
-		defaults,
-		preset,
-		variants,
-		restProps,
-		consumerMotion,
-		instance,
-		consumed
-	);
-}
-
-export function resolveClass(
-	klass: ClassValue | null | undefined,
-	folded: Pick<FoldedPresentation, 'presetClass' | 'variantClass'> & {
-		instanceClass?: FoldedPresentation['instanceClass'];
-	}
-): string {
-	const variantClass =
-		folded.instanceClass === undefined
-			? folded.variantClass
-			: [folded.variantClass, folded.instanceClass];
-	return utils.mergeClassesWithPreset(klass ?? undefined, folded.presetClass, variantClass);
 }

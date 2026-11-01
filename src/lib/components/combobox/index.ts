@@ -19,4 +19,4 @@ export { default as ComboboxRoot } from './combobox-root.svelte';
 export { default as ComboboxTrigger } from './combobox-trigger.svelte';
 export { default as ComboboxItem } from './combobox-item.svelte';
 export { default as ComboboxControl } from './combobox-control.svelte';
-export { default as ComboboxSelections } from './combobox-selections.svelte';
+export { default as ComboboxSelections } from '$ixirjs/ui/components/select/select-selections.svelte';

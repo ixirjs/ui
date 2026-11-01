@@ -23,21 +23,18 @@ const COMPONENTS = join(process.cwd(), 'src/lib/components');
  * happens to sit under `components/`.
  *
  * Named rather than counted: a bare ceiling says "six are fine" without saying which, so the next
- * offender slots into the allowance unnoticed. These six consume Kernel internals
+ * offender slots into the allowance unnoticed. These consume Kernel internals
  * (`createPresentation`, `extractMotion`, the element branches, `resolveBondPart`) that are not
  * authoring seams and must not be promoted into the barrel just to satisfy a lint rule — doing so
  * would publish the render machinery as though a family were meant to call it.
  *
- * `element/index.ts` is the facade barrel for ADR 0009's low-level DOM/motion leaves, which the
- * Step 3 re-home moved to `kernel/element`; it re-exports them so `@ixirjs/ui/components/element`
- * (and the families that consume `stopMotion`) stays put, and it is the one component file that
- * reaches into the kernel by deep path to do it. The controls carry their own presentation
- * plumbing. `popover/bond.svelte.ts` resolves a part declaration to project overlay ARIA.
+ * The controls carry their own presentation plumbing, and `progress-circular` renders through
+ * `SvgElement` directly. `popover/bond.svelte.ts` resolves a part declaration to project overlay ARIA.
  */
 const RENDER_MACHINERY = new Set([
-	'element/index.ts',
 	'input/shared.ts',
 	'popover/bond.svelte.ts',
+	'progress/progress-circular.svelte',
 	'slider/slider.svelte',
 	'switch/switch.svelte',
 	'textarea/textarea-input.svelte'

@@ -64,12 +64,11 @@ import {
 	preparePresetEntry,
 	type PreparedPresetEntry
 } from './resolve/preset';
-import { mergeVariants, resolveLocalVariants } from './resolve/variants';
-import { VARIANT_DEF_TAG } from '$ixirjs/ui/utils';
+import { mergeVariants, resolveLocalVariants, unwrapVariantDef } from './resolve/variants';
 import { resolveConsumedVariantKeys, resolvePresetLayer } from './resolve/resolvers';
 import { simpleRecord } from './resolve/default-record';
 import { extractMotion, resolveMotionLayers } from './resolve/motion';
-import { MOTION_SKIP, VARIANTS_SKIP } from './resolve/constants';
+import { PRESET_SKIP } from './resolve/constants';
 import { renderMode, type RenderMode } from './render/render-mode';
 import { KERNEL_PROP_NAMES } from './render/kernel-props';
 import {
@@ -225,7 +224,7 @@ function consumerLayerOf(
 function variantAttributes(variant: Record<string, unknown>): Record<string, unknown> | undefined {
 	let out: Record<string, unknown> | undefined;
 	for (const key in variant) {
-		if (VARIANTS_SKIP.has(key) || MOTION_SKIP.has(key)) continue;
+		if (PRESET_SKIP.has(key)) continue;
 		(out ??= {})[key] = variant[key];
 	}
 	return out;
@@ -369,18 +368,6 @@ function isInertLayer(layer: PresetEntryRecord | undefined): boolean {
 	const attrs = layer.attrs as Record<string, unknown> | undefined;
 	if (attrs) for (const _ in attrs) return false;
 	return true;
-}
-
-/**
- * A tagged local definition (`defineVariants(config)`) unwrapped to its definition object — a
- * function `config` is called with the Bond ONCE per resolve, so the variant resolve and the
- * consumed-key scan (`resolveConsumedVariantKeys`) share one result instead of invoking it twice.
- * An untagged function or a plain definition is returned as-is.
- */
-function unwrapLocalVariants(variants: unknown, bond: unknown): unknown {
-	if (typeof variants !== 'function' || !(VARIANT_DEF_TAG in variants)) return variants;
-	const config = (variants as unknown as Record<symbol, unknown>)[VARIANT_DEF_TAG as never];
-	return typeof config === 'function' ? config(bond) : config;
 }
 
 /** Whether any motion layer yields something (`null` counts: it disables a phase). No closure. */
@@ -570,8 +557,8 @@ function element(props: () => Record<string, unknown>, spec: ElementSpec): Kerne
 		};
 	}
 
-	// One allocation per part: everything else — `#resolve`, `#ownMerged`, the per-part fields — now
-	// lives on the Handle instance instead of a fresh closure each.
+	// One allocation per part: a positional handoff, not an options object. Moving this body into the
+	// constructor reads better but measured 5-10% slower on SSR (card, menu; 2026-11-01).
 	return new Handle(
 		props,
 		effectiveSpec,
@@ -800,7 +787,7 @@ class Handle implements KernelElement {
 		// and the consumer's own props, whose selector keys then stay off the DOM.
 		// A tagged local definition's function config runs once here, shared by the resolve and the
 		// consumed-key scan below.
-		const localDef = consumer.variants ? unwrapLocalVariants(consumer.variants, state) : undefined;
+		const localDef = consumer.variants ? unwrapVariantDef(consumer.variants, state) : undefined;
 		const local = localDef ? resolveLocalVariants(localDef, state as never, consumer) : undefined;
 		// `variantProps` is a lookup layer ahead of the consumer's props — never spread together with
 		// the rest-props proxy inside this derived.
@@ -812,6 +799,8 @@ class Handle implements KernelElement {
 						record?.compounds,
 						record?.defaults,
 						local,
+						// No Bond for preset variant functions: a Bond-free resolve is what lets the
+						// variant memo (`resolveVariants`) hit. Bond-reading variants belong in the part.
 						null,
 						consumer,
 						spec.variantProps?.()
@@ -935,7 +924,6 @@ class Handle implements KernelElement {
 				isDiv: fixed === 'div',
 				isHeading: fixed === 'h3',
 				isButton: fixed === 'button',
-				plain: false,
 				motion: resolvedMotion,
 				attrs: this.#attrsFn(),
 				base: this.#base(),

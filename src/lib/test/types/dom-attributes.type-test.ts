@@ -1,5 +1,5 @@
 import type { ButtonProps } from '$ixirjs/ui';
-import type { HtmlElementProps } from '$ixirjs/ui/components/element';
+import type { HtmlElementProps } from '$ixirjs/ui/kernel/element';
 
 /**
  * DOM attributes and event handlers reach component props through `ElementProps`, which extends

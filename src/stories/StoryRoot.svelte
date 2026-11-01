@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { colorScheme } from '$lib/runes';
+	import { colorScheme } from '$lib/runes/color-scheme.svelte';
 	import { setPreset } from '$lib/preset';
 	import Root from '$ixirjs/ui/components/root/root.svelte';
 	import { storiesPreset } from './stories-preset';

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fallbackPreset, type PresetEntry } from '$ixirjs/ui/preset/context.svelte';
+import { fallbackPreset } from '$ixirjs/ui/preset/context.svelte';
+import type { PresetEntry } from '$ixirjs/ui/preset/types';
 import * as resolvers from './resolvers';
 
 describe('preset selection', () => {

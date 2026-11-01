@@ -9,6 +9,7 @@
  * functions over this class.
  */
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
+import { StagedChange } from '$ixirjs/ui/capability';
 import type { StateChangeContext } from '$ixirjs/ui/types';
 
 export type OverlayProps = {
@@ -90,7 +91,7 @@ export class OverlayBond<Props extends OverlayProps = OverlayProps> implements O
 	// `Commit<never>`, not `Commit<this>`: a `this`-typed private field makes every subclass with
 	// members of its own un-assignable to `OverlayBond`, which is what every behaviour function takes.
 	#commit: Commit<never> | undefined;
-	#staged: OverlayOpenChange | undefined;
+	readonly #staged = new StagedChange<OverlayOpenChange>();
 
 	constructor(props: Props, name = 'overlay') {
 		this.props = props;
@@ -150,15 +151,10 @@ export class OverlayBond<Props extends OverlayProps = OverlayProps> implements O
 	// backdrop) writes `open`, which takes no argument. It stages the reason here and the root's
 	// commit takes it back on the same tick.
 	stageOpenChange(context: OverlayOpenChange): void {
-		this.#staged = context;
-		queueMicrotask(() => {
-			if (this.#staged === context) this.#staged = undefined;
-		});
+		this.#staged.stage(context);
 	}
 	takeOpenChangeContext(): OverlayOpenChange {
-		const context = this.#staged ?? {};
-		this.#staged = undefined;
-		return context;
+		return this.#staged.take();
 	}
 
 	/** A part announces the id it rendered; returns the release for `$effect(() => release)`. */

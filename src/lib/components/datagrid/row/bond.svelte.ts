@@ -4,7 +4,7 @@ import {
 	type DataGridBond,
 	type IDataGrid
 } from '$ixirjs/ui/components/datagrid/bond.svelte';
-import { getDatagridHeaderContext } from '$ixirjs/ui/components/datagrid/context';
+import { DatagridHeaderContext } from '$ixirjs/ui/components/datagrid/context';
 import type { IDataGridRowApi } from './record.svelte';
 import type { StateChangeContext } from '$ixirjs/ui/types';
 
@@ -73,6 +73,6 @@ export class DataGridRowBond<T = unknown> implements IDataGridRowApi<T> {
 }
 
 function headerFlag(): () => boolean {
-	const header = getDatagridHeaderContext();
+	const header = DatagridHeaderContext.get();
 	return () => header?.isHeader ?? false;
 }

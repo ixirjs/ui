@@ -7,7 +7,8 @@ export {
 	type SelectStateProps
 } from './bond.svelte';
 
-export * from './item';
+export { type SelectItemAtom, type SelectItemAtomProps } from './item/bond.svelte';
+export * from './item/types';
 
 export { filterSelectData } from './runes.svelte';
 export * from './types';

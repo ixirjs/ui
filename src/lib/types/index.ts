@@ -30,11 +30,7 @@ export type Override<T, U> = OmitKey<T, keyof U> & U;
 
 // Extracts the props type a family's shared object was parameterized with — every state class
 // exposes `readonly props`, which is what a `factory` is handed.
-type PropsOf<T> = T extends { readonly __props?: infer P }
-	? P
-	: T extends { readonly props: infer P }
-		? P
-		: BondStateProps;
+type PropsOf<T> = T extends { readonly props: infer P } ? P : BondStateProps;
 
 // `T` is the family's shared object: a plain state class (`CardBond`, `AccordionBond`) the root
 // builds and shares under its `Kernel.context`.

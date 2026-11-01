@@ -3,9 +3,9 @@
 		getPreset,
 		mergePreset,
 		mergePresetLayers,
-		setPreset,
-		type PresetEntryRecord
+		setPreset
 	} from '$ixirjs/ui/preset/context.svelte';
+	import type { PresetEntryRecord } from '$ixirjs/ui/preset/types';
 	import { resolvePreset } from '$ixirjs/ui/authoring';
 
 	setPreset({

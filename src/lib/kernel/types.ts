@@ -3,9 +3,7 @@ import type { HtmlElementTagName } from '$ixirjs/ui/kernel/element';
 import type { HtmlElementProps, ElementType } from '$ixirjs/ui/kernel/element/types';
 import type { PresetKey, PresetLike } from '$ixirjs/ui/preset';
 
-type Bond = BondLike;
 import type { VariantDefinition } from '$ixirjs/ui/utils';
-import type { LifecycleAttachment } from './render/lifecycle.svelte';
 import type { ExplicitBase } from './render/render-target';
 
 // Base component/snippet types
@@ -79,7 +77,7 @@ export type Variants =
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	| VariantDefinition<any>
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	| ((bond: Bond, variantProps: Record<string, any>) => Record<string, any>);
+	| ((bond: BondLike, variantProps: Record<string, any>) => Record<string, any>);
 
 // Shared rich render props. Extend RenderProps<'tagname'> to add typed slots/children.
 export interface RenderProps<
@@ -89,7 +87,7 @@ export interface RenderProps<
 	Children extends Snippet<unknown[]> = Snippet
 > extends HtmlElementProps<E, Children> {
 	/** Bond instance this part participates in, for shared state and cross-slot coordination. */
-	bond?: Bond | undefined;
+	bond?: BondLike | undefined;
 
 	/** Base component or snippet to render instead of the default element. */
 	base?: B | undefined;
@@ -192,3 +190,6 @@ export type BondVirtualElement = { getBoundingClientRect(): DOMRect; contextElem
  * `{ bond }`. Unconstrained on purpose: it is a plain class now, not a runtime type.
  */
 export type BondLike = object;
+
+/** A lifecycle callback: receives the part's Bond; may return a cleanup. */
+export type LifecycleAttachment<B extends BondLike = BondLike> = (bond?: B) => void | (() => void);

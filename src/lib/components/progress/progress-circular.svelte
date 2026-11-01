@@ -2,7 +2,7 @@
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import { clamp } from '$ixirjs/ui/utils/math';
 	import type { ProgressCircularProps } from './types';
-	import { SvgElement } from '$ixirjs/ui/components/element';
+	import { SvgElement } from '$ixirjs/ui/kernel/element';
 
 	let { value = null, max = 100, ...restProps }: ProgressCircularProps = $props();
 

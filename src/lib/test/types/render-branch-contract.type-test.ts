@@ -1,7 +1,5 @@
 import type { Snippet } from 'svelte';
 import {
-	divPlain,
-	headingPlain,
 	divBranch,
 	headingBranch,
 	buttonBranch,
@@ -18,8 +16,6 @@ import {
 type Before = (view: ElementView, body?: ElementBody, arg?: unknown) => ReturnType<Snippet>;
 export function checkBranches(view: ElementView, body: ElementBody, arg: unknown) {
 	for (const branch of [
-		divPlain,
-		headingPlain,
 		divBranch,
 		headingBranch,
 		buttonBranch,

@@ -1,4 +1,4 @@
-import type { TooltipBond } from './bond.svelte';
+import type { TooltipBond } from '$ixirjs/ui/components/overlay/popup/types';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import TooltipRoot from './tooltip-root.svelte';

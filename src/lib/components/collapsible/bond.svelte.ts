@@ -7,7 +7,7 @@
  * registry, so the header names the body on the server too. `docs/research/whiteboard-2026-08.md`.
  */
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-import { createDisclosure, type Disclosure } from '$ixirjs/ui/capability';
+import { createDisclosure, StagedChange, type Disclosure } from '$ixirjs/ui/capability';
 import type { StateChangeContext } from '$ixirjs/ui/types';
 import type { CollapsiblePresets } from './types';
 
@@ -38,7 +38,7 @@ export class CollapsibleBond {
 	readonly props: CollapsibleBondProps;
 	readonly disclosure: Disclosure;
 	readonly #parent: CollapsibleBond | undefined;
-	#openChangeContext: Pick<StateChangeContext, 'event' | 'reason'> | undefined;
+	readonly #openChange = new StagedChange<Pick<StateChangeContext, 'event' | 'reason'>>();
 	#commit: Commit | undefined;
 
 	constructor(props: CollapsibleBondProps, parent?: CollapsibleBond) {
@@ -106,14 +106,13 @@ export class CollapsibleBond {
 	 * write happens one call later, inside the disclosure model.
 	 */
 	stageOpenChange(context: Pick<StateChangeContext, 'event' | 'reason'>): void {
-		this.#openChangeContext = context;
+		this.#openChange.stage(context);
 	}
 
 	#set(open: boolean): void {
 		// Equality-gated: `close()` on a closed collapsible is not a transition and reports nothing.
 		if (open === this.props.open) return;
-		const context = { ...this.#openChangeContext, bond: this } as StateChangeContext<this>;
-		this.#openChangeContext = undefined;
+		const context = { ...this.#openChange.take(), bond: this } as StateChangeContext<this>;
 		if (this.#commit) this.#commit(open, context as StateChangeContext<CollapsibleBond>);
 		else this.props.open = open;
 	}

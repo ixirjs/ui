@@ -3,7 +3,7 @@ import { expect, it, vi } from 'vitest';
 import Fixture from '$ixirjs/ui/test/components/atom/snippet-dispatch.test.svelte';
 
 it.each([false, true])(
-	'keeps live props and fixed/forwarded body arguments (adapter=%s)',
+	'keeps live props and the fixed body argument (adapter=%s)',
 	async (legacy) => {
 		const app = render(Fixture, { legacy });
 		const first = app.container.querySelector('[data-renderer="first"]');
@@ -11,11 +11,9 @@ it.each([false, true])(
 		await app.rerender({ title: 'after' });
 		expect(app.container.querySelector('[data-renderer="first"]')).toBe(first);
 		expect(first?.getAttribute('title')).toBe('after');
-		await app.rerender({ forward: true });
-		expect(first?.textContent).toBe('from-first');
 		await app.rerender({ kind: 'second' });
-		expect(app.container.querySelector('section')?.textContent).toBe('from-second');
-		await app.rerender({ kind: 'component', forward: false });
+		expect(app.container.querySelector('section')?.textContent).toBe('fixed');
+		await app.rerender({ kind: 'component' });
 		expect(app.container.querySelector('div')?.textContent).toBe('fixed');
 		await app.rerender({ kind: 'first' });
 		expect(app.container.querySelector('[data-renderer="first"]')?.textContent).toBe('fixed');

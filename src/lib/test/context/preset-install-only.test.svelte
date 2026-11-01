@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { getPreset, type PresetEntryRecord } from '$ixirjs/ui/preset/context.svelte';
+	import { getPreset } from '$ixirjs/ui/preset/context.svelte';
+	import type { PresetEntryRecord } from '$ixirjs/ui/preset/types';
 	import { resolvePreset } from '$ixirjs/ui/authoring';
 
 	// No setPreset/mergePreset here — this component never becomes a context provider. The installed

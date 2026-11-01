@@ -1,10 +1,6 @@
 <script lang="ts">
-	import {
-		getPreset,
-		mergePresetLayers,
-		setPreset,
-		type PresetEntryRecord
-	} from '$ixirjs/ui/preset/context.svelte';
+	import { getPreset, mergePresetLayers, setPreset } from '$ixirjs/ui/preset/context.svelte';
+	import type { PresetEntryRecord } from '$ixirjs/ui/preset/types';
 	import { resolvePreset } from '$ixirjs/ui/authoring';
 
 	// The installed registry is set by the spec before render. A subtree override for `button` wins

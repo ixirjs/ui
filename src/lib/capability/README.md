@@ -6,7 +6,7 @@ A family imports them from `$ixirjs/ui/capability` directly. It is a peer layer 
 [`authoring/`](../authoring), not something routed through it: **`authoring` is how a part is
 built, `capability` is how it behaves.**
 
-## What this layer is, after 2026-08-27
+## What this layer is
 
 Every model is a plain `create*` factory. A family calls it as an ordinary function in its
 `bond.svelte.ts` state class and writes the ARIA and `data-*` projections literally in each part's
@@ -19,15 +19,11 @@ readonly roving = createRovingFocus({ ids: () => [...this.nodes.keys()] });
 ```
 
 ```svelte
-<!-- the projection the capability used to install, written where it renders -->
+<!-- the projection, written where it renders -->
 attrs: () => ({ 'aria-expanded': bond.disclosure.isOpen, 'data-state': … })
 ```
 
-The **capability protocol** — `defineBondCapability` / `defineAtomCapability`, `capabilityKey`,
-`sharedCapabilityKey`, `roles`, `CapabilityHost`, the activation/rollback runtime, descriptor
-interning, and every per-model `*Capability` projection and `SLOT` key — was deleted with the
-Bond/Atom runtime it existed to serve. Nothing registers behaviour onto a shared object any more;
-it is state, not registration.
+Nothing registers behaviour onto a shared object: it is state, not registration.
 
 The models therefore know nothing about `Bond`. Where a helper genuinely needs the owner
 (`shouldSkipPolicy`) it is typed structurally, as `PolicyOwner`.

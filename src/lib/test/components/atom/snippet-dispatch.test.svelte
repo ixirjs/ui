@@ -3,19 +3,17 @@
 	import { createAttachmentKey } from 'svelte/attachments';
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import { componentBase } from '$ixirjs/ui/authoring';
-	import { FORWARD_BODY_ARG, branchForMode } from '$ixirjs/ui/kernel/element-render.svelte';
+	import { branchForMode } from '$ixirjs/ui/kernel/element-render.svelte';
 	import CustomRenderer from '$ixirjs/ui/test/components/atom/custom-renderer.test.svelte';
 	let {
 		kind = 'first',
 		title = 'before',
-		forward = false,
 		legacy = false,
 		onattach = () => {},
 		ondetach = () => {}
 	}: {
 		kind?: 'first' | 'second' | 'component';
 		title?: string;
-		forward?: boolean;
 		legacy?: boolean;
 		onattach?: () => void;
 		ondetach?: () => void;
@@ -40,7 +38,7 @@
 	type Props = { children?: Snippet<[unknown]>; [key: string | symbol]: unknown };
 </script>
 
-{@render leaf(el, body, forward ? FORWARD_BODY_ARG : 'fixed')}
+{@render leaf(el, body, 'fixed')}
 
 {#snippet body(value: unknown)}
 	<span>{String(value ?? 'none')}</span>

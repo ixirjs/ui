@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { PopupBond } from '$ixirjs/ui/components/overlay/popup/bond.svelte';
 	import { useMenuRoot } from '$ixirjs/ui/components/dropdown-menu/bond.svelte';
-	import { ContextMenuContext, type ContextMenuBondProps } from './bond.svelte';
+	import { ContextMenuContext } from './bond.svelte';
+	import type { DropdownMenuBondProps } from '$ixirjs/ui/components/dropdown-menu/bond.svelte';
 	import type { ContextMenuRootProps } from './types';
 
 	const ID = $props.id();
@@ -21,7 +22,7 @@
 		children = undefined
 	}: ContextMenuRootProps = $props();
 
-	const bondProps: ContextMenuBondProps = {
+	const bondProps: DropdownMenuBondProps = {
 		get id() {
 			return ID;
 		},

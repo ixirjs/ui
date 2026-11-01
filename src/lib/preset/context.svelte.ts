@@ -12,28 +12,6 @@ import type {
 	PresetModuleName
 } from '$ixirjs/ui/preset/types';
 
-export type {
-	BuiltInPresetModuleMap,
-	FallbackPreset,
-	MergedPresetLayers,
-	Motion,
-	MotionAnimateFunction,
-	MotionCleanup,
-	MotionInitialFunction,
-	MotionTransitionFunction,
-	Preset,
-	PresetContext,
-	PresetEntry,
-	PresetEntryRecord,
-	PresetEntryValue,
-	PresetKey,
-	PresetLike,
-	PresetModuleMap,
-	PresetModuleName,
-	PresetRender,
-	ResolvedMotion
-} from '$ixirjs/ui/preset/types';
-
 const CONTEXT_KEY = '@ixirjs/context/preset';
 
 export function fallbackPreset(...presets: readonly PresetModuleName[]): FallbackPreset {
@@ -44,7 +22,7 @@ export function mergePresetLayers(...layers: readonly PresetEntryValue[]): Merge
 	return Object.freeze({ kind: 'merged-preset-layers', layers: Object.freeze([...layers]) });
 }
 
-/** Defines a checked, partial theme without exposing the registry representation. */
+/** Defines a checked, partial theme against the public, augmentable preset registry. */
 export function definePreset<const P extends Partial<Preset>>(preset: P): P {
 	if (DEV) for (const key of Object.keys(preset)) warnOnMisspelledKey(key);
 	return Object.freeze({ ...preset }) as P;

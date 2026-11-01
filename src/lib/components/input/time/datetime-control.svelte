@@ -3,7 +3,6 @@
 	import HiddenInput from '../hidden-input.svelte';
 	import { cn } from '$ixirjs/ui/utils';
 	import { clamp } from '$ixirjs/ui/utils/math';
-	import { untrack } from 'svelte';
 	import { createParsedValue } from '../parsed-value.svelte';
 	import type { DateTimeControlImplProps } from './types';
 	import Segment from './segment.svelte';
@@ -74,16 +73,9 @@
 
 	const parsedParts = $derived(isDateOnly ? parseDateString(value) : parseDateTimeString(value));
 
-	// Source of truth for segment rendering: segments write here immediately,
-	// even when the full value can't yet be built. Synced from external value changes.
-	let draftParts = $state<DateTimeParts>({});
-
-	$effect(() => {
-		const p = parsedParts;
-		untrack(() => {
-			draftParts = { ...p };
-		});
-	});
+	// Source of truth for segment rendering: segments write here immediately, even when the full
+	// value can't yet be built. A writable derived: an external value change resets it.
+	let draftParts = $derived<DateTimeParts>({ ...parsedParts });
 
 	const { year, month, day, hours, minutes, seconds } = $derived(draftParts);
 

@@ -4,7 +4,7 @@
  * declaration stays as it was.
  */
 import { animate, DURATION } from '$ixirjs/ui/authoring';
-import { stopMotion } from '$ixirjs/ui/components/element';
+import { stopMotion } from '$ixirjs/ui/authoring';
 import { TreeContext } from './bond.svelte';
 import type { AnimateTreeBodyParams } from './motion.svelte';
 

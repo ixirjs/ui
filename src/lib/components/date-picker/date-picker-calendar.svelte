@@ -33,7 +33,7 @@
 
 	// The calendar IS the popover content: `Popover.Content` renders `Calendar.Root` as its element
 	// (`base`), so the panel and the calendar are one element, as they always were. `role="dialog"`
-	// and the label are what `DatePickerContentAtom` projected; Calendar.Root echoes a role and name
+	// and the label make it a labelled dialog; Calendar.Root echoes a role and name
 	// it is handed instead of its own `group`/`Calendar`, and a consumer attribute wins over both.
 	const calendarLayer = $derived(datePickerBond?.props.presets?.calendar);
 	const headerLayer = $derived(datePickerBond?.props.presets?.header);

@@ -2,29 +2,26 @@ import type { Component, Snippet } from 'svelte';
 import type { ResolvedMotion } from '$ixirjs/ui/preset';
 import { hasMotion } from '../resolve/motion';
 
-export type ComponentBaseValue = Component;
-export type SnippetBaseValue = Snippet;
-
 export type ExplicitComponentBase = {
 	readonly kind: 'component';
-	readonly component: ComponentBaseValue;
+	readonly component: Component;
 };
 
 export type ExplicitSnippetBase = {
 	readonly kind: 'snippet';
-	readonly snippet: SnippetBaseValue;
+	readonly snippet: Snippet;
 };
 
 export type ExplicitBase = ExplicitComponentBase | ExplicitSnippetBase;
 
 export type RenderTarget =
-	| { readonly kind: 'component'; readonly component: ComponentBaseValue }
-	| { readonly kind: 'snippet'; readonly snippet: SnippetBaseValue };
+	| { readonly kind: 'component'; readonly component: Component }
+	| { readonly kind: 'snippet'; readonly snippet: Snippet };
 
 export type RendererProps = Record<string | symbol, unknown>;
 
 // Explicit wrappers avoid relying on function shape when a base is ambiguous.
-export function componentBase(component: ComponentBaseValue): ExplicitComponentBase {
+export function componentBase(component: Component): ExplicitComponentBase {
 	return { kind: 'component', component };
 }
 
@@ -38,14 +35,11 @@ function isExplicitBase(base: unknown): base is ExplicitBase {
 }
 
 // Compatibility path: historical snippets are arrow functions without a prototype.
-export function isSnippetBase(base: unknown): base is SnippetBaseValue {
+export function isSnippetBase(base: unknown): base is Snippet {
 	return typeof base === 'function' && !base.prototype;
 }
 
-export function resolveRenderTarget(
-	base: unknown,
-	fallbackRenderer: ComponentBaseValue
-): RenderTarget {
+export function resolveRenderTarget(base: unknown, fallbackRenderer: Component): RenderTarget {
 	if (isExplicitBase(base)) {
 		return base.kind === 'snippet'
 			? { kind: 'snippet', snippet: base.snippet }
@@ -56,14 +50,14 @@ export function resolveRenderTarget(
 
 	return {
 		kind: 'component',
-		component: (base ?? fallbackRenderer) as ComponentBaseValue
+		component: (base ?? fallbackRenderer) as Component
 	};
 }
 
 export function resolveRendererComponent(
 	target: RenderTarget,
-	snippetAdapter: ComponentBaseValue
-): ComponentBaseValue {
+	snippetAdapter: Component
+): Component {
 	return target.kind === 'snippet' ? snippetAdapter : target.component;
 }
 

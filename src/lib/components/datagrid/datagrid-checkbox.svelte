@@ -10,13 +10,13 @@
 	import { untrack } from 'svelte';
 	import { Checkbox } from '$ixirjs/ui/components/checkbox';
 	import { DataGridContext } from './bond.svelte';
-	import { getDatagridRowContext } from './context';
+	import { DatagridRowContext } from './context';
 	import type { DatagridCheckboxProps } from './types';
 
 	// The row as an INTERFACE, not as a Bond: a row is only a Bond when the consumer passes
 	// `factory`, and by default it is a plain record. Both publish this context, so everything this
 	// component reads about the row works on either path.
-	const datagridRow = getDatagridRowContext();
+	const datagridRow = DatagridRowContext.get();
 	// Separately, the row's Bond IF there is one — handed to `<Checkbox bond={…}>` purely so a
 	// function-form preset entry is still invoked as `entry({ bond })` with the value it always had.
 	// A record row has no Bond to hand it, and passing the grid's instead would silently change what

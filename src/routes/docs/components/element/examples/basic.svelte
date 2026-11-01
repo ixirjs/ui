@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { HtmlElement } from '$lib/components/element';
+	import { HtmlElement } from '$lib/kernel/element';
 </script>
 
 <HtmlElement as="section" class="border-border rounded-lg border p-4">

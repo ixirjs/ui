@@ -425,7 +425,7 @@
 		"reason": "Retire the lifecycle trio runLifecycle, isLifecycleKey and hasMintedLifecycleKeys from kernel/render/lifecycle.svelte — dead across the whole redesigned Kernel: zero production callers (the Kernel wires lifecycle through its own oninit/onmount/ondestroy props; only the trio's own specs and the root-identity audit whitelist reference them), never re-exported on the published surface, and step 9's earlier retirement (b53507e7) already removed the last browser-fast-path consumer of this file's snapshot pattern. The module's remaining surface (createLifecycleKey, lifecycleType, getLifecycleProps, LifecycleAttachment, LifecycleKey, LifecycleProps) is unchanged; hasMintedKeys, runCleanups and the untrack import die with their only caller. Measured 2026-09-20 by executing the deletion and fingerprinting the packaged build with the api-contract pipeline; the gate diff at that state is exactly this declaration key, no surfaces or exports ripple.",
 		"checks": [
 			"src/lib/test/contracts/root-identity-audit.spec.ts",
-			"src/lib/kernel/render/lifecycle.svelte.spec.ts",
+			"docs/adr/0012-readability-cleanup-window.md",
 			"scripts/check-consumer.mjs"
 		]
 	},
@@ -493,7 +493,7 @@
 		"reason": "Declaration file removed from its `components/portal/mounting` home; `port` moved verbatim to `src/lib/utils/port.ts` (portal convergence W1, C5) with its spec alongside. Additive: no signature change — the deletion here is a relocation, and the same content now lives at `utils/port.d.ts` (see its entry). Today: mounting/ no longer ships a declaration. Tomorrow: nothing can import infra from a family folder for this primitive.",
 		"checks": [
 			"docs/architecture/portal.md",
-			"src/lib/attachments/portal.svelte.ts",
+			"docs/adr/0012-readability-cleanup-window.md",
 			"src/lib/utils/port.svelte.spec.ts",
 			"src/lib/test/contracts/layer-arrow-audit.spec.ts"
 		]
@@ -507,7 +507,7 @@
 			"docs/architecture/portal.md",
 			"src/lib/utils/port.svelte.spec.ts",
 			"src/lib/test/contracts/layer-arrow-audit.spec.ts",
-			"src/lib/attachments/portal.svelte.ts"
+			"docs/adr/0012-readability-cleanup-window.md"
 		]
 	},
 	{
@@ -1410,6 +1410,1286 @@
 		"checks": [
 			"docs/api/deferred-content-review.md",
 			"src/lib/components/tree/tree-motion.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/authoring/index.d.ts",
+		"before": "83ddaba3ff3e4cfe06a9cc8d9819a7a68d239b8f3eba65ebb665f7b70f0adeca",
+		"after": "895f1cc4844a3aecadf433160248a98190392bf536a8476ee228133adb4f9929",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/capability/index.d.ts",
+		"before": "a10a663074174d17e3f0857d3ac5f08762070f3cc296441a7d70effb213832d6",
+		"after": "e79eaa5ad70942916daf6effa5eeb8f399d415841975f038bda5059fdf8837db",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/capability/models/disclosure.svelte.d.ts",
+		"before": "ef61bbd9419406c4df5b2e7b44fbab0f13f790c7f4196e7c20f9f65f84bb2594",
+		"after": "88e9464cb7dc4bc6f5abdf144d7c5878813f4c542189d34462a9c2e4ce7f3c97",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/capability/models/index.d.ts",
+		"before": "237612c618defc04c1a4fcbc8d26c615bc203d6f6597ce6977ff87af4af3f524",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/capability/models/interaction-policies.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "7b9e831ebfc55bcb3c6cb4ea9563b7b28b2bf15e72ed6b46e8b5667977d51d88",
+		"reason": "Additive: new declaration home or new export (ADR 0012). Today: nothing previously reachable changes. Tomorrow: further members are additive.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/capability/models/interaction-policies.svelte.d.ts",
+		"before": "1e6208d49bdea35a9914600d58700ef8c85e24f972270814ea16d39cb0c1b351",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/capability/models/interaction-policies/shared.d.ts",
+		"before": "7b9e831ebfc55bcb3c6cb4ea9563b7b28b2bf15e72ed6b46e8b5667977d51d88",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/accordion/accordion-root.svelte.d.ts",
+		"before": "da79300e5128623f65b2224152742b9b25e25af91413b9eaee4c69842f731670",
+		"after": "04d16038c131104926c3d59dc7d91cc88e5b66f10a6719ac5772231354b044e4",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/accordion/atoms.d.ts",
+		"before": "552296b06aac414e0eb66c8d02dea245e4266df508799430b09a72e4e3d901fc",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/accordion/index.d.ts",
+		"before": "94661cd524c2079f2a34423cccf29d9f6ba15c873500e8d6801f8b364c1f8344",
+		"after": "a4aeb7402c595125f5e2680f4b8d5d721c8ba31e6e8a416cce8015a20c1b9e8c",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/accordion/item/motion.svelte.d.ts",
+		"before": "b986114110b3eb800145e18ce58fadcb1510634da89d6b2d7521737de9c88b10",
+		"after": "5e4e33e1f7cec9c16eafc9a640c641518c2a25719980d8be996eb1677170371e",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/checkbox/motion.svelte.d.ts",
+		"before": "d89b0459b7ef7ecdc56757527e8bd64512be530c06b9616ecbeeff401e303807",
+		"after": "ea70a93d5fb3ad8a4dcb430852b8594a85f7985486066c6105fc9580dc88dedf",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/combobox/atoms.d.ts",
+		"before": "a00f8002e8a789fe3462aff49468a0ecbc55e792f5bf472820bb42677cece5a9",
+		"after": "4e90c5a5390df998ff2391c79e862de0f84dc9378f617e6653cb831680121720",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/combobox/combobox-root.svelte.d.ts",
+		"before": "4a57bf252b0caae4db6a77702d7ea25cb5521d00e170909c24d7f11746b7d1f4",
+		"after": "f5226bad7dae9d37dfbc1aa9778bffee7e74547c070df27b4f5b7716c66feda8",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/combobox/combobox-selections.svelte.d.ts",
+		"before": "04f58e999975306ff6ec8b90d7c361bca4e1f13771ef2058dc3657a9017d5a6c",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/combobox/index.d.ts",
+		"before": "85ae25287f7c327a695c1145d708530068b83d67793995be7b518000f3999cf8",
+		"after": "ca4ac46fdd97068cfeacc4231031390b65a6a83778868b9bc11290ac312447e7",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/context-menu/bond.svelte.d.ts",
+		"before": "d5a2b3770dfd3fb3956976fa2785fc4b59b440685d69cfba618818032beb5191",
+		"after": "5a61ee46c9b54acadc972fe540480e5ba64517911de79a4c2047803b5de5169d",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/context-menu/context-menu-content.svelte.d.ts",
+		"before": "21b4933bce0a99de47ab09cc1be5020746b730f5c3c422b01194c6bf0df8edd5",
+		"after": "aa1c3d7def014321f28a0ce06705c78df479a04bc7f3c9779b0fa6d2a538fa2d",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/datagrid/atoms.d.ts",
+		"before": "c9874fda3d9ee9471ac482be001dbcc7b3ece777b265cd9a0e694566c0e98ac3",
+		"after": "d7e1ccbef29a4e6e9350f7178ee0eb909d75c1fa076b54fcb11c73d127303518",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/datagrid/cell/index.d.ts",
+		"before": "8343617757d81e46613d56bad3c143b420e57d1d31c78046907054e4626dbe55",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/datagrid/column/index.d.ts",
+		"before": "e9be1b2dc3be2d8e90e27336b8e99ff871324afe6daef3223ff67fd35e6902a0",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/datagrid/row/index.d.ts",
+		"before": "77c1979e66c6fdd32cf704bbf5aa41ea9208d24e4a63d1af957cf7250ebf3dc5",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/datagrid/types.d.ts",
+		"before": "a650b0cf5a4cd9364279351e7e340ade346437dba6dc142faab67554fb0e8774",
+		"after": "45ea17a0f5d000df371426000531a1e2690d1532f8de0bb243ba6958e93cf88f",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/date-picker/date-picker-trigger.svelte.d.ts",
+		"before": "f85adbefb6add27768fee617bdafadcc9fb269d4e5127e55ecfb57e39b411a8e",
+		"after": "7cc4f4225861d1c16ee6353f9daec80ab569344e6fc0b5e6256f2f3e5f8848e4",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/divider/divider.svelte.d.ts",
+		"before": "9cfc8aaf71e645adf6d607f0e4e2bb43478af3dd32fd8288e8f1575835df31d1",
+		"after": "183d8d6404921b51d1d7e2e5e63317828ae04903b1c5985aaf719a00cb47ac77",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/dropdown-menu/index.d.ts",
+		"before": "c1f0d9ce55c18c64a376f615515a625ae51c0385e0a91c059a872cab2c6c28cf",
+		"after": "ce037e0a1874cbd6feae5313fd2842279a28d80fba7788279f29097c3a73b15b",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/dropdown-menu/item/controller.svelte.d.ts",
+		"before": "142c0c5d2e860fa88d9da46f1271fc5aebbe90b0cc5391dd76210e7b0835307c",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/dropdown-menu/item/dropdown-menu-item.svelte.d.ts",
+		"before": "e8e64214ae95e8f8afef36f95915a73b81405b9a5b11c56780fc48c54fceb4ee",
+		"after": "8a31c8f0e3505997a00b7be7814c35f4e93903da7aac76c3ada70e461c520ca9",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/dropdown-menu/item/index.d.ts",
+		"before": "b11498a257a2c84c91426045ebe67dda576908af5288914dff53ee39612ec660",
+		"after": "6e9de5e23f5bab0cb81a403ea967fdc1b9ac0803ae02d7f0d61e678eeef69108",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/element/index.d.ts",
+		"before": "123b7958a71e3c68dc55adbd5c0bb5c7afd4a3c3ba0e31620462f9a75bf6ba37",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/form/field/field-control.svelte.d.ts",
+		"before": "422e29ef6b7c253ba0493a41a4cd68ff2dc077c9d39b6a010fff8a60aeb0a8cb",
+		"after": "5c4c848e6d4c80c78bf6f2a4ae976f50f4b557782710d96ecb4e308ae47c132d",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/form/field/field-error.svelte.d.ts",
+		"before": "3feee93d7082926c31afd59b3a307c2504b1c4e0e6069b5ef8dbad10e2b6e0cb",
+		"after": "020ecfde84d14439e5a40c5671f114ffaeaf08f065adc114dcaa93253f8b151c",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/form/field/field-label.svelte.d.ts",
+		"before": "bd2592f4af21624a19ca0af34a0b3f6917dbd8f4d7e6309af5edbb89cce22805",
+		"after": "32eb89cd5390ef2b755fe822f0a64cd1c53f4fa80ec8e84c0b89d1082c847df9",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/form/field/field-root.svelte.d.ts",
+		"before": "827c6a321016bee75973512595e2d7845fb3cdd6876007faf2c2d5f511800a86",
+		"after": "8db9b69f4dec10fc284a43a7356cba0000756a10939a8b319c5386d774da1e29",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/index.d.ts",
+		"before": "a37808e24188943c48e145726ec1c1ffd95e4f7278e3c325b31a8fc4ccd207ed",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/input/input-control.svelte.d.ts",
+		"before": "0324ecd6c8e43fabd6e941d83612a7bc382b246fc64595f576ffedb831364757",
+		"after": "aa94caad6e8c3c6ee6bb13f1eb12e298ed37bd9c6854ec5a2fa69d0557e390fc",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/input/input-icon.svelte.d.ts",
+		"before": "f5b3d8c525e61d45cd6e1e3b04e973096e6dee6b73026933ee153f98f3899a49",
+		"after": "6d8982c6121fe8a081c471ad2ad8242d69fa17ea6c53c646613456298ce71fb7",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/input/input-placeholder.svelte.d.ts",
+		"before": "28ab925382ec08e139d88f74f3615c47b9f390e99300f18d26dc2854ef4e3425",
+		"after": "2635ecf3f2579cad1556078dc0b2ad0d07d5fd6f8995e1b1297f6161ffaf5b24",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/input/input-root.svelte.d.ts",
+		"before": "d293c55178c222c98a0a95a19fb77ef8f5a2d8564ba3d4f31585df44dd4244a1",
+		"after": "7bd626d4e1b9024d24d774742a88cf1fd5484705fe31fab40f8a4c512f9db231",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/label/label.svelte.d.ts",
+		"before": "36ebdadf26d252684333b13c1fbd3aff7fe902513546ae8f91e5e7c984ace9d8",
+		"after": "ef67f0ed8bca8b49316413f50474feb44189837e4a5ee4ea621bae9d18a53531",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/link/link.svelte.d.ts",
+		"before": "6609a16cf5350fa0574fe24563935b66b3454a65a6fd29d5e793b5f085e4af1d",
+		"after": "6f7b4bd5c2e2eae224c382c0b928a72724be1276629648a82c4894fd5f844cfe",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/list/list-group.svelte.d.ts",
+		"before": "86380d2c62d1287b1b3665c207d57b7300a4e063618a82706d74c3af928c5e18",
+		"after": "713b428387aee4fc96995759e51bb2595db7749ddc50fbcb1477ad26973c7eaf",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/list/list-item.svelte.d.ts",
+		"before": "3db752703fe6f30c0eb8551b38e24df58d86a0b93613fc5785944b12d66c646b",
+		"after": "3a72100d87996430a0e1fd4d2024b0d8b660d6157cca7b495305c28e63fa6fab",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/list/list-root.svelte.d.ts",
+		"before": "5776c11b12955059d456fba06d7ef34e112c4f4cd0a759659155e95b6edfc741",
+		"after": "5c0cd530debeedde8581cfd4169fbbf8b480e4f33df73227b830fa6b795fb48f",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/list/list-title.svelte.d.ts",
+		"before": "0060455e03de151a2c3de145f5e54886aae62daf65bc5928ad91f5da9d087035",
+		"after": "143e1f75e379ff78aeb557dc9c34753799d528071d73206446667a12847fe93a",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/overlay/popup/types.d.ts",
+		"before": "c6cd0cfcd8f627f77abc447b75063c1f73e96798ef52593016c4ae3e226bba1e",
+		"after": "3923a063a79fcd2c468702ee73458087f81283a46efb137224b16e963525e61c",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/popover/bond.svelte.d.ts",
+		"before": "86dfc679d7c4aa027224b9969d710453cdec59f27cc9bd5741b1f3f1287df74a",
+		"after": "67dc2566435e66b63649890401e56d6acdede313a077fe37250281a29c6a9f34",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/popover/index.d.ts",
+		"before": "ee944c1eabbdb4f0acb29d5e0bd9f8096d591f4caf71cb7154459b6311409ab4",
+		"after": "4a22c248afaee33f4827c488c7a1e933c7c4c87a015764b6534f1f01c2ebbbf1",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/popover/popover-content.svelte.d.ts",
+		"before": "52dc998b809e637fc6f1692bc6599ba8c49df063b2f83382ba7d66a167e0a61a",
+		"after": "20f0f7bf5f5c6334f1ab9161ad6b9e6a77205b7b64312c14d14527ae5f3d50f5",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/popover/popover-indicator.svelte.d.ts",
+		"before": "246065ad29b511dc15a90660e8cc46ab055b05019effca5a0093b5d6cb615f8b",
+		"after": "99314adc7ac5b598f03199fde1f7128f9402e18bd24b49939e63e94bbfe7ee29",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/popover/popover-tail.svelte.d.ts",
+		"before": "06f347465a624080eaaf15590cad50b81d0fa7d592e0d02fe18c2dfac52031e6",
+		"after": "ab7a7d1547f7711b55716f58bdaee3cbeec3d8c6e25e98c812db379f51cd4329",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/popover/popover-trigger.svelte.d.ts",
+		"before": "3a7b526a8b0108588375dfe41e561047ff4dbca6d02f003023554f409b8c15a6",
+		"after": "5ef77e5e97938336f81eb16bd688bbbc4446bb82685afadcd803a41bf409838f",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/portal/index.d.ts",
+		"before": "1a7d80c7d5196b0539678030a9a9af6b43de59aace7ded7299fbc543c829b1f3",
+		"after": "b1a70bba1f03786d82d32cebf2ee1c127f47915de06dfd57e1b2a191f1624f62",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/portal/instance/bond.svelte.d.ts",
+		"before": "1a52d0c356d44dbf38412e2935ed2ebf0cbaff7eeff18c42d7cb819ca1126525",
+		"after": "753981ec313dc85820d053f52a940281eb14a0292a45281414c194ab24e27aa7",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/portal/layering/index.d.ts",
+		"before": "f37e8025374dbcbe8f901c7ed3dd4c23fa3aafa6f22f7a7ffc10a3d7e2ac2e66",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/portal/surface/index.d.ts",
+		"before": "ceb9b1476cb08688fcf0c1ddd6b038c205af432ff423b586298bf84503bef654",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/radio/motion.svelte.d.ts",
+		"before": "adeb6e656f6435d550a427f8df178e92c0f206a604d592cccca3744b6acd2895",
+		"after": "163a27af70997089d73343a283f1a7380f750870fd28621dd5e31e8874762911",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/root/root.svelte.d.ts",
+		"before": "a0fa473e72938da04b940fd99ed89db5b3016f1cdc2f910b780f419b9777a8ea",
+		"after": "8ff37f341b04c84258f31960bc1c5631318215c39ecc5f2ae646cddf5a69dbbe",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/scrollable/scrollable-container.svelte.d.ts",
+		"before": "1546aea4e0e61e368721d8dad0aa99576f229b030e2d0a081fee1bb9c551934f",
+		"after": "6104dfdcb6dce7ccce401293f159d9a5355820006e84cd9a3815dc66bcb3d17a",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/scrollable/scrollable-content.svelte.d.ts",
+		"before": "9acd0d1dc508a32343e316eb2c8c5c5649d71232c4a0a1e60b8a56b0189bc439",
+		"after": "bdc1627c013266a4d7ef5d31b03f6c08ba771137339510fb26a384c643950f29",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/scrollable/scrollable-root.svelte.d.ts",
+		"before": "f505fa8060f92978dbc7b608a70acffbb0f7f46abc40388e39baf6678b3ea990",
+		"after": "9e97fc62d35a8b4183e0dbf2a8eaa0a42482d1ed850efd5fa99c3031a6534074",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/scrollable/scrollable-thumb.svelte.d.ts",
+		"before": "9808927877c63d03ccf2bf70389a3032db231761ba231ca98faac91d35427e4d",
+		"after": "e5fa8fd51dd6e609f56a7211c0e8edc694ac34732cea9b3d00e6202a5542410b",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/scrollable/scrollable-track.svelte.d.ts",
+		"before": "e06b7d332286e73d8e1cf023ed410dca6db8cecf9a8ca4ea962f0711e6dd01da",
+		"after": "50f43ade661e536cc2d56385479655db4d67ee57df2a799a5df6da40dce70ec3",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/select/index.d.ts",
+		"before": "70a952e39469132780480d7f8930abaa616618d8345c96d1ae1f6b1eef5ff07a",
+		"after": "3e94db34c286b1b8ca2ed96ee79790871585d5ec62627ac0ab6403cfb89d7bd9",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/select/item/attachments.svelte.d.ts",
+		"before": "edaf6a21c9a5cdce8ef1164d15d0a68b82ad828813c5d4c2f36157899cc0da0e",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/select/item/controller.svelte.d.ts",
+		"before": "c45327f1a00e1197a714b753591f6d8d99d0d05dff153695d1b94ce173a44f48",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/select/item/index.d.ts",
+		"before": "f1aab5112561fbcf71fbc7c2160c8be6e977f8807bf2bfb419291b01a4d77774",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/select/item/types.d.ts",
+		"before": "6f03ff7dd273a9cabd0819cfb95215f2b4ee8b74ecd6682a2a37bd1f574dcd86",
+		"after": "3680d68055824a540cb8ce9a8f108b3afea8659ea64da6272c6f8526fbd1d37c",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/select/select-root.svelte.d.ts",
+		"before": "0c92b0eb364402c91317a4c6149776a8482ae0697a281218fc52864b88858ff9",
+		"after": "ca371f73898f4a944566f6614c35383acedb79e53d6642e7f8648af453ad1fc3",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/stack/stack-item.svelte.d.ts",
+		"before": "738dffab790114276806c2b9a0feacd00e776d0e08264a221202880655272453",
+		"after": "19e4536baa788d436d090fcad9fdad342f00991c3d1f648d5c0959e4a7a7c6e7",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/stack/stack-root.svelte.d.ts",
+		"before": "ed6a63407eee113af8cb02dcb37439556fd2ea8a7cc8924e4e81915cda5cce24",
+		"after": "d8f0615687819219a27388d2c857338a82bdafb37416d70bba1fac3d2d38f6cc",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/stepper/step/step-body.svelte.d.ts",
+		"before": "32a317074b8ce1f365944493c5deb4c8f608abfb6dce2ebe3444f4833c2b3f25",
+		"after": "dba30acd9da9a012bb17ad653d39682fa7fdce0817c833f36f61c3a257fc0197",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/stepper/step/step-description.svelte.d.ts",
+		"before": "7b5f443a8f9a95bd1c461e4bc1c51e3346bdcd3d511f5fe5c3e674abd16e9f9a",
+		"after": "10241cc258204a4ef2a638380ad682851bb10ae64d985cee84cb548c863cfe9c",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/stepper/step/step-header.svelte.d.ts",
+		"before": "446213d2559172581f717ae9acf23685351c95dec2da813acf73b2e87e27d0a8",
+		"after": "9b9c65e080ee913ac2f314a036d4d12791b55674c55a300fdf36f157d22e80bb",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/stepper/step/step-indicator.svelte.d.ts",
+		"before": "bf924a21b0454694c4e746c414b8be4ca63ab17169f3a2ba709ee2a793819e0b",
+		"after": "05c01045f7e430cf6da730e695a3b94b857b2081755a4251a7766e1ac3eb985a",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/stepper/step/step-root.svelte.d.ts",
+		"before": "9492e453feeb9aa32e51ac71d8cb6560b7e672ee179e77ac7f145590fc1014d9",
+		"after": "9056fb0be714be57e64591a4a2f7816844fb30bbb79c453b7843487d2bc37938",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/stepper/step/step-separator.svelte.d.ts",
+		"before": "9e9c2d68b393ba8c31e770ebf6e27d07ccd7b0ebb598e98b3dd3c3f4f6d1c13e",
+		"after": "3056a6a46009d8c9ab2b3a7f3647db919cf7e88b9d69bb2965814bf7e9acc4dc",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/stepper/step/step-title.svelte.d.ts",
+		"before": "9787512d6e963f2721dc8d6728a9b987fc9fdb4b76b7a05ab7ee32d501d42888",
+		"after": "82bbef6901089a53ebfdf215daf3639203e1412096980207be1eface71d69dde",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/stepper/stepper-body.svelte.d.ts",
+		"before": "2efda4c8488ce250f69128f40f7c27ffba79ee08762e8448377ce3027fdecdb8",
+		"after": "6d099d12a1c76384c265af4c6e7b443182a31af3f74a3946aef3824801babb8c",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/stepper/stepper-content.svelte.d.ts",
+		"before": "915591dc46294d4542f05eb8eee8fef0044fe1ac2b0bce54f1e66a55b43fa55e",
+		"after": "f4764517a975497d7e58ea3adda38290e2d98abc24942da16d266a7e544fdf3e",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/stepper/stepper-footer.svelte.d.ts",
+		"before": "a57e2c423cc36caa61991a8522e84d34dbaf087837d4fd2ef6540535a78b5fdc",
+		"after": "cf9b60e5921d053023fc6bfee59adc24ccde6301312b9947ef764bf16be6d5b4",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/stepper/stepper-header.svelte.d.ts",
+		"before": "009894ea06aeb1a8591a081af22160a23017f19ef52a387c23fc65db3d5e89ed",
+		"after": "b9382653714348a281c300ce414d13bc513eaedf37197e3f0f36da5814e400c4",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/stepper/stepper-root.svelte.d.ts",
+		"before": "4ef77f67131d138572324a98e49d2eb10522a8168c5760f859ee95c565979023",
+		"after": "e443296a34028a9cbf9fa722e25dc70bed0eb418a1bc76103c11362a5c9484ee",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/tabs/tab/tab-body.svelte.d.ts",
+		"before": "315a94e526ff2f0ddddc36b534ede4a5a7f31cc6281e185183d1b73039e02dc0",
+		"after": "44045e50eddadbccce74631b7273985bf13efa07e0cff0e2479ee2c257251380",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/tabs/tab/tab-description.svelte.d.ts",
+		"before": "6571d61edaa2314c07bf8b320e3e7d2514792db47939e92041c55f65ecc51cb6",
+		"after": "515eed84c930bdbc0944ec00c98b414c4f16100de94f2d2a9008def3cdebfd9d",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/tabs/tab/tab-header.svelte.d.ts",
+		"before": "05c5ceb07ced0b4d5ad40c563c7cfe062b1c08010b87893202eb1a97ba94e6da",
+		"after": "b8bf80187799dff637ea9dfda26e1dc6adf352b0aff97e5688013b0fc16d87dd",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/tabs/tabs-body.svelte.d.ts",
+		"before": "37e9f483fff008d3142b064af2ace2479ec99bc7195dcd523cfcc0054972c6a3",
+		"after": "63f49d11d5449815b98cbdf7873f1ac81cf0f1d9fc4e643a38fdb32b42469594",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/tabs/tabs-content.svelte.d.ts",
+		"before": "ca716a56e8c3903dd2cf8c52383544d6d500613989c162ee0ff2f5aca4e6a04e",
+		"after": "b2a0aadb1c8d359a5a0edf3758fb2a726c819417d8a0fee36b4146fea653058f",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/tabs/tabs-header.svelte.d.ts",
+		"before": "337a6437d50c9ba9c4d3e4e7d64b8135d5ae445185f300bb03711eee7bebe415",
+		"after": "f640984a4eb99100612ef2f414b3347a98d14f739ed3bdaa246a029aaddc336e",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/textarea/textarea-root.svelte.d.ts",
+		"before": "2105f8a854e3652fa8c556ed781488e4350dd6354bdf98a834ac26f0f6d02121",
+		"after": "e36aca4a0ebef87e26038e1453a0683fcdd279c6b7aafd43b33a312a4dd8a775",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/toast/toast-close.svelte.d.ts",
+		"before": "3f54515a61cc4cae4af3d49f8b2f18f7865185c7ecc27c107cc6f3a0765bf589",
+		"after": "c2919508c892e7010b4462a3bccd3782bc3081ae96313279566470e3a26768a8",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/toast/toast-description.svelte.d.ts",
+		"before": "a1ebd3eb866654647356efa251918802acb55bbcba8035573bd5a065c4d2177c",
+		"after": "2bf207eaaf686f44fe6638ec7db8ef048825f71190ddcbb7cf5695a4963d876d",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/toast/toast-root.svelte.d.ts",
+		"before": "0839e99bec52d14649f3d1bc049b5c047a8bf7a7aef2954e88fd160cfefb55df",
+		"after": "64355db407c81735e56ea91f71254f098cf81fe245506474a53f7b771717bfed",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/toast/toast-title.svelte.d.ts",
+		"before": "3a702457a3dae10ff3dc42d41f64558a879ae933932d5f8ead066ca69c13bfe7",
+		"after": "c4ccb7353fa0c9509db284643afbc7393ea05cc61b30ee269c7bdb2f46bed892",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/tooltip/bond.svelte.d.ts",
+		"before": "9e31ee9cf23aedadd8b6331d9e981c60d4c8ea9b46bd7b64cb3aa0a05ddb751c",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/tooltip/index.d.ts",
+		"before": "579725575eefb0fe36dd3b39411d6aff78dc0788fbab26cf61731835692a528b",
+		"after": "7ebffb35eea78b5c396376aded27e3da419cdc5651eea1f3152fd2503e82c9f3",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/tooltip/tooltip-content.svelte.d.ts",
+		"before": "00aa0b5206e5fac19160129f5b8cfcc6661ed1c978f55dcfab87ec84a69539aa",
+		"after": "70de768ce22d9595480284ccd14ece3999ac0ba6f293ad4abc72b42d08c4e741",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/tooltip/tooltip-trigger.svelte.d.ts",
+		"before": "f68978c3c538e0bfaafb7e95006c06ab683827cdb33cb4769fb9b1afad34844f",
+		"after": "7af2241c660a97c5e5ee191360b3c4274387c08a69f423fa3c271b00df181ff0",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/tooltip/types.d.ts",
+		"before": "50438ad6f7f0dc030944f85453cf4bbdb0528be9463c9e7be8c7433811f7ce63",
+		"after": "42045ccb4fdeaeb42604ed6dbcfd6ed925bdbb4d3620ad33fee841f24e7b5408",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/index.d.ts",
+		"before": "86972bda1b0dccb16cd944c63078926e606e3fc88fa94999e29d299e59c0b9a3",
+		"after": "005bab621023b213323d0b0c5c008e37e6e194f440c37384a076134305e559dd",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/render/element-branches.svelte.d.ts",
+		"before": "6bc6e1bcc851f2569b588bfb59ff7068f6dee111a17e1302c1ddd9bfd1f03998",
+		"after": "514f75cb92200e1603223f2b8f86e57b8ef8bab39bdcd075a2b8e205d813f795",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/render/lifecycle.svelte.d.ts",
+		"before": "bee6d6f5f9576dbcffbf5530a5ce4ce50a796686bd48eab89dd0b24e24faa238",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/render/render-mode.d.ts",
+		"before": "532570dae0778728f50edc10e331915388f5344783d3ddfc87febeb6a2f24be0",
+		"after": "f27f36e5dc225d9835e1bc8dcca6769447808bb993b499ee4ea0edb6966481e9",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/render/render-target.d.ts",
+		"before": "ad9da1a548b532e2396aab4a0fb59c6bb5c8f7f0c08fbb19ba3890eaaed381c3",
+		"after": "a0107342ffde0158f42fadc9f82b744e87e4195e58651485ed3730004e832811",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/resolve/cache.d.ts",
+		"before": "698b4381febcc0c77e5a20fc4844ca7ec5d9b64e9eb0f5e464cf95b14959f34c",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/resolve/classes.d.ts",
+		"before": "4bc31af65a8787dfe3d0bed79ac0b54c1d5655f4fbbc5068315439e22626af16",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/resolve/fold.d.ts",
+		"before": "1675333237123af5d33917e837a9ba858a60715741e2f86ad584225f2a97cc4d",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/resolve/index.d.ts",
+		"before": "331c32b5bf9f9b413df1096605f159e3b9c503cf27811f913c65699977559573",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/resolve/presentation-props.d.ts",
+		"before": "bcee13dd8f43fe94f0f8f6bda857e95a0f0f6a5a6cb1086267e7e3885ccb12a9",
+		"after": "12e2a1971ab444d041f5e7af1e6ec5ca1bc205f3a264c89d0885749153736549",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/resolve/variants.d.ts",
+		"before": "396bb216d1f3bb25a4b403e4f10b0ebb752088cfc46078466245ad42dfadc462",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/types.d.ts",
+		"before": "3746381f4a00ff2ee0f9f185c161c640ca44b8d24e3d8cef14c4b416957b52c7",
+		"after": "c2ecb42c37cf8b1d692bda82e831e3893c7e2300b7f3ea4423d39fc864e1935f",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/preset/context.svelte.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "05200d0255a2cde45c1175a233bc009ef65823f322975a2b49b1df10eb7e61d7",
+		"reason": "Additive: new declaration home or new export (ADR 0012). Today: nothing previously reachable changes. Tomorrow: further members are additive.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/preset/index.d.ts",
+		"before": "31302b62e961bb125800e5e4e4493fbefa256504a3bf4166684c64e319e5776e",
+		"after": "89eb07d75cb3769cbafaef3966a0d0e6065ba9878385fc0f46877ad501d61c84",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/preset/types.d.ts",
+		"before": "52ef30e51563a5adae1af519f1ad35389576ac10914f4dba4f8f898e9381d7ee",
+		"after": "14dcf4142488e5cb19d2a0b6e32162d0917f98858e9f85999e61d5d3d6ad88b7",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/public/components/element.d.ts",
+		"before": "887ef0fc3b9d94001f6f23c460ed1df813df710f0d59ada9f0b96d4c9792166f",
+		"after": "2ea0c4468c605e0eaa1ce77a97822007eca0849f890bfa0ae62ccc3c4ba0c1bb",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/public/experimental.d.ts",
+		"before": "afa02ed07fb79a0efcd6583ef8365606eb58cc4506dad0a456f2e809292e6b3c",
+		"after": "c85e6ac43cb0bafd16a3513c93a4971f21742b5219cd6af68c7b9fa93d6ee263",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/runes/color-scheme.svelte.d.ts",
+		"before": "178500aacd54a6ccb87d35af3484d94fd5b5cb090582a5dd154beefee84caa44",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/runes/container.svelte.d.ts",
+		"before": "e34a976ee4bc7075bf1e6c6a1bd39cb0d201aa30b6e9a4b37cc1869140e80430",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/runes/index.d.ts",
+		"before": "0eb15ac58376dcaf66e60095991f679e10391a4dca29fbe04420b2197d71cddc",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/types/index.d.ts",
+		"before": "fdb90438bb09848d7302e3b085be0939f853e4fc9d9bffca4e369ccdd44d4305",
+		"after": "318069aae44c13dfcd4d6a7be7821cba2d69df9d1d8c6c2056b093567abc6bc9",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/utils/dom.svelte.d.ts",
+		"before": "7b06e3f09518d3ae08fd2e75caf928dca9e019bfcb44cb11f9c2672f8dd2163e",
+		"after": "87566c770418c04c2656d729c0aa886a6e7b10a65c7362f257db2e3bd41f0f78",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/utils/index.d.ts",
+		"before": "c5216f8405db1c3b57c1d16ea95d544d17487f6f2a8f6c9091fd358a6ff9dca4",
+		"after": "d52b7445816b7c71513ae4e27b7a6a963c4b9ada0b77e1f2e2816384088529aa",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/utils/state.d.ts",
+		"before": "c8124c17652def2bb60bdd953ffebabb6ef457da9b150e4e5b9b9584f92405a6",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Removed pass-through or dead module (ADR 0012). Today: every symbol it forwarded is still exported from its source module or family barrel; dead APIs had no reachable consumer. Tomorrow: import the source named in the ADR table.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "surfaces:.",
+		"before": "9bbca20f4ec4152e1406eb803207c8ce5075877567133c78c095a70706e9c74f",
+		"after": "7921b7b455408ae9ef2bc7e9b83fcc266ac11eac3982caeef0a538a015fa1966",
+		"reason": "Same exported names; declaration homes moved off pass-through modules, or removals listed in ADR 0012. Today: an unchanged consumer import of the entry keeps resolving. Tomorrow: none.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "surfaces:./components/combobox",
+		"before": "70608dff10588f50f52aec3ed119a8a292b1f2f801f104f933b4bcdb0edd6e56",
+		"after": "a1ec534b718532fde7f98b649da33ad5fb2153a7ebcc55692958a58d9800eccb",
+		"reason": "Same exported names; declaration homes moved off pass-through modules, or removals listed in ADR 0012. Today: an unchanged consumer import of the entry keeps resolving. Tomorrow: none.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "surfaces:./components/tooltip",
+		"before": "5487af428ec76d2d4cef9799e9927ee27a258677855572c40ceec805a24dd373",
+		"after": "3943eee96375991e25fa637c1c1f744887378cb32d8191cee758afc54b86ba17",
+		"reason": "Same exported names; declaration homes moved off pass-through modules, or removals listed in ADR 0012. Today: an unchanged consumer import of the entry keeps resolving. Tomorrow: none.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "surfaces:./experimental",
+		"before": "39c949503834aae79e6a87b7a895c53a29bf9c65f5781460362cd04ea926e8f7",
+		"after": "c71d514c144b1467c420d6841159881159d3acbe4acd7ff56a8899de532d1166",
+		"reason": "Same exported names; declaration homes moved off pass-through modules, or removals listed in ADR 0012. Today: an unchanged consumer import of the entry keeps resolving. Tomorrow: none.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "surfaces:./preset",
+		"before": "f3a9ff77d4d17f351cb5792a9b223ba20bc79fb8a0023b2f47e81e52a9072c83",
+		"after": "e433b2ce6cc53a1690e2bbf02c11c0c29b4d6537429f001f87da5d2e0c3e91d9",
+		"reason": "Same exported names; declaration homes moved off pass-through modules, or removals listed in ADR 0012. Today: an unchanged consumer import of the entry keeps resolving. Tomorrow: none.",
+		"checks": [
+			"docs/adr/0012-readability-cleanup-window.md",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
 		]
 	}
 ]

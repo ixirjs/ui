@@ -5,7 +5,7 @@ import type {
 	PortalBond,
 	PortalElevationEntry
 } from '$ixirjs/ui/components/portal/instance/bond.svelte';
-import type { OverlayLike } from '$ixirjs/ui/components/overlay';
+import type { OverlayLike } from '$ixirjs/ui/components/overlay/model.svelte';
 import type { PortalSurfaceChildren, PortalSurfaceProps } from '$ixirjs/ui/components/portal/types';
 import {
 	PortalsContext,

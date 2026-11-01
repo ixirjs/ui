@@ -4,8 +4,7 @@ export {
 	PortalBond,
 	PortalContext,
 	type PortalBondProps,
-	type PortalElevationEntry,
-	type PortalStateProps
+	type PortalElevationEntry
 } from './bond.svelte';
 
 // The same parts, named directly. `<Portal.Root>` is a member expression, so the compiler treats it as a

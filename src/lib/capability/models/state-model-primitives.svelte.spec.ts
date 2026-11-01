@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createGeometry, createPagination, type GeometryRect } from '.';
+import { createGeometry, createPagination, type GeometryRect } from '$ixirjs/ui/capability';
 
 class TestState {
 	page = $state(1);

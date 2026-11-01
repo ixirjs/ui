@@ -61,4 +61,9 @@ export { setPreset } from './preset';
 
 // Headless windowing for a list of any length. Not a component — three spreads that wire an existing
 // viewport, spacer and item, so the markup stays the caller's.
-export { createVirtual, type VirtualOptions, type Virtualizer, type VirtualItem } from './runes';
+export {
+	createVirtual,
+	type VirtualOptions,
+	type Virtualizer,
+	type VirtualItem
+} from './runes/virtual.svelte';

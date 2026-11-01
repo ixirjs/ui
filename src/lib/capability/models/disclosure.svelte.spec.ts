@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { flushSync } from 'svelte';
-import { createDisclosure, type DisclosureBacking } from './disclosure.svelte';
+import { createDisclosure, StagedChange, type DisclosureBacking } from './disclosure.svelte';
 
 // Reactive boolean store standing in for a bond's bindable `props.open`.
 function makeBacking(initial = false) {
@@ -96,4 +96,14 @@ it('preserves backing access order, repeated writes, detached methods and reject
 	value = true;
 	close();
 	expect(model.isOpen).toBe(true);
+});
+
+it('hands a staged change to the next take, and drops it after a microtask', async () => {
+	const staged = new StagedChange<{ reason?: string }>();
+	staged.stage({ reason: 'escape' });
+	expect(staged.take()).toEqual({ reason: 'escape' });
+	expect(staged.take()).toEqual({});
+	staged.stage({ reason: 'stale' });
+	await Promise.resolve();
+	expect(staged.take()).toEqual({});
 });

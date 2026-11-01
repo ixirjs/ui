@@ -1,8 +1,20 @@
 import type { ClassValue } from 'svelte/elements';
 import type { Motion, PresetEntryRecord, ResolvedMotion } from '$ixirjs/ui/preset';
-import { MOTION_SKIP, MOTION_SKIP_LIST, PRESET_SKIP, VARIANTS_SKIP } from './constants';
-import { getCachedOwnSymbols } from './cache';
+import { MOTION_SKIP, MOTION_SKIP_LIST, PRESET_SKIP } from './constants';
 import { EMPTY_RESOLVED_MOTION, extractMotion, resolveMotionLayers } from './motion';
+
+// Cached Object.getOwnPropertySymbols() for presentation objects that outlive a render (preset
+// records, variants, a part's `defaults`). Not for rest props: a fresh object never hits the cache.
+const ownSymbolsCache = new WeakMap<object, readonly symbol[]>();
+
+function getCachedOwnSymbols(obj: object): readonly symbol[] {
+	let syms = ownSymbolsCache.get(obj);
+	if (!syms) {
+		syms = Object.getOwnPropertySymbols(obj);
+		ownSymbolsCache.set(obj, syms);
+	}
+	return syms;
+}
 
 export type FoldedPresentation<E extends Element = Element> = {
 	presetClass: ClassValue | undefined;
@@ -81,7 +93,7 @@ export function foldPresentationAttrs(
 		copyStringKeys(preset.attrs, PRESET_SKIP, attrs);
 	}
 	if (variants) {
-		copyStringKeys(variants, VARIANTS_SKIP, attrs);
+		copyStringKeys(variants, PRESET_SKIP, attrs);
 		copySymbolKeys(variants, attrs, true);
 	}
 	if (instance?.attrs) copyStringKeys(instance.attrs, PRESET_SKIP, attrs);

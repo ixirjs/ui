@@ -21,8 +21,6 @@ import type { PopoverBondProps } from '$ixirjs/ui/components/popover/bond.svelte
 import type { DropdownMenuBondProps } from '$ixirjs/ui/components/dropdown-menu/bond.svelte';
 import type { SelectStateProps } from '$ixirjs/ui/components/select/bond.svelte';
 import type { ComboboxBondProps } from '$ixirjs/ui/components/combobox/bond.svelte';
-import type { TooltipBondProps } from '$ixirjs/ui/components/tooltip/bond.svelte';
-import type { ContextMenuBondProps } from '$ixirjs/ui/components/context-menu/bond.svelte';
 import type { DatePickerBondProps } from '$ixirjs/ui/components/date-picker/bond.svelte';
 import type { PopoverDialogBondProps } from '$ixirjs/ui/components/popover-dialog/bond.svelte';
 export interface PopupRuntime {
@@ -63,6 +61,7 @@ interface MenuMembers {
 	readonly typeahead: TypeaheadSurface;
 	readonly ariaHasPopup: 'dialog' | 'menu' | 'listbox';
 	readonly triggerToggles: boolean;
+	/** @deprecated Same value as `ariaHasPopup`. */
 	readonly contentRole: 'dialog' | 'menu' | 'listbox';
 	readonly contentAttrs: Record<string, unknown>;
 	readonly navigableItems: MenuItemSource;
@@ -70,7 +69,9 @@ interface MenuMembers {
 	itemDomId(id: string): string;
 	registerItem(id: string, item: DropdownMenuItem): () => void;
 	unregisterItem(id: string): void;
+	/** @deprecated Same as `registerItem`. */
 	mountItem(id: string, item: DropdownMenuItem): () => void;
+	/** @deprecated Same as `unregisterItem`. */
 	unmountItem(id: string): void;
 	item(id: string): DropdownMenuItem | undefined;
 }
@@ -113,8 +114,8 @@ export interface SelectBond
 	extends PositionedPopup<SelectStateProps>, MenuMembers, SelectionMembers {}
 export interface ComboboxBond
 	extends PositionedPopup<ComboboxBondProps>, MenuMembers, SelectionMembers, InputMembers {}
-export interface TooltipBond extends PositionedPopup<TooltipBondProps> {}
-export interface ContextMenuBond extends PositionedPopup<ContextMenuBondProps>, MenuMembers {
+export interface TooltipBond extends PositionedPopup<PopoverBondProps> {}
+export interface ContextMenuBond extends PositionedPopup<DropdownMenuBondProps>, MenuMembers {
 	virtualElement: VirtualElement | undefined;
 }
 export interface DatePickerBond extends PositionedPopup<DatePickerBondProps>, DateMembers {}
@@ -125,8 +126,8 @@ export interface PopupProps {
 	'dropdown-menu': DropdownMenuBondProps;
 	select: SelectStateProps;
 	combobox: ComboboxBondProps;
-	tooltip: TooltipBondProps;
-	'context-menu': ContextMenuBondProps;
+	tooltip: PopoverBondProps;
+	'context-menu': DropdownMenuBondProps;
 	'date-picker': DatePickerBondProps;
 	'popover-dialog': PopoverDialogBondProps;
 }

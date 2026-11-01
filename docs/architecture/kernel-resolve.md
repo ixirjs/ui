@@ -54,10 +54,8 @@ component boundary worth **+2 hydration anchors per part**.
 `KERNEL_PROP_NAMES` (`render/kernel-props.ts`) is the single list of props Kernel
 interprets; everything else in a config is an element attribute. `part` is the exception
 that is both: a string is forwarded as the CSS shadow-parts attribute. `children` is
-here because a body is dispatched, never spread. `PRESENTATION_PROP_NAMES` and
-`MOTION_PROP_NAMES` (`render/kernel-props.ts`) split the same vocabulary by what
-they gate; three lists used to spell the same facts in three places and drifted, which is
-why this module exists.
+here because a body is dispatched, never spread. Three lists used to spell the same facts in
+three places and drifted, which is why this module exists.
 
 ---
 
@@ -250,7 +248,7 @@ better tests.
   eagerly on it (the accordion 1206-renders-per-item defect).
 - **The `$preset` sentinel has two lives.** Inside a `class` array it positions the
   preset classes (last occurrence controls placement, earlier ones are stripped,
-  `classes.ts-104`). As a _consumer_ class value it means "this is a
+  `classes.ts`, `mergeClassesWithPreset`). As a _consumer_ class value it means "this is a
   class-with-placeholder being forwarded" and forces the one-call merge (§3, L2).
 
 ---

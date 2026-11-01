@@ -7,7 +7,7 @@ import type {
 	PopoverContentProps
 } from '$ixirjs/ui/components/popover';
 import type { StateChangeCallback } from '$ixirjs/ui/types';
-import type { TooltipBond } from './bond.svelte';
+import type { TooltipBond } from '$ixirjs/ui/components/overlay/popup/types';
 
 // Tooltip Snippet Props
 

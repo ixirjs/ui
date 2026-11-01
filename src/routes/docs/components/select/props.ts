@@ -9,7 +9,7 @@ export const selectItemProps: PropDefinition[] = [
 	},
 	{
 		name: 'children',
-		type: 'Snippet<[{ selectItem: SelectItemController<T>; }]>',
+		type: 'Snippet<[{ selectItem: SelectItemAtom<T>; }]>',
 		default: 'undefined',
 		description: 'Render prop for children'
 	},

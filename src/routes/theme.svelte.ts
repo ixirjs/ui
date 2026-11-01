@@ -1,4 +1,4 @@
-import { colorScheme, type ColorScheme } from '$lib/runes';
+import { colorScheme, type ColorScheme } from '$lib/runes/color-scheme.svelte';
 import { createContext } from 'svelte';
 
 const [get, set] = createContext<Theme>();

@@ -6,7 +6,6 @@ export {
 	PopoverContext,
 	type PopoverBondProps,
 	type PopoverParams,
-	type PopoverStateProps,
 	type TriggerParams
 } from './bond.svelte';
 export * from './motion.svelte';

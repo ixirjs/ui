@@ -11,8 +11,10 @@ import type {
 } from '$ixirjs/ui/preset';
 import type { ClassValue } from 'svelte/elements';
 import type { Variants } from './types';
-import * as resolvers from './resolve/resolvers';
-import { resolveLocalVariants } from './resolve/variants';
+import { resolveConsumedVariantKeys, resolvePreset, resolvePresetLayer } from './resolve/resolvers';
+import { mergeVariants, resolveLocalVariants } from './resolve/variants';
+import { foldPresentation } from './resolve/fold';
+import { mergeClassesWithPreset } from './resolve/classes';
 import { getPreset } from '$ixirjs/ui/preset/context.svelte';
 import { BROWSER } from 'esm-env';
 
@@ -66,8 +68,8 @@ const NO_PRESET_REGISTRY: PresetRegistry = Object.freeze({
  * The registry is a pure view of the context value: `setPreset`/`mergePreset` build a new object
  * and install it once at provider initialization, and nothing mutates it afterwards. Building it
  * inside `createPresentation` therefore allocated one object and two closures for every component
- * instance that resolves presentation — every Kernel element plus standalone callers (slider ×3,
- * switch, input, textarea, both element renderers) — to describe a value that changes at most once
+ * instance that resolves presentation — today the two element renderers (`HtmlElement`,
+ * `SvgElement`) — to describe a value that changes at most once
  * per provider. Keyed weakly so a torn-down provider's registry is collectable with it.
  *
  * `keys()` stays lazy: it exists only for the DEV unknown-preset-key diagnostic, so precomputing it
@@ -140,7 +142,7 @@ export function resolvePresentation<E extends Element = Element>(
 	// The registry's own methods, not two fresh closures wrapping them. `get` and `keys` are already
 	// `this`-free arrows created once per installed preset and cached in `presetRegistries`, so the
 	// wrappers added two allocations per rendered element to call functions that were in hand.
-	const preset = resolvers.resolvePreset(values.preset, bond, registry.get, registry.keys);
+	const preset = resolvePreset(values.preset, bond, registry.get, registry.keys);
 	const restProps = values.restProps;
 	const additional = values.variantProps;
 	const localVariantDef = values.variants;
@@ -153,21 +155,35 @@ export function resolvePresentation<E extends Element = Element>(
 			? { ...restProps, ...additional }
 			: restProps;
 	const localVariants = resolveLocalVariants(localVariantDef, bond ?? null, variantProps);
-	const mergedVariants = resolvers.resolveVariants(preset, localVariants, bond, variantProps);
-	const instanceLayer = resolvers.resolvePresetLayer(values.instance, bond);
-	const folded = resolvers.foldLayers(
+	const mergedVariants = mergeVariants(
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		preset?.variants as Record<string, any> | undefined,
+		preset?.class,
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		preset?.compounds as Array<Record<string, any>> | undefined,
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		preset?.defaults as Record<string, any> | undefined,
+		localVariants,
+		bond ?? null,
+		variantProps
+	);
+	const folded = foldPresentation(
+		values.defaults,
 		preset,
 		mergedVariants,
 		restProps,
-		values.defaults,
 		values.motion,
-		instanceLayer,
-		resolvers.resolveConsumedVariantKeys(preset, localVariantDef, bond)
+		resolvePresetLayer(values.instance, bond),
+		resolveConsumedVariantKeys(preset, localVariantDef, bond)
 	);
+	const variantClass =
+		folded.instanceClass === undefined
+			? folded.variantClass
+			: [folded.variantClass, folded.instanceClass];
 
 	return {
 		preset,
-		class: resolvers.resolveClass(values.class, folded),
+		class: mergeClassesWithPreset(values.class ?? undefined, folded.presetClass, variantClass),
 		attrs: folded.attrs,
 		motion: folded.motion,
 		as: values.as ?? preset?.render?.as,

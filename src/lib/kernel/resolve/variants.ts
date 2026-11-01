@@ -1,8 +1,7 @@
 import type { BondLike as Bond } from '$ixirjs/ui/kernel/types';
 import { type ClassValue, type VariantDefinition, VARIANT_DEF_TAG } from '$ixirjs/ui/utils';
 import type { Motion } from '$ixirjs/ui/preset';
-import type { ResolvedProps } from './cache';
-import { VARIANTS_SKIP } from './constants';
+import { PRESET_SKIP } from './constants';
 import { extractMotion, mergeMotionConfig } from './motion';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -222,7 +221,7 @@ export function resolveVariants(
 				motion = mergeMotionConfig(motion, extractMotion(src));
 				// Variant values may publish ordinary DOM attrs as well as classes.
 				for (const attr in resolved) {
-					if (!Object.hasOwn(resolved, attr) || VARIANTS_SKIP.has(attr)) continue;
+					if (!Object.hasOwn(resolved, attr) || PRESET_SKIP.has(attr)) continue;
 					attributes[attr] = src[attr];
 				}
 			}
@@ -343,7 +342,7 @@ const selectorKeyCache = new WeakMap<object, SelectorKeyCacheEntry>();
  *
  * A selector is consumed presentation input, not DOM data: `<Button variant="primary">` picks a
  * class and must not also emit `variant="primary"` onto the element. The fold strips these from the
- * consumer layer only — preset and variant layers already have `PRESET_SKIP` / `VARIANTS_SKIP` —
+ * consumer layer only — preset and variant layers already have `PRESET_SKIP` —
  * so a prop the definition does not declare still reaches the element untouched.
  */
 export function variantSelectorKeys(
@@ -415,6 +414,8 @@ function getOrBuildPresetDef(
 	return definition;
 }
 
+export type ResolvedProps = Record<string, unknown>;
+
 // Merges preset variant defs with local resolved variants; local wins, classes concatenated preset-first.
 export function mergeVariants(
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -468,6 +469,17 @@ export function mergeVariants(
 	};
 }
 
+/**
+ * A tagged local definition (`defineVariants(config)`) unwrapped to its definition object; a
+ * function `config` is called with the Bond. An untagged function or a plain definition is
+ * returned as-is. The one place a tagged definition is opened.
+ */
+export function unwrapVariantDef(variants: unknown, bond: unknown): unknown {
+	if (typeof variants !== 'function' || !(VARIANT_DEF_TAG in variants)) return variants;
+	const config = (variants as unknown as Record<symbol, unknown>)[VARIANT_DEF_TAG as never];
+	return typeof config === 'function' ? config(bond) : config;
+}
+
 // Resolve local definitions inside the caller's tracking scope; functions may read live bond state.
 export function resolveLocalVariants(
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -476,14 +488,9 @@ export function resolveLocalVariants(
 	props: Record<string, unknown>
 ): ResolvedProps | undefined {
 	if (!variants) return undefined;
-
-	if (typeof variants === 'function' && VARIANT_DEF_TAG in variants) {
-		const config = variants[VARIANT_DEF_TAG];
-		const resolvedConfig = typeof config === 'function' ? config(bond) : config;
-		return resolveVariants(resolvedConfig, bond, props);
-	}
-
-	if (typeof variants === 'function') return variants(bond, props);
-
-	return resolveVariants(variants, bond, props);
+	const definition = unwrapVariantDef(variants, bond);
+	// An untagged function computes its own props.
+	if (definition === variants && typeof variants === 'function') return variants(bond, props);
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	return resolveVariants(definition as any, bond, props);
 }

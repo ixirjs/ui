@@ -12,7 +12,7 @@ import { untrack } from 'svelte';
 import { createAttachmentKey } from 'svelte/attachments';
 import { animate, type Base } from '$ixirjs/ui/authoring';
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-import { stopMotion } from '$ixirjs/ui/components/element';
+import { stopMotion } from '$ixirjs/ui/authoring';
 import type { StateChangeCallback } from '$ixirjs/ui/types';
 import type { Factory } from '$ixirjs/ui/types';
 import { TreeBond, TreeContext } from './bond.svelte';

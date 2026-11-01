@@ -1,14 +1,11 @@
 // Stable authoring interface: the element seam, the identity helpers and the behaviour models a
-// family composes. The Bond/Atom runtime (`defineBond`, `useRoot`, `definePart`,
-// `createAtomInstance`) was removed on 2026-08-27 — every part authors through `Kernel.element`
-// now, and a family's shared object is a plain state class under `Kernel.context`. ADR 0008.
+// family composes. ADR 0008.
 export { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 export type { KernelElement, ElementSpec } from '$ixirjs/ui/kernel/kernel.svelte';
 
 // ─── Behaviour models ─────────────────────────────────────────────────────────
-// A `create*` backing-to-model factory plus its types. The `*Capability` projections and slot keys
-// went with the Bond/Atom runtime on 2026-08-27: a family calls the factory as an ordinary function
-// and writes the ARIA and `data-*` projections literally in each part's `attrs`.
+// A `create*` factory plus its types. A family calls it as an ordinary function and writes the ARIA
+// and `data-*` projections literally in each part's `attrs`.
 export { createDisclosure } from '$ixirjs/ui/capability/models/disclosure.svelte';
 export type { Disclosure, DisclosureBacking } from '$ixirjs/ui/capability/models/disclosure.svelte';
 export { createSelection } from '$ixirjs/ui/capability/models/selection.svelte';

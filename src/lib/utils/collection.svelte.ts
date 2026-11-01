@@ -2,7 +2,7 @@ import { untrack } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
 import { DEV } from 'esm-env';
 
-// Typed, insertion-ordered, reactive collection of child bonds (cached per kind, registered as a collection:<kind> Capability).
+// Typed, insertion-ordered, reactive collection of child bonds.
 // Sorting/selection are $derived views on the parent. Duplicate-id set throws in dev.
 export class Collection<T> {
 	readonly kind: string;

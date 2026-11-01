@@ -8,7 +8,7 @@ import type { DataGridRowBond } from './row/bond.svelte';
 import type { IDataGridRowApi } from './row/record.svelte';
 import type { DataGridColumnBond } from './column/bond.svelte';
 import type { RenderProps, Base, SnippetProps, PlainPartProps } from '$ixirjs/ui/authoring';
-import type { HtmlElementTagName } from '$ixirjs/ui/components/element';
+import type { HtmlElementTagName } from '$ixirjs/ui/authoring';
 import type { Direction, SortableType, Override } from '$ixirjs/ui/types';
 import type { PresetLike } from '$ixirjs/ui/preset';
 import type { BondPresetLayers } from '$ixirjs/ui/authoring';

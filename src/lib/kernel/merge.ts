@@ -39,9 +39,9 @@ export function mergeSpreadProps<
 	options: MergeLayerOptions = {}
 ): Record<string | symbol, unknown> {
 	// Nothing to layer on: the merge would walk `base` key by key only to hand back an exact copy.
-	// Every atom-bearing part hits this whenever the consumer passes no props of its own, so return
-	// the same reference instead. Safe because `base` is always a freshly built Atom spread and no
-	// caller mutates the result — they either spread it or read from it.
+	// Every part hits this whenever the consumer passes no props of its own, so return the same
+	// reference instead. Safe because `base` is always freshly built by the caller and no caller
+	// mutates the result — they either spread it or read from it.
 	//
 	// Only this direction is safe. With `base` absent, `next` still has to go through the loop
 	// below: `mergeAttributeValue` transforms values even with no prior (class through cn, style

@@ -1,11 +1,3 @@
-/**
- * @deprecated No caller in the library; reachable only through the `authoring` re-export, which the
- * API baseline keeps. Derive element ids from the family seed with `Kernel.id(seed, part)` instead.
- */
-export function getElementId(id: string, kind: string) {
-	return `${kind}-${id}`;
-}
-
 export function isBrowser(): boolean {
 	return typeof window !== 'undefined' && typeof document !== 'undefined';
 }
@@ -19,7 +11,7 @@ export function containsTarget(el: unknown, target: EventTarget | null): boolean
 }
 
 /** Synchronous, non-reactive read of the prefers-reduced-motion media query.
- *  For a reactive version use the `reducedMotion()` rune. SSR-safe (returns false). */
+ *  For a reactive version use `prefersReducedMotion` from `svelte/motion`. SSR-safe (returns false). */
 // One MediaQueryList, created on first browser read: its `.matches` is live, so re-querying per call
 // only allocated a new list each time.
 let reducedMotion: MediaQueryList | undefined;

@@ -6,7 +6,8 @@ import {
 	createInput,
 	createRovingFocus,
 	createSelection,
-	createTypeahead
+	createTypeahead,
+	StagedChange
 } from '$ixirjs/ui/capability';
 import {
 	menuSource,
@@ -31,33 +32,23 @@ import { createDateState } from './date.svelte';
 import { profiles, type PopupFamily, type PopupProfile } from './profiles';
 import type { PopupProps, PopupBonds } from './types';
 
-function createPositionState() {
-	let position = $state<ComputePositionReturn>();
-	let resolve!: (value: ComputePositionReturn) => void;
-	const next = () =>
-		new Promise<ComputePositionReturn>((done) => {
-			resolve = done;
+class PositionState {
+	position = $state<ComputePositionReturn>();
+	computed: Promise<ComputePositionReturn>;
+	#resolve!: (value: ComputePositionReturn) => void;
+	constructor() {
+		this.computed = this.#next();
+	}
+	#next() {
+		return new Promise<ComputePositionReturn>((done) => {
+			this.#resolve = done;
 		});
-	let computed = next();
-	return {
-		get position() {
-			return position;
-		},
-		set position(value: ComputePositionReturn | undefined) {
-			position = value;
-		},
-		get computed() {
-			return computed;
-		},
-		set computed(value: Promise<ComputePositionReturn>) {
-			computed = value;
-		},
-		notifyComputed(value: ComputePositionReturn) {
-			position = value;
-			resolve(value);
-			computed = next();
-		}
-	};
+	}
+	notifyComputed(value: ComputePositionReturn) {
+		this.position = value;
+		this.#resolve(value);
+		this.computed = this.#next();
+	}
 }
 
 /** The collection accepts the existing element-shaped item seam, including markup-only items. */
@@ -157,14 +148,14 @@ export class PopupBond<F extends PopupFamily = PopupFamily> {
 	readonly name: string;
 	readonly ids = $state<Partial<Record<OverlayPart, string>>>({});
 	#commit: ((next: boolean, context: StateChangeContext<never>) => void) | undefined;
-	#staged: OverlayOpenChange | undefined;
+	readonly #staged = new StagedChange<OverlayOpenChange>();
 	#disposed = $state(false);
 	#exiting = $state(false);
 	// Captured once, at construction (the root's init): the registry and ambient portal the target
 	// resolves through. `portalBond` re-derives from the live `portal` prop, never re-reading either.
 	readonly #portals = PortalsContext.getOptional();
 	readonly #ambientPortal = PortalContext.getOptional();
-	readonly #position: ReturnType<typeof createPositionState> | undefined;
+	readonly #position: PositionState | undefined;
 	readonly #collection: ReturnType<typeof createCollection> | undefined;
 	readonly #selected: ReturnType<typeof createSelectionState> | undefined;
 	readonly #input: ReturnType<typeof createInput> | undefined;
@@ -178,7 +169,7 @@ export class PopupBond<F extends PopupFamily = PopupFamily> {
 		this.profile = profiles[family];
 		this.name = this.profile.name;
 		this.props = props;
-		if (this.profile.positioned) this.#position = createPositionState();
+		if (this.profile.positioned) this.#position = new PositionState();
 		if (this.profile.collection) this.#collection = createCollection(this);
 		// These internal casts are selected by the typed profile factory, never by authoring callers.
 		const selectionProps = props as unknown as SelectStateProps;
@@ -223,7 +214,7 @@ export class PopupBond<F extends PopupFamily = PopupFamily> {
 	}
 	dispose() {
 		this.#disposed = true;
-		this.#staged = undefined;
+		this.#staged.clear();
 		this.#collection?.typeahead.destroy();
 		this.#collection?.items.clear();
 	}
@@ -297,15 +288,10 @@ export class PopupBond<F extends PopupFamily = PopupFamily> {
 	}
 	stageOpenChange(context: OverlayOpenChange) {
 		if (this.#disposed) return;
-		this.#staged = context;
-		queueMicrotask(() => {
-			if (this.#staged === context) this.#staged = undefined;
-		});
+		this.#staged.stage(context);
 	}
 	takeOpenChangeContext(): OverlayOpenChange {
-		const context = this.#staged ?? {};
-		this.#staged = undefined;
-		return context;
+		return this.#staged.take();
 	}
 	attachPart(part: OverlayPart, id: string) {
 		this.ids[part] = id;
@@ -360,13 +346,14 @@ export class PopupBond<F extends PopupFamily = PopupFamily> {
 	get triggerToggles() {
 		return this.profile.trigger !== 'context-menu';
 	}
+	/** @deprecated Same value as `ariaHasPopup`; kept for the frozen popup contract. */
 	get contentRole() {
-		return this.profile.popupRole;
+		return this.ariaHasPopup;
 	}
 	get contentAttrs(): Record<string, unknown> {
 		const active = this.roving.activeId;
 		return {
-			role: this.contentRole,
+			role: this.ariaHasPopup,
 			'aria-orientation': 'vertical',
 			'aria-activedescendant': active === null ? undefined : this.itemDomId(active),
 			...(this.profile.selection
@@ -411,9 +398,11 @@ export class PopupBond<F extends PopupFamily = PopupFamily> {
 	unregisterItem(id: string) {
 		this.items.delete(id);
 	}
+	/** @deprecated Same as `registerItem`; kept for the frozen popup contract. */
 	mountItem(id: string, item: DropdownMenuItem) {
 		return this.registerItem(id, item);
 	}
+	/** @deprecated Same as `unregisterItem`; kept for the frozen popup contract. */
 	unmountItem(id: string) {
 		this.unregisterItem(id);
 	}

@@ -1,7 +1,7 @@
 // defineVariants: declares a variant definition and tags it so the Kernel resolver can find it.
 //
 // Resolution itself lives in `kernel/resolve/variants.ts` — that copy owns motion
-// extraction, VARIANTS_SKIP and the selector-key caches, and both call sites reach it by
+// extraction, PRESET_SKIP and the selector-key caches, and both call sites reach it by
 // unwrapping VARIANT_DEF_TAG. This file therefore only tags; calling the returned function
 // hands back the definition it carries, resolved against the bond.
 //

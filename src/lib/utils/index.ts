@@ -1,4 +1,3 @@
-export { type StateDefiner, defineProperty, defineState } from './state';
 export {
 	defineVariants,
 	VARIANT_DEF_TAG,

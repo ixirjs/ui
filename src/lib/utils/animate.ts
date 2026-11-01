@@ -1,4 +1,5 @@
 import { prefersReducedMotion } from '$ixirjs/ui/utils/dom.svelte';
+import { clamp } from '$ixirjs/ui/utils/math';
 
 export type Easing = string | readonly [number, number, number, number];
 
@@ -410,19 +411,15 @@ function resolveTiming(options: AnimationOptions): { duration: number; easing: s
 }
 
 function springDuration(stiffness = 300, damping = 30): number {
-	const stiffnessFactor = Math.sqrt(300 / clamp(1, 1000, stiffness));
-	const dampingFactor = Math.sqrt(clamp(1, 80, damping) / 30);
-	return clamp(0.18, 0.65, 0.3 * stiffnessFactor * dampingFactor);
+	const stiffnessFactor = Math.sqrt(300 / clamp(stiffness, 1, 1000));
+	const dampingFactor = Math.sqrt(clamp(damping, 1, 80) / 30);
+	return clamp(0.3 * stiffnessFactor * dampingFactor, 0.18, 0.65);
 }
 
 function springEasing(damping = 30): Easing {
 	if (damping < 24) return 'cubic-bezier(0.34, 1.56, 0.64, 1)';
 	if (damping > 40) return 'cubic-bezier(0.22, 1, 0.36, 1)';
 	return 'cubic-bezier(0.16, 1, 0.3, 1)';
-}
-
-function clamp(min: number, max: number, value: number): number {
-	return Math.min(max, Math.max(min, value));
 }
 
 function secondsToMs(seconds: number): number {

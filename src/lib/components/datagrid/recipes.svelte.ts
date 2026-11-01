@@ -12,13 +12,7 @@ import { onDestroy, untrack } from 'svelte';
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 import type { Factory } from '$ixirjs/ui/types';
 import { DataGridContext, type DataGridBond } from './bond.svelte';
-import {
-	getDatagridHeaderContext,
-	getDatagridRowRenderContext,
-	setDatagridRowContext,
-	setDatagridRowRenderContext,
-	type DatagridRowRenderContext
-} from './context';
+import { DatagridHeaderContext, DatagridRowContext, DatagridRowRenderContext } from './context';
 import { DataGridRowBond, DataGridRowContext } from './row/bond.svelte';
 import { DataGridRowRecord, type IDataGridRowApi } from './row/record.svelte';
 
@@ -55,7 +49,7 @@ export function datagridRow<T>(
 	const grid = DataGridContext.getOrThrow(
 		'DataGridRow must be used within a DataGridBond context.'
 	) as DataGridBond<T>;
-	const headerContext = getDatagridHeaderContext();
+	const headerContext = DatagridHeaderContext.get();
 	const isHeader = () => headerContext?.isHeader ?? false;
 
 	// A row is a Bond only when the consumer asks for one through `factory`; by default it is a
@@ -82,8 +76,8 @@ export function datagridRow<T>(
 	let nextCellIndex = 0;
 	const bond: DatagridRowRenderContext = { claimCellIndex: () => nextCellIndex++, datagrid: grid };
 	if (unit.snippets) {
-		setDatagridRowContext(row);
-		setDatagridRowRenderContext(bond);
+		DatagridRowContext.share(row as never);
+		DatagridRowRenderContext.share(bond);
 	}
 
 	// `untrack`ed: registering reads the collection's version, and a tracked read here would
@@ -181,7 +175,7 @@ const HIDDEN_CELL_ATTRS = { role: 'gridcell', hidden: true };
  */
 export function datagridCell<T>(
 	rest: Props,
-	rowRender: DatagridRowRenderContext | undefined = getDatagridRowRenderContext()
+	rowRender: DatagridRowRenderContext | undefined = DatagridRowRenderContext.get()
 ) {
 	// The row already resolved the grid and hands out cell ordinals for column association.
 	const bond = rowRender?.datagrid as DataGridBond<T> | undefined;

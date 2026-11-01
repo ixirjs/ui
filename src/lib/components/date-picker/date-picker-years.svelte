@@ -36,7 +36,9 @@
 		...restProps
 	}: DatePickerYearsProps = $props();
 
-	let scrollTimeout: NodeJS.Timeout | undefined = undefined;
+	let scrollTimeout: ReturnType<typeof setTimeout> | undefined = undefined;
+	// A wheel debounce still pending at teardown must not write into a destroyed picker.
+	$effect(() => () => clearTimeout(scrollTimeout));
 
 	function enter(node: HTMLElement) {
 		animate(

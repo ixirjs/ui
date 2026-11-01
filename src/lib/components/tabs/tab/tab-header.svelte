@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { createAttachmentKey } from 'svelte/attachments';
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-	import { portal } from '$ixirjs/ui/attachments/portal.svelte';
+	import { port } from '$ixirjs/ui/utils/port';
 	import { TabContext } from './bond.svelte';
 	import type { TabHeaderProps } from '$ixirjs/ui/components/tabs/types';
 
@@ -17,7 +17,7 @@
 			node.hidden = true;
 			return;
 		}
-		return portal(headerElement)(node);
+		return port(node, headerElement);
 	};
 
 	function onclick() {

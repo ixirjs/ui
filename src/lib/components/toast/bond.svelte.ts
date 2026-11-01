@@ -5,7 +5,7 @@
  * one effect here.
  */
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-import { createDisclosure, type Disclosure } from '$ixirjs/ui/capability';
+import { createDisclosure, StagedChange, type Disclosure } from '$ixirjs/ui/capability';
 import type { StateChangeContext } from '$ixirjs/ui/types';
 import type { ToastLabels, ToastPresets } from './types';
 
@@ -24,7 +24,7 @@ export const ToastContext = Kernel.context<ToastBond>('bond/toast');
 export class ToastBond {
 	readonly name = 'toast';
 	readonly props: ToastBondProps;
-	#openChangeContext: Pick<StateChangeContext, 'event' | 'reason'> | undefined;
+	readonly #openChange = new StagedChange<Pick<StateChangeContext, 'event' | 'reason'>>();
 	// Storage stays in props.open.
 	readonly disclosure: Disclosure;
 	/** The Title's element id, once one has rendered. */
@@ -84,16 +84,11 @@ export class ToastBond {
 	}
 
 	stageOpenChange(context: Pick<StateChangeContext, 'event' | 'reason'>): void {
-		this.#openChangeContext = context;
-		queueMicrotask(() => {
-			if (this.#openChangeContext === context) this.#openChangeContext = undefined;
-		});
+		this.#openChange.stage(context);
 	}
 
 	takeOpenChangeContext(): Pick<StateChangeContext, 'event' | 'reason'> {
-		const context = this.#openChangeContext ?? {};
-		this.#openChangeContext = undefined;
-		return context;
+		return this.#openChange.take();
 	}
 
 	get isOpen(): boolean {

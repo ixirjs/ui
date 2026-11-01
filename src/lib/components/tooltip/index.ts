@@ -1,5 +1,6 @@
 export * as Tooltip from './atoms';
-export { type TooltipBond, type TooltipBondProps } from './bond.svelte';
+export type { TooltipBond } from '$ixirjs/ui/components/overlay/popup/types';
+export type { PopoverBondProps as TooltipBondProps } from '$ixirjs/ui/components/popover/bond.svelte';
 export type { TooltipSnippetProps, TooltipChildren, TooltipRootProps } from './types';
 
 // The same parts, named directly. `<Tooltip.Root>` is a member expression, so the compiler treats it as a

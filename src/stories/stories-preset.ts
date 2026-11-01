@@ -1,4 +1,4 @@
-import type { Preset } from '$lib/preset/context.svelte';
+import type { Preset } from '$lib/preset/types';
 
 /**
  * Minimalist preset for Storybook stories.

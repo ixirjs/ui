@@ -123,8 +123,7 @@ export default ts.config(
 		files: ['src/lib/components/**/*'],
 		ignores: [
 			// Render machinery that happens to live under components/. See the same list, and the
-			// reasoning, in `src/lib/test/contracts/kernel-authoring-audit.spec.ts`. The element
-			// leaves moved to `kernel/element` in the Step 3 re-home; only the facade barrel stays.
+			// reasoning, in `src/lib/test/contracts/kernel-authoring-audit.spec.ts`.
 			'src/lib/components/input/shared.ts',
 			'src/lib/components/popover/bond.svelte.ts',
 			'src/lib/components/slider/slider.svelte',
@@ -149,8 +148,8 @@ export default ts.config(
 								// Everything under kernel/ EXCEPT `kernel/kernel.svelte`, the element seam every
 								// family authors through (kernel-authoring-audit.spec.ts). Listed by file, not as
 								// the directory: a directory pattern excludes its whole subtree and a negation
-								// cannot re-include beneath it. `kernel/element` itself (the leaves' barrel) stays
-								// reachable for the `components/element` facade; its files do not.
+								// cannot re-include beneath it. `kernel/element` itself (the DOM/motion leaves'
+								// barrel) stays reachable; its files do not.
 								'$ixirjs/ui/kernel/context',
 								'$ixirjs/ui/kernel/element/*',
 								'$ixirjs/ui/kernel/element-render.svelte',

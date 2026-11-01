@@ -12,7 +12,7 @@
 	// `getBond`, `DataGridRowBond` as a constructible export — which is the whole reason this is a
 	// prototype and not a patch.
 	import { DataGridBond, type IDataGridRow } from '$ixirjs/ui/components/datagrid/bond.svelte';
-	import { setDatagridRowRenderContext } from '$ixirjs/ui/components/datagrid/context';
+	import { DatagridRowRenderContext } from '$ixirjs/ui/components/datagrid/context';
 	import type { Snippet } from 'svelte';
 	import { untrack } from 'svelte';
 
@@ -21,7 +21,7 @@
 	const grid = DataGridBond.getOrThrow();
 
 	let nextCellIndex = 0;
-	setDatagridRowRenderContext({
+	DatagridRowRenderContext.share({
 		claimCellIndex: () => nextCellIndex++,
 		datagrid: grid
 	});

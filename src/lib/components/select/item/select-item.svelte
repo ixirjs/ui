@@ -90,6 +90,4 @@
 	const leaf = Kernel.render(el);
 </script>
 
-{@render leaf(el, children, {
-	selectItem: item as unknown as import('./controller.svelte').SelectItemController<D>
-})}
+{@render leaf(el, children, { selectItem: item })}

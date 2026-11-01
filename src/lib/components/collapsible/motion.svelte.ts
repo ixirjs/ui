@@ -1,7 +1,7 @@
 import { animate, type Easing } from '$ixirjs/ui/authoring';
 import { CollapsibleContext } from './bond.svelte';
 import { DURATION } from '$ixirjs/ui/authoring';
-import { stopMotion } from '$ixirjs/ui/components/element';
+import { stopMotion } from '$ixirjs/ui/authoring';
 
 export type AnimateCollapsibleBodyParams = {
 	duration?: number;

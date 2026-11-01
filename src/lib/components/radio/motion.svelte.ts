@@ -1,7 +1,7 @@
 import { cubicOut, cubicIn } from 'svelte/easing';
-import { scaleFade } from '$ixirjs/ui/components/element';
+import { scaleFade } from '$ixirjs/ui/authoring';
 import type { EasingFunction } from 'svelte/transition';
-import type { TransitionFunction } from '$ixirjs/ui/components/element';
+import type { TransitionFunction } from '$ixirjs/ui/authoring';
 
 export type AnimateRadioIndicatorParams = {
 	// ms (default: 200 in, 150 out)

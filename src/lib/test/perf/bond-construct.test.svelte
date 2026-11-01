@@ -2,7 +2,7 @@
 	import { PopupBond } from '$ixirjs/ui/components/overlay/popup/bond.svelte';
 	import { CollapsibleBond } from '$ixirjs/ui/components/collapsible/bond.svelte';
 	import { AlertBond } from '$ixirjs/ui/components/alert/bond.svelte';
-	import { createInput } from '$ixirjs/ui/capability/models';
+	import { createInput } from '$ixirjs/ui/capability';
 	import { TreeBond } from '$ixirjs/ui/components/tree/bond.svelte';
 
 	export type ConstructSubject =

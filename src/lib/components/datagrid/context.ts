@@ -1,18 +1,9 @@
-import { getContext, setContext } from 'svelte';
+import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 // Type-only: erased at compile time, so this adds no runtime edge back to the bond module.
 import type { DataGridBond } from './bond.svelte';
 import type { IDataGridRowApi } from './row/record.svelte';
 
 // Header context: set by DataGrid.Header, read by row bonds. Read `isHeader` by value (not context presence) so header-ness stays reactive.
-
-const DATAGRID_HEADER_CONTEXT_KEY = '@atoms/context/datagrid/header';
-const DATAGRID_ROW_RENDER_CONTEXT_KEY = '@atoms/context/datagrid/row-render';
-/**
- * Exported because a checkbox rendered on its own — as `datagrid-callback.svelte.spec.ts` does, to
- * drive one in isolation — has to seed the row it should see, and the row is no longer reachable
- * through `DataGridRowBond.CONTEXT_KEY` unless the consumer passed a `factory`.
- */
-export const DATAGRID_ROW_CONTEXT_KEY = '@atoms/context/datagrid/row';
 
 export type DatagridHeaderContext = {
 	readonly isHeader: boolean;
@@ -38,33 +29,17 @@ export type DatagridRowRenderContext = {
 	readonly datagrid: DataGridBond | undefined;
 };
 
+/** Set by DataGrid.Header, read by row bonds. */
+export const DatagridHeaderContext = Kernel.context<DatagridHeaderContext>('datagrid/header');
+
+export const DatagridRowRenderContext =
+	Kernel.context<DatagridRowRenderContext>('datagrid/row-render');
+
 /**
  * The row a descendant is inside, as an INTERFACE rather than as a Bond.
  *
  * A row is a Bond only when the consumer passes `factory`; by default it is a plain record. Both
- * publish here, so `DataGrid.Checkbox` reads one shape and neither path is special-cased. Reading
- * `DataGridRowBond.get()` instead would see nothing on the default path.
+ * publish here, so `DataGrid.Checkbox` reads one shape and neither path is special-cased. A
+ * checkbox rendered on its own (as `datagrid-callback.svelte.spec.ts` does) seeds it by `.key`.
  */
-export function getDatagridRowContext<T = unknown>(): IDataGridRowApi<T> | undefined {
-	return getContext(DATAGRID_ROW_CONTEXT_KEY);
-}
-
-export function setDatagridRowContext<T>(row: IDataGridRowApi<T>): void {
-	setContext(DATAGRID_ROW_CONTEXT_KEY, row);
-}
-
-export function getDatagridHeaderContext(): DatagridHeaderContext | undefined {
-	return getContext(DATAGRID_HEADER_CONTEXT_KEY);
-}
-
-export function setDatagridHeaderContext(context: DatagridHeaderContext): void {
-	setContext(DATAGRID_HEADER_CONTEXT_KEY, context);
-}
-
-export function getDatagridRowRenderContext(): DatagridRowRenderContext | undefined {
-	return getContext(DATAGRID_ROW_RENDER_CONTEXT_KEY);
-}
-
-export function setDatagridRowRenderContext(context: DatagridRowRenderContext): void {
-	setContext(DATAGRID_ROW_RENDER_CONTEXT_KEY, context);
-}
+export const DatagridRowContext = Kernel.context<IDataGridRowApi<unknown>>('datagrid/row');

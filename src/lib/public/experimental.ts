@@ -1,9 +1,5 @@
 // Experimental expert interface. These concrete runtime and protocol exports may change pre-1.0.
-//
-// The Bond/Atom runtime (`Bond`, `Atom`, `defineAtom`, `bindBond`, `Collection`, the prop-cell
-// types) was removed on 2026-08-27 with the rest of the old authoring model: a family's shared
-// object is a plain state class published under `Kernel.context`, and every part authors through
-// `Kernel.element`. The concrete Bond classes below are those plain classes. ADR 0008.
+// The Bond classes below are each family's plain state class (published under `Kernel.context`).
 
 // Component state contracts. Popup-family names are interfaces only, not constructors.
 export { AccordionBond } from '$ixirjs/ui/components/accordion/bond.svelte';
@@ -35,7 +31,7 @@ export { StepperBond } from '$ixirjs/ui/components/stepper/bond.svelte';
 export { TabBond } from '$ixirjs/ui/components/tabs/tab/bond.svelte';
 export { TabsBond } from '$ixirjs/ui/components/tabs/bond.svelte';
 export { ToastBond } from '$ixirjs/ui/components/toast/bond.svelte';
-export type { TooltipBond } from '$ixirjs/ui/components/tooltip/bond.svelte';
+export type { TooltipBond } from '$ixirjs/ui/components/overlay/popup/types';
 export { TreeBond } from '$ixirjs/ui/components/tree/bond.svelte';
 
 // ─── Interaction policy helpers ───────────────────────────────────────────────
@@ -50,7 +46,7 @@ export {
 	releasePointer,
 	shouldSkipPolicy,
 	trackPressDetail
-} from '$ixirjs/ui/capability/models/interaction-policies/shared';
+} from '$ixirjs/ui/capability/models/interaction-policies';
 export type {
 	DragAxis,
 	DragPolicyDetail,
@@ -59,7 +55,7 @@ export type {
 	PolicyOwner,
 	SwipeDirection,
 	TrackPressDetail
-} from '$ixirjs/ui/capability/models/interaction-policies/shared';
+} from '$ixirjs/ui/capability/models/interaction-policies';
 
 // Canonical popup authoring: one runtime, with family-named interface views.
 export { PopupBond } from '$ixirjs/ui/components/overlay/popup/bond.svelte';

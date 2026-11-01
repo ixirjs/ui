@@ -12,7 +12,7 @@
 <script lang="ts">
 	// Every ordinary fixture behind `anchor-budget.spec.ts` is motionless. This one records the
 	// hydration cost of Kernel's transition leaf and the retained public HtmlElement renderer.
-	import { HtmlElement } from '$ixirjs/ui/components/element';
+	import { HtmlElement } from '$ixirjs/ui/kernel/element';
 	import KernelElement from '$ixirjs/ui/test/components/atom/kernel-element.test.svelte';
 	import type { PresetModuleName } from '$ixirjs/ui/preset';
 

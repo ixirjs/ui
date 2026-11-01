@@ -40,8 +40,8 @@
 	}
 
 	// The combobox surface over the overlay trigger: `aria-expanded`, `aria-controls`,
-	// `aria-disabled` and `tabindex` come from the core; the rest is what `DatePickerTriggerAtom`
-	// projected — a readonly, labelled combobox that is disabled with the picker.
+	// `aria-disabled` and `tabindex` come from the core; the rest makes it a readonly,
+	// labelled combobox that is disabled with the picker.
 	const bodyArg = { popover: bond };
 	const el = Kernel.element(() => restProps, {
 		preset: 'datepicker.trigger',

@@ -1,5 +1,5 @@
 <script lang="ts" generics="E extends HtmlElementTagName = 'ul', B extends Base = Base">
-	import { clickout } from '$ixirjs/ui/attachments';
+	import { clickout } from '$ixirjs/ui/attachments/clickout.svelte';
 	import { containsTarget } from '$ixirjs/ui/utils/dom.svelte';
 	import type { Base, BasePropsOf, HtmlElementTagName } from '$ixirjs/ui/authoring';
 	import { Content } from '$ixirjs/ui/components/dropdown-menu/atoms';

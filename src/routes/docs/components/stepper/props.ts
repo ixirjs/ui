@@ -57,7 +57,7 @@ export const stepRootProps: PropDefinition[] = [
 	},
 	{
 		name: 'oninit',
-		type: 'LifecycleAttachment',
+		type: 'LifecycleAttachment<object>',
 		default: 'undefined',
 		description: 'No effect: `Step.Root` renders no element.'
 	},

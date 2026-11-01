@@ -3,6 +3,7 @@
  * returns; nothing here is a capability any more.
  */
 import { isBrowser } from '$ixirjs/ui/utils/dom.svelte';
+import { clamp } from '$ixirjs/ui/utils/math';
 import type { OverlayPart } from '$ixirjs/ui/components/overlay/model.svelte';
 import type { PopoverBondBase } from './bond.svelte';
 
@@ -374,10 +375,6 @@ function getRect(value: unknown) {
 	return typeof getBoundingClientRect === 'function'
 		? (getBoundingClientRect.call(value) as DOMRect)
 		: undefined;
-}
-
-function clamp(value: number, min: number, max: number) {
-	return Math.min(Math.max(value, min), max);
 }
 
 function round(value: number) {

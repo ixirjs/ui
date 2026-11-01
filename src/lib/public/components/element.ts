@@ -3,5 +3,5 @@ export {
 	SvgElement,
 	scaleFade,
 	type ScaleFadeParams
-} from '$ixirjs/ui/components/element';
+} from '$ixirjs/ui/kernel/element';
 export type * from '$ixirjs/ui/kernel/element/types';

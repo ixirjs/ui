@@ -213,25 +213,6 @@ export function containsPlaceholder(value: unknown): boolean {
 }
 
 /**
- * @deprecated Kernel-internal alias of {@link mergeClassesWithPreset}; the Kernel no longer calls it.
- * Kept because it is in the published declaration baseline — removal needs a reviewed decision.
- *
- * L2 — the stable axis only. `base` is `[spec.class, ownClass?, '$preset']`, built without the
- * consumer's class, so it is either reference-stable (the common part, no own class) or content-
- * stable across a broad-update tick (an own state class rebuilt each call but equal in value) — the
- * memo above hits every time instead of missing on a changing consumer class. Apply the consumer's
- * class on top with {@link withConsumerClass}.
- */
-export function mergePresetClasses(
-	base: readonly string[],
-	presetClass: ClassValue | undefined,
-	variantClass: ClassValue | undefined,
-	border = false
-): string {
-	return mergeClassesWithPreset(base, presetClass, variantClass, border);
-}
-
-/**
  * Layers the consumer's class on top of a stable merge — one `cn()`, the same cost shadcn's own
  * call site pays, and nothing is ever stored for it: a changing consumer class can no longer evict
  * or pollute the bucket `mergeClassesWithPreset` fills.

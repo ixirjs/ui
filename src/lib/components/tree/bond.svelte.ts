@@ -11,6 +11,7 @@ import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 import {
 	createDisclosure,
 	createRovingFocus,
+	StagedChange,
 	type Disclosure,
 	type RovingFocus
 } from '$ixirjs/ui/capability';
@@ -85,7 +86,7 @@ export class TreeBond implements ITreeNode {
 	// because `focusedId` below is a `$derived` field and TypeScript models every field initialiser
 	// as running eagerly in declaration order; `$derived` is lazy, so this is a no-op at runtime.
 	#roving: RovingFocus<string> | undefined = undefined;
-	#openChangeContext: Pick<StateChangeContext, 'event' | 'reason'> | undefined;
+	readonly #openChange = new StagedChange<Pick<StateChangeContext, 'event' | 'reason'>>();
 	#commit: Commit | undefined;
 
 	constructor(props: TreeBondProps, parent?: ITreeNode) {
@@ -232,15 +233,10 @@ export class TreeBond implements ITreeNode {
 	}
 
 	stageOpenChange(context: Pick<StateChangeContext, 'event' | 'reason'>): void {
-		this.#openChangeContext = context;
-		queueMicrotask(() => {
-			if (this.#openChangeContext === context) this.#openChangeContext = undefined;
-		});
+		this.#openChange.stage(context);
 	}
 	takeOpenChangeContext(): Pick<StateChangeContext, 'event' | 'reason'> {
-		const context = this.#openChangeContext ?? {};
-		this.#openChangeContext = undefined;
-		return context;
+		return this.#openChange.take();
 	}
 
 	#set(next: boolean): void {

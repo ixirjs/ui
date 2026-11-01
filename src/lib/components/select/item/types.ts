@@ -1,7 +1,7 @@
 import type { Snippet } from 'svelte';
 import type { OmitKey } from '$ixirjs/ui/types';
 import type { DropdownMenuItemProps } from '$ixirjs/ui/components/dropdown-menu/item/types';
-import type { SelectItemController } from './controller.svelte';
+import type { SelectItemAtom } from './bond.svelte';
 import type { PresetKey } from '$ixirjs/ui/preset';
 
 export interface SelectItemProps<T = unknown> extends OmitKey<
@@ -22,5 +22,5 @@ export interface SelectItemProps<T = unknown> extends OmitKey<
 
 	// Render prop for children.
 	/** Render prop for children */
-	children?: Snippet<[{ selectItem: SelectItemController<T> }]>;
+	children?: Snippet<[{ selectItem: SelectItemAtom<T> }]>;
 }

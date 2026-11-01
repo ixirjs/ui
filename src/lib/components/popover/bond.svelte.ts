@@ -31,8 +31,6 @@ export type PopoverBondProps = OverlayProps & {
 	presets?: PopoverPresets | undefined;
 };
 
-export type PopoverStateProps = PopoverBondProps;
-
 export type TriggerParams = {
 	onclick?: (ev: MouseEvent) => void;
 };

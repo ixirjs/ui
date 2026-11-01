@@ -19,5 +19,3 @@ export const PRESET_SKIP = new Set([
 	'attachments',
 	...MOTION_KEYS
 ]);
-
-export const VARIANTS_SKIP = PRESET_SKIP;

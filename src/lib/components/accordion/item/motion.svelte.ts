@@ -40,9 +40,7 @@ export function enterAccordionItemBody(params: EnterAccordionItemBodyParams = {}
 	};
 }
 
-export type ExitAccordionItemBodyParams = EnterAccordionItemBodyParams;
-
-export function exitAccordionItemBody(params: ExitAccordionItemBodyParams = {}) {
+export function exitAccordionItemBody(params: EnterAccordionItemBodyParams = {}) {
 	return (node: HTMLElement) => {
 		const { duration = DURATION.normal / 1000, delay = 0.1, ease = 'linear' } = params;
 

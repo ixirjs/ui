@@ -3,7 +3,6 @@ export * from './types';
 export {
 	type PopoverBond,
 	type PopoverParams,
-	type PopoverStateProps,
 	type TriggerParams
 } from '$ixirjs/ui/components/popover';
 

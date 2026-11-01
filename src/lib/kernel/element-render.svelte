@@ -3,8 +3,6 @@
 	import HtmlElement from '$ixirjs/ui/kernel/element/html-element.svelte';
 	import { componentBase, resolveRendererProps, type RenderTarget } from './render/render-target';
 	import {
-		divPlain,
-		headingPlain,
 		divBranch,
 		headingBranch,
 		buttonBranch,
@@ -21,7 +19,6 @@
 	import RendererAdapter from './renderer.svelte';
 
 	const HTML_ELEMENT_TARGET = componentBase(HtmlElement as never);
-	export const FORWARD_BODY_ARG = Symbol('@ixirjs/kernel:forwardBodyArg');
 
 	/**
 	 * Mode → leaf, owned once.
@@ -34,29 +31,28 @@
 	 * scope by the compiler, but the table is built at module evaluation, so it is written here and
 	 * populated lazily on first dispatch, which is also the first moment either caller can need it.
 	 */
-	let branchByMode: Record<string, ElementBranch> | undefined;
+	let branchByMode: Record<RenderMode, ElementBranch> | undefined;
 
 	export function branchForMode(mode: RenderMode): ElementBranch {
 		branchByMode ??= {
 			div: divBranch,
-			divPlain,
 			heading: headingBranch,
-			headingPlain,
 			button: buttonBranch,
 			dynamic: dynamicBranch,
 			divLocal,
 			dynamicLocal,
 			divGlobal,
 			dynamicGlobal,
-			element: elementBranch as ElementBranch
+			element: elementBranch as ElementBranch,
+			renderer: componentBranch as ElementBranch
 		};
-		return branchByMode[mode] ?? (componentBranch as ElementBranch);
+		return branchByMode[mode]!;
 	}
 
 	// Keep optional caller arguments without emitting optional snippet parameter syntax.
 	type KernelBranch = Snippet<[el: KernelElement, body?: ElementBody, arg?: unknown]>;
-	export const elementBranch: KernelBranch = elementBranchLeaf;
-	export const componentBranch: KernelBranch = componentBranchLeaf;
+	const elementBranch: KernelBranch = elementBranchLeaf;
+	const componentBranch: KernelBranch = componentBranchLeaf;
 	export const listBranch: KernelBranch = listBranchLeaf;
 
 	// Kernel's own handle offers target metadata separately from resolved props. A branch decision
@@ -76,11 +72,6 @@
 				presentationResolved: target.kind === 'component' && target.component === HtmlElement
 			}
 		);
-	}
-
-	function forwardBody(body: ElementBody | undefined) {
-		return (...args: unknown[]) =>
-			(body as ((...values: unknown[]) => unknown) | undefined)?.(...args);
 	}
 </script>
 
@@ -105,6 +96,7 @@
 
 {#snippet targetBranchLeaf(el: TargetView, body: ElementBody | undefined, arg: unknown)}
 	{@const target = el.renderTarget()}
+	<!-- The leaf is chosen once at init, but `base` stays live: a snippet base may become a component. -->
 	{@render (target.kind === 'snippet' ? snippetTarget : componentTarget)(el, target, body, arg)}
 {/snippet}
 
@@ -116,8 +108,7 @@
 )}
 	{@const { snippet, ...props } = targetProps(el, target)}
 	{@const renderSnippet = snippet as Snippet<[Record<string | symbol, unknown>]>}
-	{@const children = arg === FORWARD_BODY_ARG ? forwardBody(body) : fixedChildren}
-	{@render renderSnippet({ ...props, children })}
+	{@render renderSnippet({ ...props, children: fixedChildren })}
 
 	{#snippet fixedChildren()}
 		{@render body?.(arg)}
@@ -135,7 +126,6 @@
 		props={targetProps(el, target)}
 		{...body ? { children: body } : {}}
 		{...arg !== undefined ? { bodyArg: arg } : {}}
-		forwardBodyArg={arg === FORWARD_BODY_ARG}
 	/>
 {/snippet}
 
@@ -146,6 +136,5 @@
 		props={renderer.props}
 		{...body ? { children: body } : {}}
 		{...arg !== undefined ? { bodyArg: arg } : {}}
-		forwardBodyArg={arg === FORWARD_BODY_ARG}
 	/>
 {/snippet}

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Root } from '$ixirjs/ui/components/root';
 	import { PortalSurface } from '$ixirjs/ui/components/portal';
-	import type { OverlayLike } from '$ixirjs/ui/components/overlay';
+	import type { OverlayLike } from '$ixirjs/ui/components/overlay/model.svelte';
 
 	// Disposal is driven by the spec through `rerender`; `open` stays true after it, because a
 	// disposed PopupBond keeps reporting its last open state — exactly the phantom elevation a

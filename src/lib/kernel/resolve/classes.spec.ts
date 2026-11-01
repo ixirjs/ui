@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-	mergeClassesWithPreset,
-	mergePresetClasses,
-	withConsumerClass,
-	__memoSizeForTests
-} from './classes';
+import { mergeClassesWithPreset, withConsumerClass, __memoSizeForTests } from './classes';
 import { cn } from '$ixirjs/ui/utils';
 
 describe('mergeClassesWithPreset', () => {
@@ -137,7 +132,7 @@ describe('mergeClassesWithPreset — the default border rides the memoised merge
 	});
 });
 
-describe('mergePresetClasses / withConsumerClass — L2, consumer class off the stable axis', () => {
+describe('stable-axis mergeClassesWithPreset / withConsumerClass — L2, consumer class off the stable axis', () => {
 	// A local reference implementation mirroring the pre-L2 single-`cn()` shape: border, everything
 	// before the LAST `$preset` (arrays only, joined), the preset class, the variant class, then
 	// whatever followed the placeholder (the consumer class).
@@ -159,9 +154,9 @@ describe('mergePresetClasses / withConsumerClass — L2, consumer class off the 
 
 	it('a changing consumer class across 20 calls leaves the bucket at exactly one entry', () => {
 		const base = ['l2-stable-a', '$preset'];
-		mergePresetClasses(base, 'bg-white', undefined, true);
+		mergeClassesWithPreset(base, 'bg-white', undefined, true);
 		for (let i = 0; i < 20; i++) {
-			const stable = mergePresetClasses(base, 'bg-white', undefined, true);
+			const stable = mergeClassesWithPreset(base, 'bg-white', undefined, true);
 			withConsumerClass(stable, `t${i}`);
 		}
 		expect(__memoSizeForTests('l2-stable-a')).toBe(1);
@@ -170,7 +165,7 @@ describe('mergePresetClasses / withConsumerClass — L2, consumer class off the 
 	it('an own state class rebuilt fresh each call (content-stable) also hits, not misses', () => {
 		for (let i = 0; i < 5; i++) {
 			const own = ['l2-own-b', 'is-selected', '$preset']; // fresh array, same content each call
-			mergePresetClasses(own, 'p-2', undefined, true);
+			mergeClassesWithPreset(own, 'p-2', undefined, true);
 		}
 		expect(__memoSizeForTests('l2-own-b')).toBe(1);
 	});
@@ -184,7 +179,7 @@ describe('mergePresetClasses / withConsumerClass — L2, consumer class off the 
 	] as const)(
 		'two-step result matches the old single-cn() result for %#',
 		(base, presetClass, variantClass, consumerClass) => {
-			const stable = mergePresetClasses(base, presetClass, variantClass, true);
+			const stable = mergeClassesWithPreset(base, presetClass, variantClass, true);
 			const actual = withConsumerClass(stable, consumerClass);
 			const expected = referenceMerge(base, presetClass, variantClass, consumerClass, true);
 			expect(actual).toBe(expected);

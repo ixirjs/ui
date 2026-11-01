@@ -139,8 +139,17 @@ A multi-part component is a folder `src/lib/components/<name>/`:
 - `<name>-<part>.svelte` — one component per slot, each calling `Kernel.element`.
 - `types.ts`, `atoms.ts` (the namespace barrel), `index.ts`, `stories/<name>.stories.svelte`,
   optional `motion.svelte.ts` / `attachments.svelte.ts`.
+- Optional `recipes*.ts` + `fuse.json` (card, accordion item, tree, input, datagrid): each part's
+  `Kernel.element` config lives in a recipe function so the `ixir()` vite plugin can fuse the parts
+  at the call site; the `.svelte` part is then a thin caller of its recipe. Add them only when a
+  family is fused.
 - Colocated `*.svelte.spec.ts` asserting **rendered outcomes** — ids, ARIA, `data-*`, keyboard —
   never machinery.
+
+**No pass-through modules.** A file whose body is only `export … from`, or a function that only
+forwards to another, is not added; import the real thing. The only barrels are the package entries
+(`src/lib/index.ts`, `src/lib/public/**`, `preset/index.ts`, `vite/index.ts`), the two layer barrels
+(`authoring`, `capability`) and each family's `index.ts`/`atoms.ts`. ADR 0012.
 
 Static modules (Button) use the smaller layout: component + `types.ts` + `index.ts`. Mirror the
 appropriate layout; don't invent a new file split.

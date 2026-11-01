@@ -8,22 +8,16 @@
 		component: Renderer,
 		props,
 		children = undefined,
-		bodyArg = undefined,
-		forwardBodyArg = false
+		bodyArg = undefined
 	}: {
 		component: Component;
 		props: Record<string | symbol, unknown>;
 		children?: Body;
 		bodyArg?: unknown;
-		forwardBodyArg?: boolean;
 	} = $props();
-
-	function forwardChildren(...args: unknown[]) {
-		return (children as ((...values: unknown[]) => unknown) | undefined)?.(...args);
-	}
 </script>
 
-<Renderer {...props} children={forwardBodyArg ? forwardChildren : fixedChildren} />
+<Renderer {...props} children={fixedChildren} />
 
 {#snippet fixedChildren()}
 	{@render children?.(bodyArg)}

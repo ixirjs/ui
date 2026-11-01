@@ -8,11 +8,8 @@ import { expect, it } from 'vitest';
  * `authoring`, `capability`, `preset` — may not import `components/`. Primitives live at the bottom;
  * infra reaching into a family folder is the layering inversion this exists to catch.
  *
- * The one historical arrow — `attachments/portal.svelte.ts` → `components/portal/mounting/port` —
- * was uncrossed on 2026-09-21 by relocating the `port` primitive to `utils/port`; the public
- * `components/portal` barrel re-exports it, so nothing downstream changed. A primitive that must
- * serve both infra and families rises to `utils`/`kernel`, as `port` did; it does not license the
- * arrow.
+ * A primitive that must serve both infra and families rises to `utils`/`kernel`, as `port` did;
+ * it does not license the arrow.
  *
  * Test-only files (`*.spec.ts`, `*.test.svelte`, `stories/`) are out of scope: exercising the
  * published surface is their job, and they live under `src/lib/test/**` for the family-facing ones.

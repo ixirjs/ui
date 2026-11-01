@@ -18,8 +18,6 @@ export type PortalBondProps = {
 	id: string;
 };
 
-export type PortalStateProps = PortalBondProps;
-
 export type PortalElevationEntry = {
 	band: LayerInput;
 	relation?: LayerRelation | undefined;
