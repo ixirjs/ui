@@ -446,9 +446,8 @@ export function mergeVariants(
 	// `localVariants` is guaranteed non-null in this branch.
 	const local = localVariants as ResolvedProps;
 
-	const presetClasses = Array.isArray(presetResolved.class)
-		? presetResolved.class
-		: [presetResolved.class];
+	// `resolveVariants` always returns its classes as an array.
+	const presetClasses = presetResolved.class as ClassValue[];
 	const localClasses = Array.isArray(local.class) ? local.class : [local.class];
 	const motion = mergeMotionConfig(extractMotion(presetResolved), extractMotion(local));
 

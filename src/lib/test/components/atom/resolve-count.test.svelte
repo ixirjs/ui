@@ -9,7 +9,7 @@
 	import { setPreset } from '$ixirjs/ui/preset';
 	import KernelElement from '$ixirjs/ui/test/components/atom/kernel-element.test.svelte';
 
-	// A preset given as a factory is invoked once per presentation resolve (`resolvers.resolveEntry`),
+	// A preset given as a factory is invoked once per presentation resolve (the Kernel's preset step),
 	// so counting its calls counts snapshot recomputes exactly — no timing, no machine dependence.
 	//
 	// Two parts — `button` declares class only, `badge` declares `attrs` — because the old fold
