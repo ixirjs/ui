@@ -314,6 +314,21 @@ describe('Input — parsed projections', () => {
 		await expect.poll(() => segments[1]?.textContent).toBe('45');
 	});
 
+	it('wraps a segment past either end and rolls the next one over', async () => {
+		const onvaluechange = vi.fn();
+		const { rerender } = render(TimeControl, { value: '10:59', onvaluechange });
+		const minute = () => document.querySelectorAll<HTMLElement>('[role="spinbutton"]')[1]!;
+		const press = (key: string) =>
+			minute().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+
+		press('ArrowUp');
+		expect(onvaluechange).toHaveBeenLastCalledWith('11:00', expect.anything());
+
+		await rerender({ value: '10:00' });
+		press('ArrowDown');
+		expect(onvaluechange).toHaveBeenLastCalledWith('09:59', expect.anything());
+	});
+
 	it('crosses the 12-hour AM/PM boundary when stepping hours', async () => {
 		const onvaluechange = vi.fn();
 		render(TimeControl, { value: '11:59', hourFormat: 12, onvaluechange });

@@ -70,6 +70,18 @@
 		if (andAdvance) onfocusmove?.(1);
 	}
 
+	// One step up or down, wrapping past either end; a wrap also reports a rollover to the next segment.
+	function step(dir: 1 | -1, ev: KeyboardEvent) {
+		ev.preventDefault();
+		buffer = '';
+		const from = dir === 1 ? min : max;
+		const cur = value ?? from;
+		const wraps = dir === 1 ? cur >= max : cur <= min;
+		value = wraps ? from : cur + dir;
+		onvaluechange?.(value, { event: ev, reason: 'step' });
+		if (wraps) onrollover?.(dir, { event: ev, reason: 'rollover' });
+	}
+
 	function handleKeydown(ev: KeyboardEvent) {
 		if (disabled || readonly) return;
 
@@ -90,29 +102,9 @@
 			const minCompletion = parseInt(next + '0'.repeat(digits - next.length), 10);
 			if (minCompletion > max) commitBuffer(next, true, ev);
 		} else if (ev.key === 'ArrowUp') {
-			ev.preventDefault();
-			buffer = '';
-			const cur = value ?? min;
-			if (cur >= max) {
-				value = min;
-				onvaluechange?.(value, { event: ev, reason: 'step' });
-				onrollover?.(1, { event: ev, reason: 'rollover' });
-			} else {
-				value = cur + 1;
-				onvaluechange?.(value, { event: ev, reason: 'step' });
-			}
+			step(1, ev);
 		} else if (ev.key === 'ArrowDown') {
-			ev.preventDefault();
-			buffer = '';
-			const cur = value ?? max;
-			if (cur <= min) {
-				value = max;
-				onvaluechange?.(value, { event: ev, reason: 'step' });
-				onrollover?.(-1, { event: ev, reason: 'rollover' });
-			} else {
-				value = cur - 1;
-				onvaluechange?.(value, { event: ev, reason: 'step' });
-			}
+			step(-1, ev);
 		} else if (ev.key === 'ArrowLeft') {
 			ev.preventDefault();
 			if (buffer) buffer = '';

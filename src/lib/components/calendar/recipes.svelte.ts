@@ -39,6 +39,28 @@ export class CalendarDayView {
 	}
 }
 
+// APG date-picker grid keys. Weeks start on Sunday, as the grid does.
+function keyTarget(event: KeyboardEvent, date: Date, rtl: boolean): Date | undefined {
+	switch (event.key) {
+		case 'ArrowLeft':
+			return addDays(date, rtl ? 1 : -1);
+		case 'ArrowRight':
+			return addDays(date, rtl ? -1 : 1);
+		case 'ArrowUp':
+			return addDays(date, -7);
+		case 'ArrowDown':
+			return addDays(date, 7);
+		case 'Home':
+			return addDays(date, -date.getDay());
+		case 'End':
+			return addDays(date, 6 - date.getDay());
+		case 'PageUp':
+			return addMonths(date, event.shiftKey ? -12 : -1);
+		case 'PageDown':
+			return addMonths(date, event.shiftKey ? 12 : 1);
+	}
+}
+
 /**
  * `id` is unused: a day derives its id from the calendar's. Returns the shape fusion expects of a
  * dispatching root — `args` is the default cell's view; `bodyArg` is what consumer children get.
@@ -63,28 +85,6 @@ export function calendarDay(_id: string, input: CalendarDayInput, rest: Props) {
 	// Gated the same way: the selection reads the bond's value/range, which every day would
 	// otherwise re-read on each pick. Not `isSelected` — that follows `start`/`end`, a different source.
 	const isAriaSelected = $derived(calendarBond?.isDaySelected(input.day()) ?? false);
-
-	// APG date-picker grid keys. Weeks start on Sunday, as the grid does.
-	function keyTarget(event: KeyboardEvent, date: Date, rtl: boolean): Date | undefined {
-		switch (event.key) {
-			case 'ArrowLeft':
-				return addDays(date, rtl ? 1 : -1);
-			case 'ArrowRight':
-				return addDays(date, rtl ? -1 : 1);
-			case 'ArrowUp':
-				return addDays(date, -7);
-			case 'ArrowDown':
-				return addDays(date, 7);
-			case 'Home':
-				return addDays(date, -date.getDay());
-			case 'End':
-				return addDays(date, 6 - date.getDay());
-			case 'PageUp':
-				return addMonths(date, event.shiftKey ? -12 : -1);
-			case 'PageDown':
-				return addMonths(date, event.shiftKey ? 12 : 1);
-		}
-	}
 
 	function onkeydown(event: KeyboardEvent) {
 		if (event.defaultPrevented || !calendarBond) return;
@@ -111,24 +111,12 @@ export function calendarDay(_id: string, input: CalendarDayInput, rest: Props) {
 
 	function handleClick() {
 		const day = input.day();
-		if (day.disabled) return;
-
-		if (calendarBond?.props.type === 'range') {
-			const start = calendarBond?.props.start;
-			if (!start) {
-				calendarBond?.selectStart(new Date(day.date));
-				return;
-			}
-
-			if (isBefore(new Date(day.date), new Date(start))) {
-				calendarBond?.selectStart(new Date(day.date));
-				return;
-			}
-
-			calendarBond?.selectEnd(new Date(day.date));
-		} else {
-			calendarBond?.selectStart(new Date(day.date));
-		}
+		if (day.disabled || !calendarBond) return;
+		const date = new Date(day.date);
+		// A range click at or after the start ends the range; anything else starts one.
+		const start = calendarBond.props.type === 'range' ? calendarBond.props.start : undefined;
+		if (start && !isBefore(date, new Date(start))) calendarBond.selectEnd(date);
+		else calendarBond.selectStart(date);
 	}
 
 	const el = Kernel.element(rest, {
