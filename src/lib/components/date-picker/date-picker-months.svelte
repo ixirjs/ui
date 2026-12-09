@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import { animate } from '$ixirjs/ui/authoring';
-	import { getYear, getMonth, setMonth } from '$ixirjs/ui/utils/date';
+	import { format, getYear, getMonth, setMonth } from '$ixirjs/ui/utils/date';
 	import { cn } from '$ixirjs/ui/utils';
 	import { DatePickerContext } from './bond.svelte';
 	import { label } from './labels';
@@ -16,27 +16,12 @@
 	const currentYear = $derived(getYear(pivote));
 	const currentMonth = $derived(getMonth(pivote));
 
-	const ENGLISH_MONTHS = [
-		'Jan',
-		'Feb',
-		'Mar',
-		'Apr',
-		'May',
-		'Jun',
-		'Jul',
-		'Aug',
-		'Sep',
-		'Oct',
-		'Nov',
-		'Dec'
-	];
-
 	// Localised short names when a locale is given; the built-in English ones otherwise.
 	const monthsGrid = $derived.by(() => {
 		const locale = datePicker.props.locale;
-		if (!locale) return ENGLISH_MONTHS;
-		const formatter = new Intl.DateTimeFormat(locale, { month: 'short' });
-		return ENGLISH_MONTHS.map((_, month) => formatter.format(new Date(2000, month, 1)));
+		return Array.from({ length: 12 }, (_, month) =>
+			format(new Date(2000, month, 1), 'MMM', locale)
+		);
 	});
 	const labels = $derived(datePicker.props.textLabels);
 
