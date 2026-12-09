@@ -66,8 +66,8 @@ function registryPath(target) {
  * fixed in place — the next fetch overwrites any edit. Excluding `bench/` in tsconfig does nothing,
  * because an excluded file that is imported is still part of the program.
  *
- * Applied by the fetcher so it is deterministic and survives a refetch, and applied BEFORE the
- * provenance hash so the hash describes what is actually on disk.
+ * Applied by the fetcher so it is deterministic and survives a refetch. The provenance hash is
+ * taken over the raw `upstream` content, so this rewrite does not move the pin.
  */
 function suppressTypecheck(content) {
 	if (content.includes('@ts-nocheck')) return content;
