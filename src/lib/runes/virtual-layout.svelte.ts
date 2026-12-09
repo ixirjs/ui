@@ -186,9 +186,28 @@ export function createVirtualLayout(backing: VirtualBacking): VirtualLayout {
 		return Math.min(low, count - 1);
 	}
 
-	function bounds(): { count: number; first: number; last: number; uniform: number | undefined } {
+	type Bounds = {
+		count: number;
+		first: number;
+		last: number;
+		uniform: number | undefined;
+		revision: number;
+		version: unknown;
+	};
+
+	// `revision` and `version` ride in the same literal, read last as before: one object per scroll
+	// tick instead of a bounds object plus the spread copy `view` used to make of it.
+	function bounds(): Bounds {
 		const count = backing.count();
-		if (count <= 0) return { count: 0, first: 0, last: -1, uniform: undefined };
+		if (count <= 0)
+			return {
+				count: 0,
+				first: 0,
+				last: -1,
+				uniform: undefined,
+				revision,
+				version: backing.version?.()
+			};
 
 		const scroll = Math.max(0, backing.scrollOffset());
 		const viewport = Math.max(0, backing.viewportSize());
@@ -217,7 +236,9 @@ export function createVirtualLayout(backing: VirtualBacking): VirtualLayout {
 			count,
 			first: Math.min(count - 1, Math.max(0, first - overscan)),
 			last: Math.min(count - 1, Math.max(0, last + overscan)),
-			uniform
+			uniform,
+			revision,
+			version: backing.version?.()
 		};
 	}
 
@@ -234,13 +255,12 @@ export function createVirtualLayout(backing: VirtualBacking): VirtualLayout {
 		return { index, key, start: prefix[index]!, size: prefix[index + 1]! - prefix[index]! };
 	}
 
-	type Bounds = ReturnType<typeof bounds> & { revision: number; version: unknown };
 	// The window, identity-gated: a scroll tick that moves neither edge returns the previous object,
 	// so `items` and `range` (and everything rendering them) do not re-run. `revision` and `version`
 	// are part of the key because a measurement or a reorder moves items without moving the edges.
 	let lastBounds: Bounds | undefined;
 	const view = $derived.by((): Bounds => {
-		const next = { ...bounds(), revision, version: backing.version?.() };
+		const next = bounds();
 		const prev = lastBounds;
 		if (
 			prev &&
