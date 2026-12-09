@@ -79,13 +79,7 @@ export function selectItem<D>(ID: string, input: SelectItemInput<D>, rest: Props
 		...(withMotion ? { motion: () => rest().motion as never } : {}),
 		attrs: () => {
 			return {
-				class: [
-					'cursor-pointer',
-					isHighlighted && 'bg-foreground/5',
-					isSelected && 'bg-primary/5 hover:bg-primary/10 active:bg-primary/15'
-				]
-					.filter(Boolean)
-					.join(' '),
+				class: `cursor-pointer${isHighlighted ? ' bg-foreground/5' : ''}${isSelected ? ' bg-primary/5 hover:bg-primary/10 active:bg-primary/15' : ''}`,
 				id: item.domId,
 				role: 'option',
 				'data-highlighted': isHighlighted,

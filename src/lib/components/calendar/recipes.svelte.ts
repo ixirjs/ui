@@ -48,7 +48,6 @@ export function calendarDay(_id: string, input: CalendarDayInput, rest: Props) {
 
 	const selectedDateStart = $derived(calendarBond?.props.start);
 	const selectedDateEnd = $derived(calendarBond?.props.end);
-	const isRange = $derived(calendarBond?.props.type === 'range');
 
 	const isSelected = $derived.by(() => {
 		const day = input.day();
@@ -114,7 +113,7 @@ export function calendarDay(_id: string, input: CalendarDayInput, rest: Props) {
 		const day = input.day();
 		if (day.disabled) return;
 
-		if (isRange) {
+		if (calendarBond?.props.type === 'range') {
 			const start = calendarBond?.props.start;
 			if (!start) {
 				calendarBond?.selectStart(new Date(day.date));
@@ -143,7 +142,7 @@ export function calendarDay(_id: string, input: CalendarDayInput, rest: Props) {
 		attrs: () => {
 			const day = input.day();
 			const onclick = input.onclick();
-			return {
+			const attrs: Record<string, unknown> = {
 				// State modifiers, between the base and the preset — selected overrides, disabled fades.
 				class: cn(
 					day.weekend && 'text-primary',
@@ -162,23 +161,23 @@ export function calendarDay(_id: string, input: CalendarDayInput, rest: Props) {
 				'data-offmonth': day.offmonth,
 				'data-weekend': day.weekend,
 				'data-today': day.today,
-				'data-selected': isSelected,
-				...(calendarBond
-					? {
-							id: calendarBond.dayId(day),
-							role: 'gridcell',
-							'aria-selected': isAriaSelected,
-							'aria-disabled': day.disabled,
-							tabindex: isTabStop ? 0 : -1,
-							onkeydown,
-							onfocus
-						}
-					: {}),
-				// `onclick` defaults to the part's own handler and a consumer's REPLACES it (never
-				// composes): the week-picker story writes its own range on click and must not also
-				// select the day.
-				onclick: onclick === undefined ? handleClick : onclick
+				'data-selected': isSelected
 			};
+			// Assigned in render order rather than spread: no throwaway object per day.
+			if (calendarBond) {
+				attrs.id = calendarBond.dayId(day);
+				attrs.role = 'gridcell';
+				attrs['aria-selected'] = isAriaSelected;
+				attrs['aria-disabled'] = day.disabled;
+				attrs.tabindex = isTabStop ? 0 : -1;
+				attrs.onkeydown = onkeydown;
+				attrs.onfocus = onfocus;
+			}
+			// `onclick` defaults to the part's own handler and a consumer's REPLACES it (never
+			// composes): the week-picker story writes its own range on click and must not also
+			// select the day.
+			attrs.onclick = onclick === undefined ? handleClick : onclick;
+			return attrs;
 		}
 	});
 	// Built once at init, never inside a tracked boundary (anchor-diet A3's constraint).

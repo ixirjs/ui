@@ -82,14 +82,7 @@ export function comboboxItem<T>(ID: string, input: ComboboxItemInput<T>, rest: P
 		...(withMotion ? { motion: () => rest().motion as never } : {}),
 		attrs: () => {
 			return {
-				class: [
-					'cursor-pointer',
-					isHighlighted && 'bg-foreground/5',
-					isSelected && 'bg-primary/5 hover:bg-primary/10 active:bg-primary/15',
-					'border-border'
-				]
-					.filter(Boolean)
-					.join(' '),
+				class: `cursor-pointer${isHighlighted ? ' bg-foreground/5' : ''}${isSelected ? ' bg-primary/5 hover:bg-primary/10 active:bg-primary/15' : ''} border-border`,
 				id: item.domId,
 				role: 'option',
 				'data-highlighted': isHighlighted,
