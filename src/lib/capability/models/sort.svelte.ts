@@ -62,6 +62,6 @@ function nextDirection(
 	cycle: readonly SortDirectionState[],
 	current: SortDirectionState
 ): SortDirectionState {
-	const index = cycle.findIndex((direction) => direction === current);
+	const index = cycle.indexOf(current);
 	return cycle[(index + 1) % cycle.length];
 }

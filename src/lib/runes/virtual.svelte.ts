@@ -123,6 +123,12 @@ export function createVirtual(options: VirtualOptions): Virtualizer {
 		return () => itemObserver?.unobserve(node);
 	}
 
+	// One handler for the life of the virtualizer, so a spread re-run keeps the same listener.
+	function onscroll(event: Event) {
+		const target = event.currentTarget;
+		if (target instanceof HTMLElement) scrollOffset = target.scrollTop;
+	}
+
 	function observeViewport(node: Element) {
 		// Reference and first measurement before the observer guard: without `ResizeObserver` the size
 		// stops updating, but `scrollToIndex` still needs the element.
@@ -194,10 +200,7 @@ export function createVirtual(options: VirtualOptions): Virtualizer {
 				// `overflow` and `position` are structural: this element *is* the scrollport the window is
 				// computed against, and items are positioned against it.
 				style: `position:relative;overflow:auto;${heightStyle === undefined ? '' : `height:${heightStyle};`}${style ?? ''}`,
-				onscroll: (event: Event) => {
-					const target = event.currentTarget;
-					if (target instanceof HTMLElement) scrollOffset = target.scrollTop;
-				},
+				onscroll,
 				[viewportKey]: observeViewport
 			};
 		},

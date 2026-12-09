@@ -120,12 +120,12 @@ export class Collection<T> {
 
 	set(id: string, value: T): () => void {
 		// Runs inside the child's mount effect: read #items untracked to avoid effect_update_depth_exceeded.
-		if (DEV && untrack(() => this.#items.has(id))) {
+		const had = untrack(() => this.#items.has(id));
+		if (DEV && had) {
 			throw new Error(
 				`Collection<${this.kind}>: duplicate id '${id}'. Each child must have a unique id within its parent.`
 			);
 		}
-		const had = untrack(() => this.#items.has(id));
 		this.#items.set(id, value);
 		// Dirty on replacement too: the values cache holds the value, not just the ordering.
 		if (!had) this.#indexesDirty = true;
@@ -152,8 +152,10 @@ export class Collection<T> {
 	#refreshIndexes(): void {
 		if (!this.#indexesDirty) return;
 		this.#indexes.clear();
-		let i = 0;
-		for (const key of untrack(() => Array.from(this.#items.keys()))) this.#indexes.set(key, i++);
+		untrack(() => {
+			let i = 0;
+			for (const key of this.#items.keys()) this.#indexes.set(key, i++);
+		});
 		this.#indexesDirty = false;
 	}
 }

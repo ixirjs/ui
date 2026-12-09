@@ -86,11 +86,9 @@ export function resolveMotionLayers<E extends Element = Element>(
 	if (!merged) return EMPTY_RESOLVED_MOTION as ResolvedMotion<E>;
 
 	const resolved: Record<string, unknown> = {};
-	if (merged !== null) {
-		for (const key of MOTION_KEYS) {
-			const value = merged[key];
-			if (value !== undefined && value !== null) resolved[key] = value;
-		}
+	for (const key of MOTION_KEYS) {
+		const value = merged[key];
+		if (value !== undefined && value !== null) resolved[key] = value;
 	}
 	return resolved as ResolvedMotion<E>;
 }
