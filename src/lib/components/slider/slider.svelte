@@ -82,7 +82,7 @@
 	let hasInitialized = false;
 
 	$effect(() => {
-		const nextValue = clampNumber(value, normalizedMin, normalizedMax);
+		const nextValue = normalizedValue;
 		if (nextValue !== value) {
 			value = nextValue;
 			if (hasInitialized) onvaluechange?.(nextValue, createDetails(nextValue));

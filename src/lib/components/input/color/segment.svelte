@@ -123,7 +123,7 @@
 	function handleFocus() {
 		isFocused = true;
 		if (el) {
-			el.textContent = formatValue(value) || '';
+			el.textContent = formatValue(value);
 			// Place caret at end
 			const sel = window.getSelection();
 			if (sel && el.firstChild) {
@@ -158,7 +158,7 @@
 		}
 
 		const isAllowedChar = isHex
-			? /^[0-9a-fA-F]$/i.test(key)
+			? /^[0-9a-fA-F]$/.test(key)
 			: (key >= '0' && key <= '9') || key === '.' || key === '-';
 
 		if (key.length === 1 && !isAllowedChar && !ev.ctrlKey && !ev.metaKey) {
@@ -226,7 +226,7 @@
 		ev.preventDefault();
 		const raw = ev.clipboardData?.getData('text/plain') ?? '';
 		const allowed = isHex
-			? raw.replace(/[^0-9a-fA-F]/gi, '').slice(0, 2)
+			? raw.replace(/[^0-9a-fA-F]/g, '').slice(0, 2)
 			: raw.replace(/[^0-9.-]/g, '');
 		if (!allowed || !el) return;
 
