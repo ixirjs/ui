@@ -9,6 +9,18 @@
 		'textarea,select,[contenteditable]:not([contenteditable="false"]),input:not([type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"])';
 	/** PageUp/PageDown move this many rows (clamped): the grid does not measure its viewport. */
 	const PAGE = 10;
+	// The keys the grid moves on — exactly the `switch` cases in `handleKeydown`. Any other key
+	// leaves before the cell matrix and the computed direction are read.
+	const NAV = new Set([
+		'ArrowRight',
+		'ArrowLeft',
+		'ArrowDown',
+		'ArrowUp',
+		'PageDown',
+		'PageUp',
+		'Home',
+		'End'
+	]);
 
 	function ownCell(root: Element, node: Element): HTMLElement | null {
 		const cell = node.closest<HTMLElement>(CELL);
@@ -204,6 +216,7 @@
 			control.focus();
 			return;
 		}
+		if (!NAV.has(event.key)) return;
 		const rows = matrix(root);
 		const r = rows.findIndex((cells) => cells.includes(cell));
 		if (r < 0) return;

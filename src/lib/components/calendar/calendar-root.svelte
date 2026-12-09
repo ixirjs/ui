@@ -39,53 +39,23 @@
 
 	const monthCurrentDays = $derived(generator(pivoteState));
 
-	const monthCurrent: Month = $derived.by(() => {
-		const start = monthCurrentDays.at(0) as Day;
-		const end = monthCurrentDays.at(-1) as Day;
-		// Named after its first in-month day: the grid's first cell is usually the previous month's.
-		const named = monthCurrentDays.find((day) => !day.offmonth);
-
-		return {
-			start: start?.date,
-			end: end?.date,
-			days: monthCurrentDays,
-			name: named ? format(named.date, 'MM') : '',
-			fullname: named ? format(named.date, 'MMM', locale) : ''
-		};
-	});
-
+	const monthCurrent: Month = $derived(toMonth(monthCurrentDays));
 	const monthPreviousDays = $derived(generator(subMonths(pivoteState, 1)));
-	const monthPrevious: Month = $derived.by(() => {
-		const start = monthPreviousDays.at(0) as Day;
-		const end = monthPreviousDays.at(-1) as Day;
-		// Named after its first in-month day: the grid's first cell is usually the previous month's.
-		const named = monthPreviousDays.find((day) => !day.offmonth);
-
-		return {
-			start: start?.date,
-			end: end?.date,
-			days: monthPreviousDays,
-			name: named ? format(named.date, 'MM') : '',
-			fullname: named ? format(named.date, 'MMM', locale) : ''
-		};
-	});
-
+	const monthPrevious: Month = $derived(toMonth(monthPreviousDays));
 	const monthNextDays = $derived(generator(addMonths(pivoteState, 1)));
+	const monthNext: Month = $derived(toMonth(monthNextDays));
 
-	const monthNext: Month = $derived.by(() => {
-		const start = monthNextDays.at(0) as Day;
-		const end = monthNextDays.at(-1) as Day;
+	function toMonth(days: Day[]): Month {
 		// Named after its first in-month day: the grid's first cell is usually the previous month's.
-		const named = monthNextDays.find((day) => !day.offmonth);
-
+		const named = days.find((day) => !day.offmonth);
 		return {
-			start: start?.date,
-			end: end?.date,
-			days: monthNextDays,
+			start: (days.at(0) as Day)?.date,
+			end: (days.at(-1) as Day)?.date,
+			days,
 			name: named ? format(named.date, 'MM') : '',
 			fullname: named ? format(named.date, 'MMM', locale) : ''
 		};
-	});
+	}
 
 	function generator(pivot: Date): Day[] {
 		const firstDay = new Date(pivot.getFullYear(), pivot.getMonth(), 1).getDay();
@@ -98,6 +68,8 @@
 		// Read once, eagerly: the lazy names below would otherwise leave the day list untracked on
 		// `locale`, and a locale switch would keep serving the old names.
 		const dayLocale = locale;
+		const minDay = min ? startOfDay(min) : undefined;
+		const maxDay = max ? startOfDay(max) : undefined;
 
 		for (let index = 0; index < 42; index++) {
 			sample.setDate(sample.getDate() + 1);
@@ -108,8 +80,7 @@
 				(pivot.getMonth() < sample.getMonth() && pivot.getFullYear() === sample.getFullYear()) ||
 				(pivot.getMonth() > sample.getMonth() && pivot.getFullYear() < sample.getFullYear());
 
-			const disabled =
-				(min ? sample < startOfDay(min) : false) || (max ? sample > startOfDay(max) : false);
+			const disabled = (minDay ? sample < minDay : false) || (maxDay ? sample > maxDay : false);
 
 			// `name`/`fullname` are formatted on first read — the header reads seven names, the grid
 			// none — and stay writable, as `Day` declares them.
