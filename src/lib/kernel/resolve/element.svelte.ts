@@ -776,7 +776,7 @@ export class Handle implements KernelElement {
 						: toRecord(entry({ bond: state } as never))
 					: undefined);
 		}
-		let own = this.#ownAttrs();
+		const own = this.#ownAttrs();
 		// The static lane (L1/L2): a static entry with no consumer `variants`/`defaults`. Everything a
 		// part can still vary here — its own attrs, an own state class, the consumer's class — is
 		// layered onto `staticBase` without touching the variant/layer machinery below:
@@ -796,7 +796,7 @@ export class Handle implements KernelElement {
 			const consumerClass = consumer.class as ClassValue | undefined;
 			const ownClass = own !== undefined ? own.class : undefined;
 			if (
-				(ownClass === undefined || ownClass === '' || typeof ownClass === 'string') &&
+				(ownClass === undefined || typeof ownClass === 'string') &&
 				(consumerClass === undefined || !containsPlaceholder(consumerClass))
 			) {
 				const stable = ownClass ? this.#ownMerged(ownClass) : (this.#staticBase!.class as string);
@@ -864,12 +864,9 @@ export class Handle implements KernelElement {
 		// preset and the consumer's class, which is where `beforePreset` used to put it. Strings only:
 		// the class memo caches flat string arrays. The key leaves the attribute object either way,
 		// so an `undefined` own class can never blank the resolved one.
-		let ownClass: string | undefined;
-		if (own !== undefined && 'class' in own) {
-			ownClass = own.class as string | undefined;
-			const { class: _class, ...rest } = own;
-			own = rest;
-		}
+		// Read here, restored after `own` is assigned below: no rest object per resolve.
+		const ownHasClass = own !== undefined && 'class' in own;
+		const ownClass = ownHasClass ? (own!.class as string | undefined) : undefined;
 		const consumerClass = consumer.class as ClassValue | undefined;
 		const user = ownClass ? this.#userFor(ownClass) : this.#userBase;
 		// Same shape as before a consumer layer existed when there is none, so the class memo sees
@@ -933,7 +930,11 @@ export class Handle implements KernelElement {
 		if (variantAttrs) Object.assign(base, variantAttrs);
 		if (layerAttrs) Object.assign(base, layerAttrs);
 		if (consumerLayerAttrs) Object.assign(base, consumerLayerAttrs);
-		if (own) Object.assign(base, own);
+		if (own) {
+			const kept = base.class;
+			Object.assign(base, own);
+			if (ownHasClass) base.class = kept;
+		}
 		return mergeSpreadPropsInto(base, consumerAttrs(consumer, consumed), USER_LAYER);
 	}
 

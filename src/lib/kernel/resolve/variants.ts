@@ -245,11 +245,9 @@ export function resolveVariants(
 		}
 	}
 
-	const packet: ResolvedProps = {
-		class: classes,
-		...(motion !== undefined ? { motion } : {}),
-		...attributes
-	};
+	const packet: ResolvedProps = { class: classes };
+	if (motion !== undefined) packet.motion = motion;
+	Object.assign(packet, attributes);
 
 	// Room is checked BEFORE the snapshot (as in `classes.ts`): a full bucket would otherwise pay the
 	// snapshot's arrays per call forever, on exactly the call sites hot enough to have filled it. The
