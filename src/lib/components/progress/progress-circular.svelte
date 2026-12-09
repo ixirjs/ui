@@ -26,7 +26,7 @@
 			'aria-valuenow': isIndeterminate ? undefined : clamp(value!, 0, max),
 			'aria-valuetext': isIndeterminate ? undefined : `${Math.round(percent!)}%`,
 			'data-indeterminate': isIndeterminate,
-			'data-value': isIndeterminate ? undefined : (value ?? undefined),
+			'data-value': isIndeterminate ? undefined : value!,
 			'data-max': max,
 			'data-completed': !isIndeterminate && percent === 100
 		})
@@ -67,13 +67,9 @@
 		stroke-linecap="round"
 		stroke-dasharray={circumference}
 		stroke-dashoffset={strokeDashoffset}
-		class={[
-			'stroke-foreground origin-center duration-300',
-			!isIndeterminate && 'transition-[stroke-dashoffset]',
-			isIndeterminate && 'animate-progress-circular-indeterminate'
-		]
-			.filter(Boolean)
-			.join(' ')}
+		class="stroke-foreground origin-center duration-300 {isIndeterminate
+			? 'animate-progress-circular-indeterminate'
+			: 'transition-[stroke-dashoffset]'}"
 	/>
 {/snippet}
 

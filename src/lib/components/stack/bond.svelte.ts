@@ -133,9 +133,9 @@ export class StackBond {
 
 	#neighbor(value: string, offset: number) {
 		const order = this.#currentOrder();
-		if (!order.find((i) => i.id === value)) return undefined;
 		const sorted = [...order].sort((a, b) => a.index - b.index);
-		const neighbor = sorted[sorted.findIndex((i) => i.id === value) + offset];
+		const at = sorted.findIndex((i) => i.id === value);
+		const neighbor = at === -1 ? undefined : sorted[at + offset];
 		return neighbor ? { order, neighbor } : undefined;
 	}
 
