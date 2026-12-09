@@ -221,12 +221,16 @@ export function createVirtualLayout(backing: VirtualBacking): VirtualLayout {
 		};
 	}
 
-	function itemAt(index: number, count: number, uniform: number | undefined): VirtualItem {
+	function itemAt(
+		index: number,
+		prefix: number[] | undefined,
+		uniform: number | undefined
+	): VirtualItem {
 		const key = backing.keyAt(index) ?? String(index);
 		if (uniform !== undefined) {
 			return { index, key, start: index * uniform, size: uniform };
 		}
-		const prefix = ensureOffsets(count);
+		prefix = prefix!;
 		return { index, key, start: prefix[index]!, size: prefix[index + 1]! - prefix[index]! };
 	}
 
@@ -269,14 +273,16 @@ export function createVirtualLayout(backing: VirtualBacking): VirtualLayout {
 		const { count, first, last, uniform } = view;
 		if (count === 0) return [];
 
+		// `view` already brought the prefix up to date; fetch it once, not once per item.
+		const prefix = uniform === undefined ? ensureOffsets(count) : undefined;
 		const items: VirtualItem[] = [];
-		for (let index = first; index <= last; index++) items.push(itemAt(index, count, uniform));
+		for (let index = first; index <= last; index++) items.push(itemAt(index, prefix, uniform));
 
 		// Inserting at the correct end keeps index order without a sort.
 		const pinned = pinnedOutside;
 		if (pinned !== undefined) {
-			if (pinned < first) items.unshift(itemAt(pinned, count, uniform));
-			else items.push(itemAt(pinned, count, uniform));
+			if (pinned < first) items.unshift(itemAt(pinned, prefix, uniform));
+			else items.push(itemAt(pinned, prefix, uniform));
 		}
 		return items;
 	});

@@ -44,10 +44,12 @@ export function tailGeometryAttrs(
 	const position = bond.position;
 	const placement = position?.placement ?? bond.props.placement ?? 'top';
 	const side = getPlacementSide(placement);
-	const metrics = tailMetrics(bond, options, side);
+	// One computed-style read per update, shared by the shape and the cross-axis offset.
+	const radius = getContentRadius(bond, side);
+	const metrics = tailMetrics(bond, options, side, radius);
 	const borders = getContentBorders(bond);
 	return {
-		style: tailStyle(bond, options, metrics, borders),
+		style: tailStyle(bond, options, metrics, borders, placement, side, radius),
 		'data-tail-overlap': metrics.overlap,
 		'data-tail-side': side,
 		'data-tail-cross': metrics.cross,
@@ -61,18 +63,18 @@ function tailStyle(
 	bond: PopoverBondBase,
 	options: PopoverTailPresentationOptions,
 	metrics: TailMetrics,
-	borders: BorderWidths
+	borders: BorderWidths,
+	placement: string,
+	side: PopoverSide,
+	radius: number
 ) {
-	const position = bond.position;
-	const placement = position?.placement ?? bond.props.placement ?? 'top';
-	const side = getPlacementSide(placement);
 	const tailSize = getTailSize(side, metrics);
 	// The tail's containing block is the content's padding box, but `calc(100% - cap)`
 	// should overlap the content's *outer* (border-box) edge — add the border on the edge
 	// the tail sits on so the base covers the border seam instead of stopping short of it.
 	return [
 		`${side}: calc(100% - ${metrics.overlap}px + ${tailEdgeBorder(side, borders)}px)`,
-		`${crossAxisProperty(side, placement)}: ${crossAxisOffset(bond, side, placement, tailSize, options, borders)}`,
+		`${crossAxisProperty(side, placement)}: ${crossAxisOffset(bond, side, placement, tailSize, options, borders, radius)}`,
 		`width: ${tailSize.width}px`,
 		`height: ${tailSize.height}px`,
 		'display: grid',
@@ -198,7 +200,8 @@ function cornerSink(radius: number, edge: number, cross: number, cap: number) {
 function tailMetrics(
 	bond: PopoverBondBase,
 	options: PopoverTailPresentationOptions,
-	side: PopoverSide
+	side: PopoverSide,
+	radius: number
 ): TailMetrics {
 	// Drive the shape off the content's shorter side (or an explicit `size`), never the
 	// placement axis. This keeps the tail identical top/bottom/left/right and guarantees it
@@ -216,7 +219,6 @@ function tailMetrics(
 	const crossCeiling = rect ? Math.max(cap, edge * MAX_CROSS_EDGE_RATIO) : Infinity;
 	const cross = round(Math.min(Math.max(FALLBACK_TAIL_CROSS, cap), crossCeiling));
 
-	const radius = getContentRadius(bond, side);
 	const sink = rect ? cornerSink(radius, edge, cross, cap) : 0;
 
 	// Corner-sink grows the flat *base* band (cap) so it can tuck deeper into the curve —
@@ -276,7 +278,8 @@ function crossAxisOffset(
 	placement: string,
 	tailSize: { width: number; height: number },
 	options: PopoverTailPresentationOptions,
-	borders: BorderWidths
+	borders: BorderWidths,
+	cornerRadius: number
 ) {
 	const axis = crossAxisOf(side);
 	const size = axis === 'x' ? tailSize.width : tailSize.height;
@@ -292,7 +295,6 @@ function crossAxisOffset(
 	const alignment = getPlacementAlignment(placement);
 	const padding = options.padding?.() ?? DEFAULT_TAIL_PADDING;
 	const span = floating.end - floating.start;
-	const cornerRadius = getContentRadius(bond, side);
 	// Keep the tail's flat base clear of the rounded corners when the edge has room for
 	// it; when it doesn't (a small pill-shaped panel), fall back to best-effort centering
 	// — `cornerSink` (in tailMetrics) then grows the base band so it recedes into the
