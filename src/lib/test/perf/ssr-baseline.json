@@ -1,53 +1,53 @@
 {
 	"machine": "AMD Ryzen 9 PRO 8945HS w/ Radeon 780M Graphics ×16",
 	"node": "v24.13.1",
-	"recorded": "2026-09-24",
+	"recorded": "2026-12-09",
 	"layers": {
 		"plain": {
 			"micros": 0.28,
-			"gcShare": 0.671,
+			"gcShare": 0.638,
 			"bytesPerUnit": 346,
 			"sha": "c637c8c7f82b"
 		},
 		"cardroot": {
-			"micros": 2.24,
-			"gcShare": 0.275,
+			"micros": 2.29,
+			"gcShare": 0.307,
 			"bytesPerUnit": 184,
 			"sha": "ae600a0dc975"
 		},
 		"card": {
-			"micros": 8.81,
-			"gcShare": 0.22,
+			"micros": 9.94,
+			"gcShare": 0.231,
 			"bytesPerUnit": 516,
 			"sha": "78163b788860"
 		},
 		"collapsible": {
-			"micros": 15.33,
-			"gcShare": 0.243,
-			"bytesPerUnit": 587,
-			"sha": "08a64f27ee21"
+			"micros": 15.56,
+			"gcShare": 0.265,
+			"bytesPerUnit": 574,
+			"sha": "21ee9c0ce643"
 		},
 		"datagrid": {
-			"micros": 13.3,
-			"gcShare": 0.299,
+			"micros": 12.64,
+			"gcShare": 0.258,
 			"bytesPerUnit": 704,
 			"sha": "d80365325fa7"
 		},
 		"tree": {
-			"micros": 18.81,
-			"gcShare": 0.21,
+			"micros": 18.28,
+			"gcShare": 0.189,
 			"bytesPerUnit": 545,
 			"sha": "a6e4c715509b"
 		},
 		"card-preset": {
-			"micros": 8.65,
-			"gcShare": 0.192,
+			"micros": 10.64,
+			"gcShare": 0.211,
 			"bytesPerUnit": 570,
 			"sha": "dff279fe63de"
 		},
 		"menu": {
-			"micros": 4.19,
-			"gcShare": 0.213,
+			"micros": 3.72,
+			"gcShare": 0.245,
 			"bytesPerUnit": 386,
 			"sha": "2ef543ad18f9"
 		}
