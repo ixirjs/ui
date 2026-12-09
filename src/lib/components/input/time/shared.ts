@@ -4,10 +4,11 @@ import type { TimeParts, DateTimeParts } from './types';
 
 // Shallow-merge overrides into base, skipping undefined override values.
 export function mergeParts<T extends object>(base: T, overrides: T): T {
-	const clean = Object.fromEntries(
-		Object.entries(overrides).filter(([, v]) => v !== undefined)
-	) as Partial<T>;
-	return { ...base, ...clean };
+	const out = { ...base };
+	for (const key of Object.keys(overrides) as (keyof T)[]) {
+		if (overrides[key] !== undefined) out[key] = overrides[key];
+	}
+	return out;
 }
 
 // Time helpers

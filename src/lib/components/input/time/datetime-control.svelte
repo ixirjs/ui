@@ -58,13 +58,15 @@
 		},
 		format: (parsed) => {
 			if (!parsed) return '';
-			const pad = (part: number) => String(part).padStart(2, '0');
-			const datePart = `${String(parsed.getFullYear()).padStart(4, '0')}-${pad(parsed.getMonth() + 1)}-${pad(parsed.getDate())}`;
-			if (isDateOnly) return datePart;
-			const time = `${pad(parsed.getHours())}:${pad(parsed.getMinutes())}`;
-			return withSeconds
-				? `${datePart}T${time}:${pad(parsed.getSeconds())}`
-				: `${datePart}T${time}`;
+			const parts = {
+				year: parsed.getFullYear(),
+				month: parsed.getMonth() + 1,
+				day: parsed.getDate(),
+				hours: parsed.getHours(),
+				minutes: parsed.getMinutes(),
+				seconds: parsed.getSeconds()
+			};
+			return isDateOnly ? buildDateValue(parts) : buildDateTimeValue(parts, withSeconds);
 		},
 		preferRaw: (raw) => raw !== '',
 		equalsParsed: (left, right) => left?.getTime() === right?.getTime(),
