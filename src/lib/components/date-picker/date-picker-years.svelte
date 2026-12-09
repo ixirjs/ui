@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import { animate } from '$ixirjs/ui/authoring';
-	import { getYear, setYear } from '$ixirjs/ui/utils/date';
+	import { setYear } from '$ixirjs/ui/utils/date';
 	import { cn } from '$ixirjs/ui/utils';
 	import { DatePickerContext } from './bond.svelte';
 	import { label } from './labels';
@@ -16,7 +16,9 @@
 
 	let pivoteYear = $derived(pivote.getFullYear());
 
-	const currentYear = $derived(getYear(pivote));
+	// Today's year gets the ring (unless it is the selected one). Fixed per render: a year boundary
+	// crossed while the picker is open is not worth an interval.
+	const currentYear = new Date().getFullYear();
 	const labels = $derived(datePicker.props.textLabels);
 
 	// 12-year grid: pivot −5 through pivot +6.
