@@ -176,12 +176,11 @@ function hasFilledOptionalDigit(tokens: readonly PhoneMaskToken[], digits: strin
 }
 
 function mergeAdjacentPhoneSpans(spans: readonly PhoneSpan[]): PhoneSpan[] {
-	return spans.reduce<PhoneSpan[]>((acc, span) => {
-		const last = acc[acc.length - 1];
-		if (last && last.type === span.type) {
-			last.text += span.text;
-			return acc;
-		}
-		return [...acc, { ...span }];
-	}, []);
+	const out: PhoneSpan[] = [];
+	for (const span of spans) {
+		const last = out[out.length - 1];
+		if (last && last.type === span.type) last.text += span.text;
+		else out.push({ ...span });
+	}
+	return out;
 }

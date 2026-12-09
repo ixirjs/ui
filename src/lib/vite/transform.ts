@@ -62,6 +62,8 @@ type Context = {
 	imports: Map<string, { source: string; imported: string }>;
 	shadowed: Set<string>;
 	tags: Map<string, Promise<Resolved>>;
+	/** `partOf` per tag name: the fuse loop and `child` both ask, and each miss stats manifests. */
+	parts: Map<string, Promise<Part | null>>;
 	/** Every file a decision read: barrels, manifests, recipes. Watched, so an edit re-transforms. */
 	deps: Set<string>;
 	/** `resolve` per `importer\0source`: eight card parts walk the same barrel and namespace hops. */
@@ -122,6 +124,7 @@ export async function transform(
 		imports: importsOf(ast),
 		shadowed,
 		tags: new Map(),
+		parts: new Map(),
 		deps: new Set(),
 		files: new Map(),
 		scoped: !!ast.css
@@ -603,7 +606,13 @@ async function inert(ctx: Context, manifest: Manifest, node: Node) {
  * ancestor `fuse.json` by its path relative to that manifest (a family's parts may sit in
  * sub-folders: `row/datagrid-row.svelte`).
  */
-async function partOf(ctx: Context, name: string): Promise<Part | null> {
+function partOf(ctx: Context, name: string): Promise<Part | null> {
+	let hit = ctx.parts.get(name);
+	if (!hit) ctx.parts.set(name, (hit = findPart(ctx, name)));
+	return hit;
+}
+
+async function findPart(ctx: Context, name: string): Promise<Part | null> {
 	const target = await resolveTag(ctx, name);
 	if (target.kind !== 'static' || !target.file) return null;
 	let dir = dirname(target.file);

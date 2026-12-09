@@ -99,7 +99,7 @@
 			event.preventDefault();
 			if (!value) return;
 			const next = value.slice(0, -1);
-			if (inputEl) inputEl.value = next ? buildMasked(next) : buildMasked('');
+			if (inputEl) inputEl.value = buildMasked(next);
 			commitValue(next, event, 'backspace');
 		} else if (event.key === 'Delete') {
 			event.preventDefault();
@@ -108,7 +108,7 @@
 			const pos = inputEl.selectionStart ?? 0;
 			const next = deletePhoneDigitsFromCursor(tokens, value, pos);
 			if (next === value) return;
-			inputEl.value = next ? buildMasked(next) : buildMasked('');
+			inputEl.value = buildMasked(next);
 			commitValue(next, event, 'delete');
 		} else if (
 			event.key.length === 1 &&
