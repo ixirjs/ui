@@ -146,8 +146,8 @@ export class FieldBond<Props extends FieldStateProps = FieldStateProps> {
 	 */
 	get errors(): readonly ValidationError[] {
 		const own = this.validation.errors;
-		const fromForm = this.form?.errorsFor(this.props.name) ?? [];
-		if (fromForm.length === 0) return own;
+		const fromForm = this.form?.errorsFor(this.props.name);
+		if (!fromForm?.length) return own;
 		return own.length === 0 ? fromForm : [...own, ...fromForm];
 	}
 

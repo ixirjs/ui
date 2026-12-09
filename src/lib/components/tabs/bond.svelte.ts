@@ -126,18 +126,18 @@ export class TabsBond<T = unknown> implements ITabs<T> {
 	/** Arrow/Home/End on the tablist. Moving the highlight selects; DOM focus then follows. */
 	onkeydown(event: KeyboardEvent): void {
 		if (event.defaultPrevented) return;
+		const key = event.key;
 		let moved: string | null;
-		// Right-to-left tablists run the other way: ArrowLeft moves to the next tab (APG).
-		const rtl =
-			event.currentTarget instanceof Element &&
-			getComputedStyle(event.currentTarget).direction === 'rtl';
-		const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
-		const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
-		if (event.key === forward) moved = this.#roving.next();
-		else if (event.key === backward) moved = this.#roving.previous();
-		else if (event.key === 'Home') moved = this.#roving.first();
-		else if (event.key === 'End') moved = this.#roving.last();
-		else return;
+		if (key === 'Home') moved = this.#roving.first();
+		else if (key === 'End') moved = this.#roving.last();
+		else if (key === 'ArrowLeft' || key === 'ArrowRight') {
+			// Right-to-left tablists run the other way: ArrowLeft moves to the next tab (APG). Read
+			// only for an arrow, so other keys never force a style flush.
+			const rtl =
+				event.currentTarget instanceof Element &&
+				getComputedStyle(event.currentTarget).direction === 'rtl';
+			moved = (key === 'ArrowRight') !== rtl ? this.#roving.next() : this.#roving.previous();
+		} else return;
 		event.preventDefault();
 		this.focusTab(moved);
 	}
