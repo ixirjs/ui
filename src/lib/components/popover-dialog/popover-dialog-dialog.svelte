@@ -1,4 +1,8 @@
 <script lang="ts" generics="E extends HtmlElementTagName = 'div', B extends Base = Base">
+	import {
+		MODAL_BACKDROP_CLASS,
+		MODAL_BACKDROP_OPEN_CLASS
+	} from '$ixirjs/ui/components/overlay/modal-backdrop';
 	import { untrack } from 'svelte';
 	import { ActivePortal, PortalSurface } from '$ixirjs/ui/components/portal';
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
@@ -45,12 +49,7 @@
 	z-index={zindex}
 	preset={preset ?? 'popover-dialog'}
 	presetLayer={bond.props.presets?.root}
-	class={[
-		'pointer-events-none absolute inset-0 flex h-full w-full items-center justify-center bg-neutral-900/0 transition-colors duration-200',
-		bond.isOpen && 'pointer-events-auto bg-neutral-900/10',
-		'$preset',
-		klass
-	]}
+	class={[MODAL_BACKDROP_CLASS, bond.isOpen && MODAL_BACKDROP_OPEN_CLASS, '$preset', klass]}
 	id={rootId}
 	{...modalRootAttrs(bond)}
 	onclick={surface.onclick}
