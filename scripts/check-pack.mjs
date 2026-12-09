@@ -28,6 +28,8 @@ const FORBIDDEN = [
 	/\.type-test\./,
 	/-test\.svelte/,
 	/(^|\/)test\//,
+	/(^|\/)examples\//,
+	/(^|\/)docs\.(js|d\.ts)$/,
 	/__screenshots__/,
 	/\.png$/,
 	/\.map$/
@@ -76,14 +78,10 @@ for (const [key, value] of Object.entries(pkg.exports)) {
 		// The wildcard is exercised against the actual built surface, not by guessing family names.
 		const publicPath = join(root, 'dist/public/components');
 		if (statSync(publicPath, { throwIfNoEntry: false })?.isDirectory()) {
-			const walk = (current) => {
-				for (const entry of readdirSync(current)) {
-					const full = join(current, entry);
-					if (statSync(full).isDirectory()) walk(full);
-					else mustShip('dist/public/components/' + full.slice(publicPath.length + 1));
-				}
-			};
-			walk(publicPath);
+			for (const entry of readdirSync(publicPath, { recursive: true })) {
+				if (!statSync(join(publicPath, entry)).isDirectory())
+					mustShip('dist/public/components/' + entry);
+			}
 		}
 		continue;
 	}

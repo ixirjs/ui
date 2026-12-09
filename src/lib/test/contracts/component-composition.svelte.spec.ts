@@ -23,7 +23,7 @@ describe('component composition contract', () => {
 
 	it('keeps a nested popover in its dialog portal host', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		const { unmount } = render(Probe);
+		render(Probe);
 		await settle();
 
 		const surfaces = Array.from(document.querySelectorAll<HTMLElement>('[data-portal]'));
@@ -38,12 +38,11 @@ describe('component composition contract', () => {
 		expect(nestedSurface).toBeDefined();
 		expect(nestedSurface?.dataset.portal).not.toBe('root.l0');
 		expect(warn).not.toHaveBeenCalled();
-		unmount();
 	});
 
 	it('keeps a drawer-hosted select in the drawer portal host', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		const { unmount } = render(Probe);
+		render(Probe);
 		await settle();
 
 		const selectSurface = Array.from(document.querySelectorAll<HTMLElement>('[data-portal]')).find(
@@ -53,12 +52,11 @@ describe('component composition contract', () => {
 		expect(selectSurface).toBeDefined();
 		expect(selectSurface?.dataset.portal).not.toBe('root.l0');
 		expect(warn).not.toHaveBeenCalled();
-		unmount();
 	});
 
 	it('ranks same-band root popovers by enrollment order', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		const { unmount } = render(Probe);
+		render(Probe);
 		await settle();
 
 		const rootSurfaces = Array.from(
@@ -67,17 +65,15 @@ describe('component composition contract', () => {
 		expect(rootSurfaces).toHaveLength(2);
 		expect(rootSurfaces.map((surface) => surface.style.zIndex)).toEqual(['11', '12']);
 		expect(warn).not.toHaveBeenCalled();
-		unmount();
 	});
 
 	it('closes the nested disclosure without changing its dialog host', async () => {
-		const { component, unmount } = render(Probe);
+		const { component } = render(Probe);
 		await settle();
 		const { dialog, nested } = (component as unknown as ProbeHandle).bonds();
 
 		nested?.close();
 		expect(nested?.isOpen).toBe(false);
 		expect(dialog?.isOpen).toBe(true);
-		unmount();
 	});
 });

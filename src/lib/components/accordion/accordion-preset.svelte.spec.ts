@@ -10,20 +10,17 @@ describe('Accordion root presets', () => {
 		const presets: AccordionPresets = {
 			root: { class: 'instance-root', attrs: { 'data-instance': 'root' } }
 		};
-		const { component, unmount } = render(AccordionRoot, { presets });
+		const { component } = render(AccordionRoot, { presets });
 
 		expect(document.querySelector('.instance-root[data-instance="root"]')).not.toBeNull();
 		expect(
 			(component as unknown as { getBond(): AccordionBond }).getBond().props.presets
 		).toBeDefined();
 		expect(document.querySelector('[presets]')).toBeNull();
-
-		unmount();
 	});
 
 	it("honours a preset's render.as on the item root", () => {
-		const { unmount } = render(RenderAsProbe);
+		render(RenderAsProbe);
 		expect(document.querySelector('li[id^="accordion-item-root-"]')).not.toBeNull();
-		unmount();
 	});
 });

@@ -7,26 +7,23 @@ import Fixture from '$ixirjs/ui/test/components/dialog/dialog-preset-motion.test
 describe('Dialog.Content motion priority', () => {
 	it('lets the preset replace the built-in animate', async () => {
 		const animate = vi.fn();
-		const { unmount } = render(Fixture, { preset: { animate } });
+		render(Fixture, { preset: { animate } });
 		await expect.poll(() => animate.mock.calls.length).toBeGreaterThan(0);
-		unmount();
 	});
 
 	it('lets consumer motion beat the preset', async () => {
 		const animate = vi.fn();
 		const consumer = vi.fn();
-		const { unmount } = render(Fixture, { preset: { animate }, consumer: { animate: consumer } });
+		render(Fixture, { preset: { animate }, consumer: { animate: consumer } });
 		await expect.poll(() => consumer.mock.calls.length).toBeGreaterThan(0);
 		expect(animate).not.toHaveBeenCalled();
-		unmount();
 	});
 
 	it('merges per phase: a consumer `initial` keeps the preset `animate`', async () => {
 		const animate = vi.fn();
 		const initial = vi.fn();
-		const { unmount } = render(Fixture, { preset: { animate }, consumer: { initial } });
+		render(Fixture, { preset: { animate }, consumer: { initial } });
 		await expect.poll(() => initial.mock.calls.length).toBeGreaterThan(0);
 		await expect.poll(() => animate.mock.calls.length).toBeGreaterThan(0);
-		unmount();
 	});
 });

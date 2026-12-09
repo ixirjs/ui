@@ -170,6 +170,19 @@ export default ts.config(
 		}
 	},
 	{
+		// A family's docs prose and examples live beside it but are never shipped (prune-dist), and an
+		// example is shown to readers verbatim — so, like `src/lib/test/**`, it imports the published
+		// `@ixirjs/ui` surface, and `src/docs/utils/examples.spec.ts` keeps it there.
+		files: [
+			'src/lib/components/*/docs.ts',
+			'src/lib/components/*/examples/**',
+			'src/lib/kernel/element/docs.ts',
+			'src/lib/kernel/element/examples/**'
+		],
+		// Same relaxation the docs tree has always had (below): four alert examples type a snippet `any`.
+		rules: { 'no-restricted-imports': 'off', '@typescript-eslint/no-explicit-any': 'off' }
+	},
+	{
 		files: ['src/docs/**/*', 'src/routes/docs/**/*'],
 		rules: {
 			'@typescript-eslint/no-explicit-any': 'off',

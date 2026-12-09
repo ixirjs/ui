@@ -4,11 +4,11 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import ResolveCount, { counter } from '$ixirjs/ui/test/components/atom/resolve-count.test.svelte';
 
 /**
- * Client-side recompute cost of the presentation snapshot — the axis `bench:ssr` cannot see, because
- * the server path bypasses the signal entirely (`presentation.svelte.ts` server fast path).
+ * Client-side recompute cost of a part's resolve — the axis `bench:ssr` cannot see, because the
+ * server resolves once with nothing tracked.
  *
- * `createPresentation` wraps the whole resolve — preset lookup, variant merge, fold, class merge — in
- * one `$derived.by`, deliberately, so a part owns one signal instead of six. The cost of that trade
+ * `Kernel.element` memoises the whole resolve — preset lookup, variant merge, class merge — behind
+ * one tracked boundary, deliberately, so a part owns one signal instead of six. The cost of that trade
  * is that any tracked read invalidates all of it. A preset factory runs exactly once per resolve, so
  * counting its calls counts recomputes with no timing noise and no machine dependence — a wall-clock
  * browser benchmark cannot resolve a single recompute, and this can.

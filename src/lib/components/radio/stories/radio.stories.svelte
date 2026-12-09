@@ -11,9 +11,9 @@
 			readonly: false
 		},
 		argTypes: {
-			disabled: { control: 'boolean', description: 'Disable the radio button' },
-			required: { control: 'boolean', description: 'Mark the radio button as required' },
-			readonly: { control: 'boolean', description: 'Make the radio button read-only' }
+			disabled: { control: 'boolean' },
+			required: { control: 'boolean' },
+			readonly: { control: 'boolean' }
 		}
 	});
 </script>

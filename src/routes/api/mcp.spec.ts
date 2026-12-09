@@ -48,7 +48,7 @@ beforeEach(() => {
 });
 
 describe('MCP HTTP contract', () => {
-	it('initializes and discovers five tools and three prompts', async () => {
+	it('initializes and discovers eight tools and three prompts', async () => {
 		const init = await rpc('initialize', {
 			protocolVersion: '2025-03-26',
 			capabilities: {},
@@ -61,7 +61,10 @@ describe('MCP HTTP contract', () => {
 			'get-doc',
 			'get-component-info',
 			'search-docs',
-			'craft-component'
+			'craft-component',
+			'get-component-api',
+			'get-example',
+			'get-preset'
 		]);
 		expect(
 			tools.find((tool: { name: string }) => tool.name === 'search-docs').inputSchema.properties
@@ -70,6 +73,12 @@ describe('MCP HTTP contract', () => {
 		expect(
 			(await rpc('prompts/list')).result.prompts.map((prompt: { name: string }) => prompt.name)
 		).toEqual(['create-component', 'fix-component', 'improve-component']);
+	});
+
+	it('serves stateless: session GET and DELETE answer 405', async () => {
+		for (const method of ['GET', 'DELETE']) {
+			expect((await handler(new Request('http://localhost/api/mcp', { method }))).status).toBe(405);
+		}
 	});
 
 	it('lists and reads docs with existing normalization and text format', async () => {
@@ -131,6 +140,32 @@ describe('MCP HTTP contract', () => {
 		expect(result.isError).toBe(true);
 		expect(result.content[0].text).toContain('crafting:2: Use presets');
 		expect(result.content[0].text).toContain('Search incomplete: could not load components/button');
+	});
+
+	it('serves the model through get-component-api, get-example and get-preset', async () => {
+		const api = JSON.parse((await call('get-component-api', { name: ' Dialog ' })).content[0].text);
+		const parts = api.parts.map((part: { name: string }) => part.name);
+		expect(parts).toEqual(
+			expect.arrayContaining(['Dialog.Root', 'Dialog.Content', 'Dialog.CloseButton'])
+		);
+		expect(api.parts[0]).toMatchObject({ name: 'Dialog.Root', presetKey: 'dialog' });
+		expect(api.preset.map((entry: { key: string }) => entry.key)).toContain('dialog.content');
+		expect(await call('get-component-api', { name: 'nope' })).toMatchObject({ isError: true });
+
+		const list = (await call('get-example', { name: 'dialog' })).content[0].text;
+		expect(list).toContain('- basic.svelte: Basic Dialog');
+		const code = (await call('get-example', { name: 'dialog', example: 'basic' })).content[0].text;
+		expect(code).toContain("from '@ixirjs/ui");
+		expect(code).not.toContain('$ixirjs');
+		expect(await call('get-example', { name: 'dialog', example: 'nope' })).toMatchObject({
+			isError: true
+		});
+
+		const preset = JSON.parse(
+			(await call('get-preset', { key: 'dialog.content' })).content[0].text
+		);
+		expect(preset).toMatchObject({ key: 'dialog.content', record: { class: expect.anything() } });
+		expect(await call('get-preset', { key: 'dialog.nope' })).toMatchObject({ isError: true });
 	});
 
 	it('supports every crafting action and all prompt arguments', async () => {

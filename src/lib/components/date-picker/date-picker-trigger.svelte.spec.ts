@@ -6,7 +6,7 @@ import Probe from '$ixirjs/ui/test/components/date-picker/date-picker-preset-pro
 // `date-picker-trigger.svelte`. Asserted through the DOM rather than through the Atom.
 describe('DatePicker trigger', () => {
 	it('renders the combobox surface and the overlay trigger ARIA', async () => {
-		const { unmount } = render(Probe, { presets: {} });
+		render(Probe, { presets: {} });
 
 		const trigger = document.querySelector<HTMLElement>('[role="combobox"]');
 		expect(trigger).not.toBeNull();
@@ -32,7 +32,5 @@ describe('DatePicker trigger', () => {
 		trigger?.click();
 		await Promise.resolve();
 		expect(trigger?.getAttribute('aria-expanded')).toBe('false');
-
-		unmount();
 	});
 });

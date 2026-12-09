@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-	import { CalendarBond } from './bond.svelte';
+	import { CalendarContext } from './bond.svelte';
 	import CalendarDay from './calendar-day.svelte';
 	import type { Day } from './types';
 
@@ -17,7 +17,7 @@
 		...restProps
 	} = $props();
 
-	const calendarBond = CalendarBond.getOrThrow(
+	const calendarBond = CalendarContext.getOrThrow(
 		'<Calendar.Body /> must be used within a <Calendar.Root />'
 	);
 	const currentMonth = $derived(calendarBond.props.currentMonth);

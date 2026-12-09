@@ -12,8 +12,7 @@
 		argTypes: {
 			value: {
 				control: 'select',
-				options: ['a', 'b', 'c'],
-				description: 'The value of the topmost (front) item — bindable, updates reactively'
+				options: ['a', 'b', 'c']
 			}
 		}
 	});

@@ -8,8 +8,10 @@
  * `docs/research/whiteboard-2026-08.md`.
  */
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
+import { createControlled } from '$ixirjs/ui/capability';
 import type { StateChangeContext } from '$ixirjs/ui/types';
 import type { AlertLabels, AlertPresets } from './types';
+import { byId } from '$ixirjs/ui/utils/dom.svelte';
 
 export type AlertBondProps = {
 	id?: string | undefined;
@@ -34,7 +36,11 @@ export class AlertBond {
 	/** Whether a Title / Description rendered; each writes its flag at init, the root names them. */
 	hasTitle = $state(false);
 	hasDescription = $state(false);
-	#commit: Commit | undefined;
+	readonly #open = createControlled<boolean, Pick<StateChangeContext, 'event' | 'reason'>>({
+		get: () => this.isOpen,
+		write: (open) => (this.props.open = open),
+		bond: this
+	});
 
 	constructor(props: AlertBondProps = {}) {
 		this.props = props;
@@ -72,7 +78,7 @@ export class AlertBond {
 
 	/** @internal The root wires how a new open state is written and reported. */
 	bindCommit(commit: Commit): void {
-		this.#commit = commit;
+		this.#open.bind(commit);
 	}
 	open(context?: Pick<StateChangeContext, 'event' | 'reason'>): void {
 		this.#set(true, context);
@@ -81,11 +87,9 @@ export class AlertBond {
 		this.#set(false, context);
 	}
 	#set(open: boolean, context: Pick<StateChangeContext, 'event' | 'reason'> = {}): void {
-		// Equality-gated: closing a closed alert is not a transition and reports nothing.
-		if (open === this.isOpen) return;
-		if (!open) this.#releaseFocus();
-		if (this.#commit) this.#commit(open, { ...context, bond: this });
-		else this.props.open = open;
+		// `#open` is equality-gated; only a real close releases focus first.
+		if (!open && this.isOpen) this.#releaseFocus();
+		this.#open.set(open, context);
 	}
 	/**
 	 * A closed alert renders nothing, so focus inside it would drop to `<body>`. Before closing, move
@@ -113,8 +117,6 @@ export class AlertBond {
 
 	/** The root element, by the id it renders. */
 	get element(): HTMLElement | undefined {
-		return typeof document === 'undefined'
-			? undefined
-			: (document.getElementById(this.rootId) ?? undefined);
+		return byId(this.rootId);
 	}
 }

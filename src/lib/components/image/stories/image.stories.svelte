@@ -11,8 +11,8 @@
 			alt: 'Placeholder image'
 		},
 		argTypes: {
-			src: { control: 'text', description: 'URL of the image to display' },
-			alt: { control: 'text', description: 'Accessible alternative text for the image' }
+			src: { control: 'text' },
+			alt: { control: 'text' }
 		}
 	});
 </script>

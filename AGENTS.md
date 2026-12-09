@@ -139,7 +139,7 @@ A multi-part component is a folder `src/lib/components/<name>/`:
 - `<name>-<part>.svelte` — one component per slot, each calling `Kernel.element`.
 - `types.ts`, `atoms.ts` (the namespace barrel), `index.ts`, `stories/<name>.stories.svelte`,
   optional `motion.svelte.ts` / `attachments.svelte.ts`.
-- Optional `recipes*.ts` + `fuse.json` (card, accordion item, tree, input, datagrid): each part's
+- Optional `recipes*.ts` + `fuse.json` (every family that ships a `fuse.json`; `find src/lib/components -name fuse.json` lists them): each part's
   `Kernel.element` config lives in a recipe function so the `ixir()` vite plugin can fuse the parts
   at the call site; the `.svelte` part is then a thin caller of its recipe. Add them only when a
   family is fused.
@@ -151,8 +151,9 @@ forwards to another, is not added; import the real thing. The only barrels are t
 (`src/lib/index.ts`, `src/lib/public/**`, `preset/index.ts`, `vite/index.ts`), the two layer barrels
 (`authoring`, `capability`) and each family's `index.ts`/`atoms.ts`. ADR 0012.
 
-Static modules (Button) use the smaller layout: component + `types.ts` + `index.ts`. Mirror the
-appropriate layout; don't invent a new file split.
+Static modules (Button) use the smaller layout: component + `types.ts` + `index.ts` (Button adds a
+`recipes.ts` + `fuse.json` only because it is fused). Mirror the appropriate layout; don't invent a
+new file split.
 
 ## The Bond — a plain state class
 

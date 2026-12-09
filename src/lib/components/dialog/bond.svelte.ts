@@ -41,9 +41,11 @@ export class DialogBond extends DialogBondBase {
 	static override create(props: DialogBondProps | OverlayLike = {}): DialogBond {
 		return new DialogBond(props as DialogBondProps);
 	}
+	/** @deprecated Use `DialogContext.get()`. */
 	static get(): DialogBond | undefined {
 		return DialogContext.get();
 	}
+	/** @deprecated Use `DialogContext.getOrThrow()`. */
 	static getOrThrow(message?: string): DialogBond {
 		return DialogContext.getOrThrow(message);
 	}

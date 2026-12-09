@@ -29,17 +29,13 @@
 		},
 		argTypes: {
 			open: {
-				control: 'boolean',
-				description: 'Whether the sidebar is expanded'
+				control: 'boolean'
 			},
 			disabled: {
-				control: 'boolean',
-				description: 'Disable sidebar interaction'
+				control: 'boolean'
 			},
 			overlay: {
-				control: 'boolean',
-				description:
-					'Render as a teleported overlay (modal band) instead of an in-flow rail. Structural — read once at mount, not toggled at runtime.'
+				control: 'boolean'
 			}
 		}
 	});

@@ -1,0 +1,15 @@
+{
+	"$comment": "Read by the ixir() Vite plugin's `fuse` optimization. The unit is one DIVIDER: the root alone, dispatching through its recipe's leaf ({ el, leaf, args }) so `as` and `base` still apply. A divider derives no ids (`id: false`).",
+	"family": "divider",
+	"recipes": "./recipes",
+	"parts": {
+		"divider.svelte": {
+			"recipe": "dividerRoot",
+			"tag": "div",
+			"root": true,
+			"id": false,
+			"dispatch": true,
+			"input": ["as", "base", "vertical", "transparent"]
+		}
+	}
+}

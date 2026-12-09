@@ -11,12 +11,10 @@
 		},
 		argTypes: {
 			value: {
-				control: 'number',
-				description: 'Current progress value (0–max). Set to null for indeterminate state.'
+				control: 'number'
 			},
 			max: {
-				control: 'number',
-				description: 'Maximum value (default: 100)'
+				control: 'number'
 			}
 		}
 	});

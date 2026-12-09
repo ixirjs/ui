@@ -38,12 +38,11 @@
 		argTypes: {
 			type: {
 				control: 'select',
-				options: ['single', 'range'],
-				description: 'Selection mode: pick a single date or a date range'
+				options: ['single', 'range']
 			},
 			outsideDays: {
-				control: 'boolean',
-				description: 'Show days from adjacent months to fill the 6-week grid'
+				description: 'Show days from adjacent months to fill the 6-week grid',
+				control: 'boolean'
 			}
 		}
 	});

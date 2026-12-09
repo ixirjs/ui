@@ -40,9 +40,11 @@ export type CalendarCommit = {
 
 export class CalendarBond {
 	static readonly CONTEXT_KEY = CalendarContext.key;
+	/** @deprecated Use `CalendarContext.get()`. */
 	static get(): CalendarBond | undefined {
 		return CalendarContext.get();
 	}
+	/** @deprecated Use `CalendarContext.getOrThrow()`. */
 	static getOrThrow(message?: string): CalendarBond {
 		return CalendarContext.getOrThrow(message);
 	}

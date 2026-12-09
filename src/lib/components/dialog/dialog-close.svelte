@@ -3,6 +3,7 @@
 	import Close from '$ixirjs/ui/icons/icon-close.svelte';
 	import { untrack } from 'svelte';
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
+	import { pressKeydown } from '$ixirjs/ui/capability';
 	import type { PresetModuleName } from '$ixirjs/ui/preset';
 	import type { Base, BasePropsOf, HtmlElementTagName } from '$ixirjs/ui/authoring';
 	import { DialogContext } from './bond.svelte';
@@ -31,12 +32,7 @@
 		if (event.defaultPrevented) return;
 		close(event);
 	}
-	function keydown(event: KeyboardEvent) {
-		if (event.defaultPrevented) return;
-		if (event.repeat || (event.key !== 'Enter' && event.key !== ' ')) return;
-		event.preventDefault();
-		close(event);
-	}
+	const keydown = pressKeydown(close);
 
 	// Dispatches: `as` is a documented prop (a `<span>` close control grows a button role and a tab
 	// stop), and a preset may name a renderer.

@@ -7,20 +7,19 @@
 //
 // Two sources, mirroring the routes themselves: a doc needing frontmatter or hand-written text has
 // its own `llms.txt/+server.ts`; everything else is served by the dynamic `[section]` /
-// `[component]` routes straight off a `content.svelte`, and is discovered the same way here.
+// `[component]` routes: guides off a `content.svelte`, components off the model.
 
 import type { Component } from 'svelte';
 import { renderLlmContent } from '$docs/utils/render-llm';
 import { loadExamples } from '$docs/utils/examples';
+import { loadFamilyContent } from '$docs/utils/family-content';
+import { families } from '$docs/model';
 import { createDocStore, readDocResponse } from './doc-store';
 
 type LlmsRoute = { GET: () => Response | Promise<Response> };
 type ContentModule = { default: Component };
 
 const llmsRoutes = import.meta.glob<LlmsRoute>('/src/routes/docs/**/llms.txt/+server.ts');
-const componentContent = import.meta.glob<ContentModule>(
-	'/src/routes/docs/components/*/content.svelte'
-);
 const guideContent = import.meta.glob<ContentModule>('/src/routes/docs/*/llms.txt/content.svelte');
 
 /** '/src/routes/docs/components/button/llms.txt/+server.ts' -> 'components/button'.
@@ -47,13 +46,16 @@ const renderContent =
 			...((await extra?.()) ?? {})
 		});
 
-for (const [path, load] of Object.entries(componentContent)) {
-	const name = path.split('/').at(-2)!;
+// Components come from the model, so a family with no bespoke `content.svelte` is still served.
+for (const name of families.keys()) {
 	const slug = `components/${name}`;
 	if (!docLoaders.has(slug))
 		docLoaders.set(
 			slug,
-			renderContent(load, async () => ({ ex: await loadExamples(name) }))
+			renderContent(
+				async () => ({ default: await loadFamilyContent(name) }),
+				async () => ({ slug: name, ex: await loadExamples(name) })
+			)
 		);
 }
 

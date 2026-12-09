@@ -61,15 +61,46 @@ export function mergeSpreadProps<
 	// spread carries no symbols at all. Don't cite the microbenchmark as a reason to spread elsewhere.
 	const out: Record<string | symbol, unknown> = base ? { ...base } : {};
 	if (!next) return out;
+	return mergeInto<E>(out, next, options);
+}
 
+/**
+ * `mergeSpreadProps` for a `base` the caller has just built and owns: the same result, merged into
+ * `base` itself instead of a copy of it. Every resolve builds a fresh base object and used to copy it
+ * again here whenever the consumer passed anything (a broad update passes `class` to every part).
+ * Never pass an object anyone else holds — a shared or frozen base (the static lane's `staticBase`)
+ * goes through `mergeSpreadProps`.
+ */
+export function mergeSpreadPropsInto<
+	E extends Element | BondVirtualElement = Element | BondVirtualElement
+>(
+	base: Record<string | symbol, unknown>,
+	next: Record<string | symbol, unknown> | undefined,
+	options: MergeLayerOptions = {}
+): Record<string | symbol, unknown> {
+	if (next === EMPTY || isEmptyProps(next)) return base;
+	return mergeInto<E>(base, next!, options);
+}
+
+function mergeInto<E extends Element | BondVirtualElement>(
+	out: Record<string | symbol, unknown>,
+	next: Record<string | symbol, unknown>,
+	options: MergeLayerOptions
+): Record<string | symbol, unknown> {
 	for (const key in next) {
 		if (!Object.hasOwn(next, key)) continue;
 		const prior = out[key];
 		const incoming = next[key];
-		out[key] =
-			isEventHandlerKey(key) && typeof prior === 'function' && typeof incoming === 'function'
-				? composeHandlers(prior as Handler, incoming as Handler, options)
-				: mergeAttributeValue(key, prior, incoming, options);
+		if (isEventHandlerKey(key)) {
+			// An absent handler (`onclick={undefined}`, a forwarded optional prop) adds nothing: it must
+			// not drop the part's own handler, as a plain overwrite would.
+			if (incoming == null) continue;
+			if (typeof prior === 'function' && typeof incoming === 'function') {
+				out[key] = composeHandlers(prior as Handler, incoming as Handler, options);
+				continue;
+			}
+		}
+		out[key] = mergeAttributeValue(key, prior, incoming, options);
 	}
 
 	for (const key of Object.getOwnPropertySymbols(next)) {

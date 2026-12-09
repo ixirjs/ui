@@ -31,9 +31,11 @@ export const InputContext = Kernel.context<InputBond>('bond/input');
 
 export class InputBond {
 	static readonly CONTEXT_KEY = InputContext.key;
+	/** @deprecated Use `InputContext.get()`. */
 	static get(): InputBond | undefined {
 		return InputContext.get();
 	}
+	/** @deprecated Use `InputContext.getOrThrow()`. */
 	static getOrThrow(message?: string): InputBond {
 		return InputContext.getOrThrow(message);
 	}

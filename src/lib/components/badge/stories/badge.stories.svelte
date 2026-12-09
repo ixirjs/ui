@@ -10,9 +10,9 @@
 		},
 		argTypes: {
 			variant: {
+				description: 'Visual style variant of the badge',
 				control: 'select',
-				options: ['primary', 'secondary', 'destructive', 'outline', 'ghost'],
-				description: 'Visual style variant of the badge'
+				options: ['primary', 'secondary', 'destructive', 'outline', 'ghost']
 			}
 		}
 	});

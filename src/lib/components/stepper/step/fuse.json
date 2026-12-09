@@ -1,0 +1,25 @@
+{
+	"$comment": "Read by the ixir() Vite plugin's `fuse` optimization. The unit is one STEP: Root, Header, Title, Description, Indicator and Separator fuse into one component; the Stepper around it stays as it is, and a step registers by its `index`, not its init order, so nothing here is `ordered`. Every part dispatches through its recipe's leaf ({ el, leaf, args }), so the root shares its context unconditionally; the Root is renderless, its leaf the `passthrough` snippet that renders the children alone. Step.Body is not a part: it renders nothing and registers its content with the Stepper, so a fused unit renders it from the call site. The Indicator's default content is the `fallback` snippet the shipped part renders too.",
+	"family": "step",
+	"recipes": "./recipes",
+	"parts": {
+		"step-root.svelte": {
+			"recipe": "stepRoot",
+			"tag": "div",
+			"root": true,
+			"dispatch": true,
+			"input": ["index", "disabled", "completed", "optional"],
+			"once": ["factory"]
+		},
+		"step-header.svelte": { "recipe": "stepHeader", "tag": "div", "dispatch": true },
+		"step-title.svelte": { "recipe": "stepTitle", "tag": "div", "dispatch": true },
+		"step-description.svelte": { "recipe": "stepDescription", "tag": "p", "dispatch": true },
+		"step-indicator.svelte": {
+			"recipe": "stepIndicator",
+			"tag": "div",
+			"dispatch": true,
+			"fallback": "./snippets.svelte#defaultIndicator"
+		},
+		"step-separator.svelte": { "recipe": "stepSeparator", "tag": "div", "dispatch": true }
+	}
+}

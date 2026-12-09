@@ -50,6 +50,7 @@ export { generateId } from '$ixirjs/ui/utils/id';
 // A part that animates declares it here rather than reaching for the WAAPI helper by path.
 export {
 	animate,
+	rotateOnOpen,
 	type AnimationController,
 	type AnimationKeyframes,
 	type AnimationOptions,

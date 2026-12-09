@@ -1,30 +1,13 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
-	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-	import { StepContext } from './bond.svelte';
+	import { stepTitle } from './recipes';
 	import type { StepTitleProps } from './types';
 
-	let {
-		as = undefined,
-		base = undefined,
-		children = undefined,
-		...restProps
-	}: StepTitleProps = $props();
-	const bond = StepContext.getOrThrow('<Step.Title /> must be used within a <Step.Root />');
-	// The part hands the header its id at init; a consumer id wins on the element and is followed.
-	const id = untrack(() => restProps.id as string | undefined) ?? bond.partId('title');
-	bond.titleId = id;
-
-	const el = Kernel.element(() => restProps, {
-		preset: 'stepper.step.title',
-		class: 'border-border font-medium text-sm',
-		state: bond,
-		as: () => as ?? 'div',
-		base: () => base,
-		attrs: () => ({ id })
-	});
-	// Bound once: an identifier callee compiles to a direct call — no snippet block, no anchor.
-	const leaf = Kernel.render(el);
+	// `as`/`base` stay in the props, where the recipe reads them and the Kernel keeps them off the
+	// element.
+	let { children = undefined, ...restProps }: StepTitleProps = $props();
+	// Bound once, in the recipe: an identifier callee compiles to a direct call — no snippet block,
+	// no anchor.
+	const { el, leaf, args } = stepTitle(() => restProps);
 </script>
 
-{@render leaf(el, children, { step: bond })}
+{@render leaf(el, children, args)}

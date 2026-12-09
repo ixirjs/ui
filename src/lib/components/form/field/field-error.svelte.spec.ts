@@ -20,16 +20,14 @@ describe('Field.Error', () => {
 	};
 
 	it('renders nothing while the field is valid', async () => {
-		const { error, control, unmount } = await setup();
+		const { error, control } = await setup();
 
 		expect(error()).toBeNull();
 		expect(control().hasAttribute('aria-errormessage')).toBe(false);
-
-		unmount();
 	});
 
 	it('shows the first validation message and wires aria-errormessage to it', async () => {
-		const { field, error, control, unmount } = await setup();
+		const { field, error, control } = await setup();
 
 		field.validate();
 		await tick();
@@ -40,14 +38,12 @@ describe('Field.Error', () => {
 		expect(node.getAttribute('role')).toBe('alert');
 		expect(control().getAttribute('aria-errormessage')).toBe(node.id);
 		expect(control().getAttribute('aria-invalid')).toBe('true');
-
-		unmount();
 	});
 
 	// `aria-errormessage` alone is not announced by every screen reader, so the control is also
 	// described by the error — after the helper text, and only while the error is on the page.
 	it('describes the control by the helper text, then the error once invalid', async () => {
-		const { field, error, control, unmount } = await setup();
+		const { field, error, control } = await setup();
 		const root = document.querySelector('[id^="field-root-"]')!;
 		const helper = document.querySelector('[id^="field-description-"]')!;
 
@@ -63,24 +59,20 @@ describe('Field.Error', () => {
 		field.clear();
 		await tick();
 		expect(control().getAttribute('aria-describedby')).toBe(helper.id);
-
-		unmount();
 	});
 
 	it('never names an error that is not rendered', async () => {
-		const { field, control, unmount } = await setup({ renderError: false });
+		const { field, control } = await setup({ renderError: false });
 		const helper = document.querySelector('[id^="field-description-"]')!;
 
 		field.validate();
 		await tick();
 		expect(control().getAttribute('aria-describedby')).toBe(helper.id);
 		expect(control().hasAttribute('aria-errormessage')).toBe(false);
-
-		unmount();
 	});
 
 	it('clears back to valid', async () => {
-		const { field, error, control, unmount } = await setup();
+		const { field, error, control } = await setup();
 
 		field.validate();
 		await tick();
@@ -90,7 +82,5 @@ describe('Field.Error', () => {
 		await tick();
 		expect(error()).toBeNull();
 		expect(control().hasAttribute('aria-errormessage')).toBe(false);
-
-		unmount();
 	});
 });

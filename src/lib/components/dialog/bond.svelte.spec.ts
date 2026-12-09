@@ -59,7 +59,7 @@ describe('Dialog modal behaviour (rendered)', () => {
 	}
 
 	it('Escape on the surface closes the dialog with reason "escape"', async () => {
-		const { component, unmount } = render(ModalFixture);
+		const { component } = render(ModalFixture);
 		await settle();
 		const bond = (component as unknown as { getBond(): DialogBond }).getBond();
 		const root = document.querySelector<HTMLElement>('[data-testid="dialog-root"]')!;
@@ -67,11 +67,10 @@ describe('Dialog modal behaviour (rendered)', () => {
 		expect(bond.isOpen).toBe(true);
 		escape(root);
 		expect(bond.isOpen).toBe(false);
-		unmount();
 	});
 
 	it('a consumer onkeydown that prevents default keeps the dialog open on Escape', async () => {
-		const { component, unmount } = render(ModalFixture, {
+		const { component } = render(ModalFixture, {
 			onkeydown: (event: KeyboardEvent) => event.preventDefault()
 		});
 		await settle();
@@ -79,11 +78,10 @@ describe('Dialog modal behaviour (rendered)', () => {
 
 		escape(document.querySelector<HTMLElement>('[data-testid="dialog-root"]')!);
 		expect(bond.isOpen).toBe(true);
-		unmount();
 	});
 
 	it('moves focus into the content on open and restores the previously focused element on close', async () => {
-		const { component, rerender, unmount } = render(ModalFixture, { open: false });
+		const { component, rerender } = render(ModalFixture, { open: false });
 		await settle();
 		const outside = document.querySelector<HTMLElement>('[data-testid="outside"]')!;
 		outside.focus();
@@ -96,11 +94,10 @@ describe('Dialog modal behaviour (rendered)', () => {
 		(component as unknown as { getBond(): DialogBond }).getBond().close();
 		await settle();
 		expect(document.activeElement).toBe(outside);
-		unmount();
 	});
 
 	it('traps Tab inside content built on its first open', async () => {
-		const { rerender, unmount } = render(ModalFixture, { open: false });
+		const { rerender } = render(ModalFixture, { open: false });
 		await settle();
 		await rerender({ open: true });
 		await settle();
@@ -112,11 +109,10 @@ describe('Dialog modal behaviour (rendered)', () => {
 		inside.dispatchEvent(tab);
 		expect(tab.defaultPrevented).toBe(true);
 		expect(document.activeElement).toBe(inside);
-		unmount();
 	});
 
 	it('projects modal ARIA and inert by default, and neither when non-modal', async () => {
-		const { rerender, unmount } = render(ModalFixture, { open: false });
+		const { rerender } = render(ModalFixture, { open: false });
 		await settle();
 		const root = document.querySelector<HTMLElement>('[data-testid="dialog-root"]')!;
 
@@ -129,6 +125,5 @@ describe('Dialog modal behaviour (rendered)', () => {
 		await settle();
 		expect(root.getAttribute('aria-modal')).toBeNull();
 		expect(root.hasAttribute('inert')).toBe(false);
-		unmount();
 	});
 });

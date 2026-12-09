@@ -32,7 +32,7 @@ const PATCHES = [
 	['branch', /function branch\(fn\) \{/],
 	['set_attributes', /function set_attributes\(\s*[^)]*\) \{/],
 	['Kernel.render', /\tfunction render\((view|el)\) \{/],
-	['resolvePresentation', /function resolvePresentation\(values, registry\) \{/]
+	['Kernel.element', /function element\(props, spec\) \{/]
 ];
 let bundle = readFileSync(join(ROOT, '.bench-out/vs-client/vs-client.js'), 'utf8');
 for (const [name, re] of PATCHES) {

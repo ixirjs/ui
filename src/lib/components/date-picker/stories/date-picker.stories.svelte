@@ -3,6 +3,8 @@
 	import { DatePicker as ADatePicker } from '..';
 	import { Button } from '$ixirjs/ui/components/button';
 
+	import Range from '../examples/range.svelte';
+
 	const { Story } = defineMeta({
 		title: 'Atoms/DatePicker',
 		parameters: { layout: 'fullscreen' },
@@ -17,30 +19,24 @@
 		argTypes: {
 			type: {
 				control: 'select',
-				options: ['single', 'range'],
-				description: 'Selection mode — pick a single date or a date range'
+				options: ['single', 'range']
 			},
 			disabled: {
-				control: 'boolean',
-				description: 'Disable the date picker trigger'
+				control: 'boolean'
 			},
 			placeholder: {
-				control: 'text',
-				description: 'Placeholder text shown when no date is selected'
+				control: 'text'
 			},
 			format: {
 				control: 'select',
-				options: ['MM/dd/yyyy', 'dd/MM/yyyy', 'yyyy-MM-dd'],
-				description: 'Display format for the selected date value'
+				options: ['MM/dd/yyyy', 'dd/MM/yyyy', 'yyyy-MM-dd']
 			},
 			offset: {
-				control: 'number',
-				description: 'Pixel offset between the trigger and the calendar popover'
+				control: 'number'
 			},
 			placement: {
 				control: 'select',
-				options: ['bottom-start', 'bottom', 'bottom-end', 'top-start', 'top', 'top-end'],
-				description: 'Preferred placement of the calendar popover relative to the trigger'
+				options: ['bottom-start', 'bottom', 'bottom-end', 'top-start', 'top', 'top-end']
 			}
 		}
 	});
@@ -50,8 +46,6 @@
 	import { addDays } from '$ixirjs/ui/utils/date';
 
 	let value: Date | undefined = $state(undefined);
-	let rangeStart: Date | undefined = $state(undefined);
-	let rangeEnd: Date | undefined = $state(undefined);
 	let publishDate: Date | undefined = $state(undefined);
 
 	let min = $state(addDays(new Date(), -5));
@@ -89,22 +83,9 @@
 	{/snippet}
 </Story>
 
+<!-- The example owns the markup, so the story and the docs cannot drift apart. -->
 <Story name="Range Selection">
-	<div class="flex h-screen items-start justify-center pt-24">
-		<ADatePicker.Root type="range" bind:start={rangeStart} bind:end={rangeEnd}>
-			<ADatePicker.Trigger base={Button} class="w-72 gap-4">
-				{#if rangeStart && rangeEnd}
-					<div>{rangeStart.toDateString()} – {rangeEnd.toDateString()}</div>
-				{:else if rangeStart}
-					<div>{rangeStart.toDateString()} – …</div>
-				{:else}
-					<div>Select date range</div>
-				{/if}
-				<ADatePicker.Indicator class="ml-auto" />
-			</ADatePicker.Trigger>
-			<ADatePicker.Calendar />
-		</ADatePicker.Root>
-	</div>
+	<Range />
 </Story>
 
 <Story name="With Min and Max">

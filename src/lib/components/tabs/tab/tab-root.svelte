@@ -1,11 +1,7 @@
 <script lang="ts">
-	import { onDestroy, untrack } from 'svelte';
-	import { TabBond, TabContext } from './bond.svelte';
-	import { TabsContext } from '$ixirjs/ui/components/tabs/bond.svelte';
+	import { untrack } from 'svelte';
+	import { tabRoot } from './recipes.svelte';
 	import type { TabRootProps } from '$ixirjs/ui/components/tabs/types';
-
-	// Assert we're inside a <Tabs> (throws otherwise); the bond itself isn't needed here.
-	TabsContext.getOrThrow('TabRoot must be used within a Tabs component.');
 
 	const ID = $props.id();
 
@@ -18,32 +14,20 @@
 		children
 	}: TabRootProps = $props();
 
-	const bondProps = {
-		get id() {
-			return ID;
-		},
-		get value() {
-			return value;
-		},
-		get disabled() {
-			return disabled;
-		},
-		get data() {
-			return data;
-		},
-		get presets() {
-			return presets;
-		}
-	};
 	// `factory` is read once, at init, by design.
-	const build = untrack(() => factory);
-	const bond = TabContext.share(build ? build(bondProps) : TabBond.create(bondProps));
-	// Registered at init — document order — and released on teardown.
-	// `onDestroy` over `$effect.pre(() => unmount)`: a teardown-only callback needs no effect.
-	// On the server it runs once the whole render is done, so no sibling sees the release.
-	const unmount = bond.mount();
-	if (unmount) onDestroy(unmount);
+	const { bond, el, leaf, args } = tabRoot(ID, {
+		value: () => value,
+		disabled: () => disabled,
+		data: () => data,
+		presets: () => presets,
+		factory: untrack(() => factory)
+	});
+	// Only this tab reads its own `disabled`; the Bond re-derives the one fallback cell.
+	$effect(() => {
+		void disabled;
+		bond.tabs?.refreshTabStop?.();
+	});
 	export const getBond = () => bond;
 </script>
 
-{@render children?.({ tab: bond })}
+{@render leaf(el, children, args)}

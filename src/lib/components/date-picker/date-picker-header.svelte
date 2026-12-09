@@ -2,12 +2,12 @@
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import { DatePickerContext } from './bond.svelte';
 	import { label } from './labels';
-	import { CalendarBond } from '$ixirjs/ui/components/calendar/bond.svelte';
+	import { CalendarContext } from '$ixirjs/ui/components/calendar/bond.svelte';
 	import { Icon } from '$ixirjs/ui/components/icon';
 	import type { DatePickerHeaderProps } from './types';
 
 	const datePickerBond = DatePickerContext.get();
-	const calendarBond = CalendarBond.get();
+	const calendarBond = CalendarContext.get();
 
 	let {
 		as = 'nav',

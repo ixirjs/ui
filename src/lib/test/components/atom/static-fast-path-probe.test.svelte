@@ -1,8 +1,8 @@
 <script lang="ts">
-	// L1's static fast path in `kernel.svelte.ts` `element()`: a class-only preset entry with no
+	// L1's static fast path in `resolve/element.svelte.ts` `element()`: a class-only preset entry with no
 	// layer/variantProps/variants resolves through the frozen `staticBase` reference when the
 	// consumer passes no class/defaults/variants, and rebuilds through the ordinary merge the
-	// moment `defaults` (or any other own/consumer attribute) is present. `presentation.svelte.spec.ts`
+	// moment `defaults` (or any other own/consumer attribute) is present. `resolve/element.svelte.spec.ts`
 	// drives both branches through this probe.
 	import { setPreset, defaultPreset } from '$ixirjs/ui/preset';
 	import KernelElement from '$ixirjs/ui/test/components/atom/kernel-element.test.svelte';

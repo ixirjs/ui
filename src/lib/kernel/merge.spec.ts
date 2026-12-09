@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { mergeSpreadProps, type AtomAttachment } from './merge';
+import { mergeSpreadProps, mergeSpreadPropsInto, EMPTY, type AtomAttachment } from './merge';
 
 function event() {
 	return {
@@ -140,6 +140,18 @@ describe('bond merge rules - handlers', () => {
 
 		expect(order).toEqual(['user']);
 	});
+
+	it('keeps the internal handler when the user passes an absent one', () => {
+		const internal = () => {};
+		for (const absent of [undefined, null]) {
+			const merged = mergeSpreadProps(
+				{ onclick: internal },
+				{ onclick: absent },
+				{ nextIsUser: true }
+			);
+			expect(merged.onclick).toBe(internal);
+		}
+	});
 });
 
 describe('bond merge rules - attachments', () => {
@@ -177,5 +189,23 @@ describe('bond merge rules - attachments', () => {
 		);
 
 		expect(Object.getOwnPropertySymbols(merged)).toEqual([elementKey, userKey]);
+	});
+});
+
+describe('mergeSpreadPropsInto', () => {
+	it('merges into the base it is given, with the same result as mergeSpreadProps', () => {
+		const next = { class: 'b', 'data-x': '1', onclick: () => {} };
+		const copied = mergeSpreadProps({ class: 'a', role: 'button' }, next, { nextIsUser: true });
+		const base: Record<string, unknown> = { class: 'a', role: 'button' };
+		const owned = mergeSpreadPropsInto(base, next, { nextIsUser: true });
+
+		expect(owned).toBe(base);
+		expect({ ...owned, onclick: undefined }).toEqual({ ...copied, onclick: undefined });
+	});
+
+	it('hands the base back untouched when there is nothing to merge', () => {
+		const base = { class: 'a' };
+		expect(mergeSpreadPropsInto(base, EMPTY)).toBe(base);
+		expect(mergeSpreadPropsInto(base, {})).toEqual({ class: 'a' });
 	});
 });

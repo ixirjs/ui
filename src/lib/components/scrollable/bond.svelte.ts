@@ -6,6 +6,7 @@
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 import { clamp } from '$ixirjs/ui/utils/math';
 import type { ScrollablePresets } from './types';
+import { byId } from '$ixirjs/ui/utils/dom.svelte';
 
 export type ScrollableBondProps = {
 	id?: string;
@@ -37,9 +38,6 @@ export type ScrollAxis = 'x' | 'y';
 
 export const ScrollableContext = Kernel.context<ScrollableBond>('bond/scrollable');
 
-const byId = (id: string) =>
-	typeof document === 'undefined' ? undefined : (document.getElementById(id) ?? undefined);
-
 export class ScrollableBond {
 	readonly name = 'scrollable';
 	readonly props: ScrollableBondProps;
@@ -55,6 +53,7 @@ export class ScrollableBond {
 	static create(props: ScrollableBondProps): ScrollableBond {
 		return new ScrollableBond(props);
 	}
+	/** @deprecated Use `ScrollableContext.get()`. */
 	static get = (): ScrollableBond | undefined => ScrollableContext.get();
 
 	get id(): string {

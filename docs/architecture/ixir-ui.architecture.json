@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "@ixirjs/ui Architecture",
+    "quality_profile": "showcase",
+    "output": "ixir-ui.architecture.html"
+  },
+  "components": [
+    {
+      "id": "app",
+      "type": "external",
+      "label": "Consumer App",
+      "sublabel": "Svelte 5 / SvelteKit",
+      "pos": [
+        40,
+        300
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "public",
+      "type": "frontend",
+      "label": "Public surface",
+      "sublabel": "@ixirjs/ui exports",
+      "pos": [
+        270,
+        300
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "families",
+      "type": "backend",
+      "label": "Component families",
+      "sublabel": "Bond + root + parts",
+      "pos": [
+        500,
+        300
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": "52 families"
+    },
+    {
+      "id": "kernel",
+      "type": "backend",
+      "label": "Kernel seam",
+      "sublabel": "Kernel.element",
+      "pos": [
+        730,
+        300
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": "the one seam"
+    },
+    {
+      "id": "preset",
+      "type": "database",
+      "label": "Presets",
+      "sublabel": "presentation layer",
+      "pos": [
+        960,
+        300
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "vite",
+      "type": "cloud",
+      "label": "ixir() Vite plugin",
+      "sublabel": "call-site fusion",
+      "pos": [
+        270,
+        120
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "capability",
+      "type": "backend",
+      "label": "Capability",
+      "sublabel": "behaviour models",
+      "pos": [
+        500,
+        120
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "authoring",
+      "type": "backend",
+      "label": "Authoring",
+      "sublabel": "prop types, motion",
+      "pos": [
+        500,
+        480
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "runes",
+      "type": "frontend",
+      "label": "Runes & utils",
+      "sublabel": "createVirtual, attachments",
+      "pos": [
+        270,
+        480
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "popup",
+      "type": "messagebus",
+      "label": "PopupBond",
+      "sublabel": "shared overlay runtime",
+      "pos": [
+        730,
+        480
+      ],
+      "size": [
+        150,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "@ixirjs/ui package",
+      "wraps": [
+        "public",
+        "families",
+        "kernel",
+        "preset",
+        "vite",
+        "capability",
+        "authoring",
+        "runes",
+        "popup"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "app-imports",
+      "from": "app",
+      "to": "public",
+      "label": "import",
+      "variant": "emphasis"
+    },
+    {
+      "id": "public-families",
+      "from": "public",
+      "to": "families",
+      "label": "re-export"
+    },
+    {
+      "id": "families-kernel",
+      "from": "families",
+      "to": "kernel",
+      "label": "element()",
+      "variant": "emphasis"
+    },
+    {
+      "id": "kernel-preset",
+      "from": "kernel",
+      "to": "preset",
+      "label": "resolve"
+    },
+    {
+      "id": "app-vite",
+      "from": "app",
+      "to": "vite",
+      "label": "vite config",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "left"
+    },
+    {
+      "id": "families-capability",
+      "from": "families",
+      "to": "capability",
+      "label": "behaviour",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "families-authoring",
+      "from": "families",
+      "to": "authoring",
+      "label": "props, motion",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelDy": 24
+    },
+    {
+      "id": "public-runes",
+      "from": "public",
+      "to": "runes",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "kernel-popup",
+      "from": "popup",
+      "to": "kernel",
+      "label": "overlay parts",
+      "fromSide": "top",
+      "toSide": "bottom"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Family shape",
+      "items": [
+        "Plain Bond state class per shared object",
+        "Root shares it via Kernel.context",
+        "One Kernel.element part per slot"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Resolution",
+      "items": [
+        "Kernel merges class, preset, variant, layer, consumer props",
+        "Presets are swappable; apps type variants by merging",
+        "ixir() fuses family recipes at the call site"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Gates",
+      "items": [
+        "check, lint, test:unit, check:api",
+        "bench:ssr and bench:growth catch perf regressions"
+      ]
+    }
+  ]
+}

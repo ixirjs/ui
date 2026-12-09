@@ -2,6 +2,8 @@
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import ButtonCmp from '$ixirjs/ui/components/button/button.svelte';
 
+	import Variants from '../examples/variants.svelte';
+
 	const { Story } = defineMeta({
 		title: 'Atoms/Button',
 		parameters: { layout: 'centered' },
@@ -12,19 +14,15 @@
 		},
 		argTypes: {
 			variant: {
+				description: 'Visual style variant of the button',
 				control: 'select',
 				options: ['primary', 'secondary', 'destructive', 'outline', 'ghost'],
-				description: 'Visual style variant of the button',
 				table: { defaultValue: { summary: 'primary' } }
 			},
-			disabled: {
-				control: 'boolean',
-				description: 'Disable the button, preventing interaction'
-			},
+			disabled: { description: 'Disable the button, preventing interaction', control: 'boolean' },
 			type: {
 				control: 'select',
 				options: ['button', 'submit', 'reset'],
-				description: 'HTML button type attribute',
 				table: { defaultValue: { summary: 'button' } }
 			}
 		}
@@ -72,14 +70,9 @@
 	</div>
 </Story>
 
+<!-- The example owns the markup, so the story and the docs cannot drift apart. -->
 <Story name="Variants">
-	<div class="flex flex-wrap gap-3 items-center">
-		<ButtonCmp variant="primary">Primary</ButtonCmp>
-		<ButtonCmp variant="secondary">Secondary</ButtonCmp>
-		<ButtonCmp variant="destructive">Destructive</ButtonCmp>
-		<ButtonCmp variant="outline">Outline</ButtonCmp>
-		<ButtonCmp variant="ghost">Ghost</ButtonCmp>
-	</div>
+	<Variants />
 </Story>
 
 <Story name="Disabled">

@@ -6,7 +6,7 @@ import Fixture from '$ixirjs/ui/test/components/popover-dialog/popover-dialog-ti
 // `bond.name`, so under the fused Bond they resolve `popover-dialog.*` and name the dialog.
 describe('PopoverDialog title and description', () => {
 	it('labels and describes the dialog through the fused Bond', async () => {
-		const { unmount } = render(Fixture);
+		render(Fixture);
 
 		const title = document.querySelector<HTMLElement>('[data-testid="title"]')!;
 		const description = document.querySelector<HTMLElement>('[data-testid="description"]')!;
@@ -18,7 +18,5 @@ describe('PopoverDialog title and description', () => {
 		expect(dialog).not.toBeNull();
 		expect(dialog).toHaveAttribute('aria-describedby', description.id);
 		expect(dialog!.contains(title)).toBe(true);
-
-		unmount();
 	});
 });

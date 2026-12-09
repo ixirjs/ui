@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { FrontMatter } from '$docs/md/components';
-	import { codeBlock } from '$docs/md/template';
+	import { codeBlock, inlineCode } from '$docs/md/template';
 	import bondCode from '../../migration/examples/tiles.svelte.ts?raw';
 	import rootCode from '../../migration/examples/tiles-root.svelte?raw';
 	import partCode from '../../migration/examples/tiles-trigger.svelte?raw';
@@ -12,7 +12,7 @@
 		category: 'architecture',
 		depth: 'detailed',
 		prerequisites: ['bonds'],
-		related: ['composition', 'crafting', 'migration']
+		related: ['composition', 'crafting', 'migration', 'vite-plugin']
 	};
 </script>
 
@@ -57,7 +57,29 @@ the binding and callback; the native button supplies keyboard activation.
 
 {codeBlock(partCode, 'svelte')}
 
-## Reuse the behaviour models
+## Make a family fusable The {inlineCode('ixir({ fuse: true })')} Vite plugin (see the vite-plugin guide)
+fuses a family only when it ships two files next to its parts. Each part's
+{inlineCode('Kernel.element')} config moves into a recipe function in {inlineCode('recipes.ts')},
+and the {inlineCode('.svelte')} part becomes a thin caller of it. A {inlineCode('fuse.json')} names each
+part file, its recipe and the tag it renders. A root recipe is
+{inlineCode('(id, input, rest) => { bond, el }')}, with its {inlineCode('input')} keys read live through
+thunks. A leaf recipe is {inlineCode('(rest, bond) => el')}.
+
+{codeBlock(
+	`{
+  "family": "card",
+  "recipes": "./recipes",
+  "parts": {
+    "card-root.svelte": { "recipe": "cardRoot", "tag": "div", "root": true,
+                          "input": ["disabled", "clickable", "onclick", "onkeydown"] },
+    "card-title.svelte": { "recipe": "cardTitle", "tag": "h3" }
+  }
+}`,
+	'json'
+)}
+
+The shipped part and the fused component call the same recipe, so they cannot drift. Button and Card
+are the worked examples. ## Reuse the behaviour models
 
 {codeBlock(
 	`import { createRovingFocus, createSelection } from '@ixirjs/ui/shared';

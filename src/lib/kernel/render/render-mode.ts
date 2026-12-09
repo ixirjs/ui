@@ -86,12 +86,6 @@ export type RenderModeInput = {
 	attrs: Record<string | symbol, unknown>;
 	/** A `base` selects a renderer component or snippet; `oninit` is Kernel's init hook. */
 	base: unknown;
-	/**
-	 * Whether a motion instance exists for the transition leaves to drive. False when the part
-	 * declared no motion at init — the rune is not created then, so a transition that appears later
-	 * escalates instead, which is the path such a part already took.
-	 */
-	canLeafTransition: boolean;
 };
 
 export function renderMode(input: RenderModeInput): RenderMode {
@@ -105,7 +99,7 @@ export function renderMode(input: RenderModeInput): RenderMode {
 	if (hasMotion(input.motion)) {
 		const motion = input.motion as ResolvedMotion<never>;
 		// A transition is inline-only syntax, so it gets its own leaf rather than a parameter.
-		if ((motion.enter ?? motion.exit) && input.canLeafTransition) {
+		if (motion.enter ?? motion.exit) {
 			// Global is the DEFAULT, matching `html-element.svelte`'s `global = true` declaration —
 			// the renderer this path replaces. Defaulting to local instead silently stops every
 			// consumer transition from playing when an ancestor block enters or exits, because a

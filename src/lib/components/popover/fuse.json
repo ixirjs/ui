@@ -1,0 +1,26 @@
+{
+	"$comment": "Read by the ixir() Vite plugin's `fuse` optimization. The unit is one POPOVER's Root and Trigger. The root renders no element (`element: false`): its recipe ((id, input, rest) => { bond }) mounts and shares the Bond, and its children render in place. The Trigger dispatches through its recipe's leaf ({ el, leaf, args }), so the root shares its contexts unconditionally. Content, Indicator and Tail stay call-site snippets: Content renders through a portal, another DOM root. `bind:open` is refused (the shipped root owns the $bindable); a fused root keeps `open` in a writable derived.",
+	"family": "popover",
+	"recipes": "./recipes.svelte",
+	"parts": {
+		"popover-root.svelte": {
+			"recipe": "popoverRoot",
+			"tag": "",
+			"root": true,
+			"element": false,
+			"input": [
+				"open",
+				"disabled",
+				"placements",
+				"placement",
+				"offset",
+				"position",
+				"portal",
+				"presets",
+				"reference",
+				"onopenchange"
+			]
+		},
+		"popover-trigger.svelte": { "recipe": "popoverTrigger", "tag": "button", "dispatch": true }
+	}
+}

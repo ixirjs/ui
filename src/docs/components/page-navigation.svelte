@@ -10,12 +10,20 @@
 
 	// Docs pages live under `src/routes`, so the edit link is derivable from the route itself. A
 	// component page is the exception: its route is dynamic (`[component]`), and the file a reader
-	// would actually edit is that component's own `content.svelte`.
+	// would actually edit is that component's own `content.svelte` when it has bespoke sections,
+	// else its `docs.ts` (the generic page reads everything off the model).
+	const bespoke = import.meta.glob('/src/routes/docs/components/*/content.svelte');
 	const editHref = $derived.by(() => {
 		const path = page.url.pathname.replace(/\/$/, '');
 		const component = /^\/docs\/components\/([^/]+)$/.exec(path);
+		const pageFile = component && `src/routes/docs/components/${component[1]}/content.svelte`;
 		const file = component
-			? `src/routes/docs/components/${component[1]}/content.svelte`
+			? `/${pageFile}` in bespoke
+				? pageFile
+				: // `element` is the one family that lives under the kernel, not `components/`.
+					component[1] === 'element'
+					? 'src/lib/kernel/element/docs.ts'
+					: `src/lib/components/${component[1]}/docs.ts`
 			: `src/routes${path}/+page.svelte`;
 		return `https://github.com/ixirjs/ui/edit/main/${file}`;
 	});

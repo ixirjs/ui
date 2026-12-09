@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { PopupBond } from '$ixirjs/ui/components/overlay/popup/bond.svelte';
-	import { useMenuRoot, type DropdownMenuBondProps } from './bond.svelte';
+	import { dropdownMenuRoot } from './recipes.svelte';
 	import type { DropdownMenuRootProps } from './types';
 
 	const ID = $props.id();
@@ -18,43 +17,17 @@
 		children = undefined
 	}: DropdownMenuRootProps = $props();
 
-	// Live props: read through getters wherever the Bond needs them.
-	const bondProps: DropdownMenuBondProps = {
-		get id() {
-			return ID;
-		},
-		get open() {
-			return open;
-		},
-		get disabled() {
-			return disabled;
-		},
-		get placement() {
-			return placement;
-		},
-		get offset() {
-			return offset;
-		},
-		get position() {
-			return position;
-		},
-		get placements() {
-			return placements ?? [];
-		},
-		get portal() {
-			return portal;
-		},
-		get presets() {
-			return presets;
-		}
-	};
-	const bond = PopupBond.mount('dropdown-menu', bondProps);
-	useMenuRoot(bond);
-	// Controlled state: the Bond decides, the root writes, the callback fires after the write with
-	// the staged `event`/`reason` a dismissal handed it.
-	bond.bindCommit((next, context) => {
-		open = next;
-		onopenchange?.(next, context);
+	const { bond } = dropdownMenuRoot(ID, {
+		open: () => open,
+		disabled: () => disabled,
+		placements: () => placements,
+		placement: () => placement,
+		offset: () => offset,
+		position: () => position,
+		portal: () => portal,
+		presets: () => presets,
+		onopenchange: () => onopenchange,
+		setOpen: (next) => (open = next)
 	});
 
 	export const getBond = () => bond;

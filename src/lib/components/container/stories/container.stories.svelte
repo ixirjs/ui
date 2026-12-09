@@ -12,13 +12,10 @@
 		argTypes: {
 			type: {
 				control: 'select',
-				options: ['inline-size', 'size'],
-				description:
-					'CSS container-type value — "inline-size" tracks width only, "size" tracks both axes'
+				options: ['inline-size', 'size']
 			},
 			name: {
-				control: 'text',
-				description: 'Optional CSS container-name, enabling named container queries'
+				control: 'text'
 			}
 		}
 	});

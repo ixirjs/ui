@@ -1,0 +1,17 @@
+{
+	"$comment": "Read by the ixir() Vite plugin's `fuse` optimization. The unit is the ROOT alone: it dispatches through its recipe's leaf ({ el, leaf, args }) so `as`/`base` still apply, and it is `gate`d on its recipe's `open()` (a closed alert renders nothing), so every other Alert part, which unfused inits only while open, stays a call-site component. `bind:open` is not fused (the shipped root owns the $bindable). A root recipe is (id, input, rest) => { bond, el, leaf, args, open }; it always shares its context, since its children are call-site components.",
+	"family": "alert",
+	"recipes": "./recipes.svelte",
+	"imports": ["./alert.css"],
+	"parts": {
+		"alert-root.svelte": {
+			"recipe": "alertRoot",
+			"tag": "div",
+			"root": true,
+			"dispatch": true,
+			"gate": true,
+			"input": ["open", "disabled", "extend", "presets", "labels", "onopenchange", "as", "base"],
+			"once": ["factory"]
+		}
+	}
+}

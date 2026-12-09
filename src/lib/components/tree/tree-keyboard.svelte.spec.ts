@@ -20,7 +20,7 @@ describe('Tree keyboard navigation', () => {
 	};
 
 	it('walks the visible treeitems with Up and Down', async () => {
-		const { item, key, unmount } = setup();
+		const { item, key } = setup();
 		item('root').focus();
 
 		await key('ArrowDown');
@@ -35,12 +35,10 @@ describe('Tree keyboard navigation', () => {
 
 		await key('ArrowUp');
 		expect(document.activeElement).toBe(item('b'));
-
-		unmount();
 	});
 
 	it('expands then descends with Right', async () => {
-		const { item, key, unmount } = setup();
+		const { item, key } = setup();
 		item('a').focus();
 		expect(item('a').getAttribute('aria-expanded')).toBe('false');
 
@@ -52,12 +50,10 @@ describe('Tree keyboard navigation', () => {
 		// Second Right moves into the now-visible child.
 		await key('ArrowRight');
 		expect(document.activeElement).toBe(item('a1'));
-
-		unmount();
 	});
 
 	it('collapses then ascends with Left', async () => {
-		const { item, key, unmount } = setup();
+		const { item, key } = setup();
 		item('b').focus();
 
 		await key('ArrowLeft');
@@ -66,12 +62,10 @@ describe('Tree keyboard navigation', () => {
 
 		await key('ArrowLeft');
 		expect(document.activeElement).toBe(item('root'));
-
-		unmount();
 	});
 
 	it('binds Home and End to the first and last visible treeitem', async () => {
-		const { item, key, unmount } = setup();
+		const { item, key } = setup();
 		item('a').focus();
 
 		await key('End');
@@ -79,12 +73,10 @@ describe('Tree keyboard navigation', () => {
 
 		await key('Home');
 		expect(document.activeElement).toBe(item('root'));
-
-		unmount();
 	});
 
 	it('keeps a roving tabindex so the tree is one tab stop', async () => {
-		const { item, key, unmount } = setup();
+		const { item, key } = setup();
 
 		expect(item('root').tabIndex).toBe(0);
 		expect(item('a').tabIndex).toBe(-1);
@@ -93,7 +85,5 @@ describe('Tree keyboard navigation', () => {
 		await key('ArrowDown');
 		expect(item('root').tabIndex).toBe(-1);
 		expect(item('a').tabIndex).toBe(0);
-
-		unmount();
 	});
 });

@@ -12,37 +12,31 @@ describe('Teleport diagnostics', () => {
 
 	it('warns when a string id cannot resolve to a target element', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		const { unmount } = render(MissingTargetProbe);
+		render(MissingTargetProbe);
 		await tick();
 
 		expect(warn).toHaveBeenCalledWith(
 			expect.stringContaining('<Teleport portal="missing">: no portal target resolved')
 		);
-
-		unmount();
 	});
 
 	it('warns when no portal/root target is available', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		const { unmount } = render(MissingRootProbe);
+		render(MissingRootProbe);
 		await tick();
 
 		expect(warn).toHaveBeenCalledWith(
 			expect.stringContaining('<Teleport>: no portal target resolved')
 		);
-
-		unmount();
 	});
 
 	it('warns when a PortalBond resolves without a boundary element', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		const { unmount } = render(MissingBoundaryProbe);
+		render(MissingBoundaryProbe);
 		await tick();
 
 		expect(warn).toHaveBeenCalledWith(
 			expect.stringContaining('<Teleport portal={PortalBond}>: no portal target resolved')
 		);
-
-		unmount();
 	});
 });

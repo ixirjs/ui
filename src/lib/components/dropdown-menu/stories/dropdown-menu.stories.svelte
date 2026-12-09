@@ -15,10 +15,10 @@
 		},
 		argTypes: {
 			disabled: {
-				control: 'boolean',
-				description: 'Disable the trigger and prevent the menu from opening'
+				control: 'boolean'
 			},
 			placement: {
+				description: 'Preferred placement of the menu relative to the trigger',
 				control: 'select',
 				options: [
 					'top',
@@ -33,12 +33,11 @@
 					'right',
 					'right-start',
 					'right-end'
-				],
-				description: 'Preferred placement of the menu relative to the trigger'
+				]
 			},
 			offset: {
-				control: { type: 'number', min: 0, max: 32, step: 2 },
-				description: 'Gap in pixels between the trigger and the menu'
+				description: 'Gap in pixels between the trigger and the menu',
+				control: { type: 'number', min: 0, max: 32, step: 2 }
 			}
 		}
 	});

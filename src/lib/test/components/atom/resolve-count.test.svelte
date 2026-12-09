@@ -12,10 +12,8 @@
 	// A preset given as a factory is invoked once per presentation resolve (`resolvers.resolveEntry`),
 	// so counting its calls counts snapshot recomputes exactly — no timing, no machine dependence.
 	//
-	// Two parts, because the fold has two shapes with different reactive behaviour:
-	//  - `button` declares class only, so `foldPresentationAttrs` hits its passthrough and hands back
-	//    the live rest-props proxy by reference.
-	//  - `badge` declares `attrs`, so the fold must copy key by key inside the tracked boundary.
+	// Two parts — `button` declares class only, `badge` declares `attrs` — because the old fold
+	// treated them differently; the Kernel builds one attrs object inside its memo for both.
 	let title = $state('a');
 	let hidden = $state(false);
 

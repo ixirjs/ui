@@ -1,0 +1,17 @@
+{
+	"$comment": "Read by the ixir() Vite plugin's `fuse` optimization. The unit is one TAB: Root, Header and Description fuse into one component; the Tabs root around them stays one. Every part dispatches through its recipe's leaf ({ el, leaf, args }); the Root owns no element, so its leaf renders the children alone. Tab.Body is left out: it renders nothing in place (its panel is a snippet Tabs.Content renders), so a fused unit hands it to a call-site snippet, and the Root shares its context unconditionally.",
+	"family": "tab",
+	"recipes": "./recipes.svelte",
+	"parts": {
+		"tab-root.svelte": {
+			"recipe": "tabRoot",
+			"tag": "div",
+			"root": true,
+			"dispatch": true,
+			"input": ["value", "disabled", "data", "presets"],
+			"once": ["factory"]
+		},
+		"tab-header.svelte": { "recipe": "tabHeader", "tag": "button", "dispatch": true },
+		"tab-description.svelte": { "recipe": "tabDescription", "tag": "p", "dispatch": true }
+	}
+}

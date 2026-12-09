@@ -51,7 +51,7 @@ afterEach(() => {
 
 describe('PortalSurface', () => {
 	it('ports banded content through the portal elevation seam', () => {
-		const { unmount } = render(Probe);
+		render(Probe);
 		const surface = document.querySelector<HTMLElement>('.surface-probe');
 
 		expect(surface).not.toBeNull();
@@ -59,8 +59,6 @@ describe('PortalSurface', () => {
 		expect(surface?.dataset.portal).toBe('root.l0');
 		expect(surface?.style.zIndex).toBe('30');
 		expect(surface?.style.getPropertyValue('--ixir-z').trim()).toBe('30');
-
-		unmount();
 	});
 
 	it('ports into the sink and keeps portal-owned elevation consistent across style, data, and snippet', () => {
@@ -128,7 +126,7 @@ describe('PortalSurface', () => {
 	});
 
 	it('drops retained rank when its owner is disposed', async () => {
-		const { rerender, unmount } = render(LivenessProbe);
+		const { rerender } = render(LivenessProbe);
 		await tick();
 		const surface = document.querySelector<HTMLElement>('.liveness-surface');
 
@@ -139,8 +137,6 @@ describe('PortalSurface', () => {
 		// keeps reporting `isOpen` — a dead overlay does not stack.
 		await rerender({ disposed: true });
 		expect(surface?.style.zIndex).toBe('30');
-
-		unmount();
 	});
 
 	it('drops retained rank when a real PopupBond owner is disposed', async () => {
@@ -154,7 +150,7 @@ describe('PortalSurface', () => {
 			offset: 8,
 			position: 'absolute'
 		});
-		const { unmount } = render(RealOwnerProbe, { owner: bond });
+		render(RealOwnerProbe, { owner: bond });
 		await tick();
 		const surface = document.querySelector<HTMLElement>('.real-owner-surface');
 
@@ -163,8 +159,6 @@ describe('PortalSurface', () => {
 		bond.dispose();
 		await tick();
 		expect(surface?.style.zIndex).toBe('30'); // reactive disposal, not a stale enrollment
-
-		unmount();
 	});
 
 	it('warns when order/z-index is set without a band', async () => {

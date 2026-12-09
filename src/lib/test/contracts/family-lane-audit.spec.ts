@@ -163,7 +163,8 @@ function specValue(spec: string, key: string): string | undefined {
  * cast — yields `undefined` until a consumer fills that slot, so the part keeps the static lane.
  */
 function isSlotRead(layer: string): boolean {
-	const body = /^\(\)\s*=>\s*([\s\S]*)$/.exec(layer)?.[1];
+	// A recipe's `rest()` is its part's props thunk — the same read as a part's `restProps`.
+	const body = /^\(\)\s*=>\s*([\s\S]*)$/.exec(layer)?.[1]?.replace(/\brest\(\)/g, 'rest');
 	// A call (`pick(bond)`) computes a value; only grouping parentheses may be stripped below.
 	if (body === undefined || /[\w$\]]\s*\(/.test(body)) return false;
 	const bare = body
@@ -311,7 +312,8 @@ it('treats only an optional-slot read as a layer that can stay unset', () => {
 		'() => presetLayer',
 		'() => presetLayer ?? bond.props.presets?.content',
 		'() => restProps.presetLayer as PresetLike | undefined',
-		'() => (restProps as { presetLayer?: PresetLike }).presetLayer'
+		'() => (restProps as { presetLayer?: PresetLike }).presetLayer',
+		'() => (rest() as { presetLayer?: PresetLike }).presetLayer'
 	])
 		expect(isSlotRead(read), read).toBe(true);
 	for (const built of [

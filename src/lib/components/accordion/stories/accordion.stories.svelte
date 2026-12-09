@@ -15,16 +15,13 @@
 		},
 		argTypes: {
 			collapsible: {
-				control: 'boolean',
-				description: 'Allow all items to be collapsed (no forced-open item)'
+				control: 'boolean'
 			},
 			multiple: {
-				control: 'boolean',
-				description: 'Allow more than one item to be open at the same time'
+				control: 'boolean'
 			},
 			disabled: {
-				control: 'boolean',
-				description: 'Disable interaction for all accordion items'
+				control: 'boolean'
 			}
 		}
 	});

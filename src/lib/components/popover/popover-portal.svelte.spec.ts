@@ -6,7 +6,7 @@ import FlipProbe from '$ixirjs/ui/test/components/popover/popover-portal-flip-pr
 
 describe('Popover explicit portal', () => {
 	it('ports the overlay into the explicit sink and clips against that same sink', async () => {
-		const { unmount } = render(Probe);
+		render(Probe);
 		await tick();
 		await Promise.resolve();
 		await tick();
@@ -21,8 +21,6 @@ describe('Popover explicit portal', () => {
 		// The trigger is outside the 1px explicit sink. hide() must use that resolved sink,
 		// rather than the ambient portal/viewport, and mark the reference as hidden.
 		expect(overlay?.style.opacity).toBe('0');
-
-		unmount();
 	});
 
 	it.each([false, true])(

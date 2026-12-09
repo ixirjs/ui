@@ -5,12 +5,7 @@
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import type { Base, HtmlElementTagName } from '$ixirjs/ui/authoring';
 	import { OverlayContext } from '$ixirjs/ui/components/overlay/model.svelte';
-	import {
-		modalRootAttrs,
-		surfaceKeydown,
-		useModal,
-		useModalRoot
-	} from '$ixirjs/ui/components/overlay/behavior.svelte';
+	import { modalRootAttrs, useModalSurface } from '$ixirjs/ui/components/overlay/behavior.svelte';
 	import { DrawerBond, DrawerContext } from './bond.svelte';
 	import type { SlideoverRootProps } from './types';
 	import { animateDrawerRoot } from './motion.svelte';
@@ -77,16 +72,12 @@
 
 	// The surface element, captured reactively: the modal effects (inert siblings) need it, and the
 	// portal surface renders it only once its sink has resolved — after this root's first effect.
-	const { root, captureRoot } = useModalRoot();
+	// No backdrop press here: `Drawer.Backdrop` owns it, and a consumer `onclick` stays in `restProps`.
 	const rootId = untrack(() => restProps.id as string | undefined) ?? Kernel.id(ID, 'drawer-root');
-	bond.attachPart('root', rootId);
-	useModal(bond, { root });
-	// Consumer first; preventing default keeps the escape/tab-trap policy from running.
-	const surface = surfaceKeydown(bond);
-	function keydown(event: KeyboardEvent) {
-		onkeydown?.(event as never);
-		if (!event.defaultPrevented) surface(event);
-	}
+	const surface = useModalSurface(bond, {
+		id: rootId,
+		onkeydown: () => onkeydown as ((event: KeyboardEvent) => void) | null | undefined
+	});
 
 	const defaults = {
 		animate: animateDrawerRoot({}),
@@ -102,7 +93,7 @@
 
 <!-- Handed to `PortalSurface` — another component — so the modal projection is passed literally. -->
 <PortalSurface
-	{@attach captureRoot}
+	{@attach surface.captureRoot}
 	owner={bond}
 	band="modal"
 	{order}
@@ -121,7 +112,7 @@
 	{defaults}
 	id={rootId}
 	{...rootAttrs}
-	onkeydown={keydown}
+	onkeydown={surface.onkeydown}
 	{...restProps}
 >
 	<ActivePortal>

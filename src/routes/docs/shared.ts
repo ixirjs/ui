@@ -108,6 +108,11 @@ export const metadata = {
 				description: 'Extend a family, reuse its parts, and author a new one on the Kernel seam'
 			},
 			{
+				title: 'Vite Plugin',
+				href: '/docs/vite-plugin/llms.txt',
+				description: 'Static parts and call-site fusion with ixir() from @ixirjs/ui/vite'
+			},
+			{
 				title: 'Motion',
 				href: '/docs/motion/llms.txt',
 				description: 'Motion and animation system'

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { presetCodeFor } from '$docs/preset-code';
 	import { Input } from '$lib/components/input';
 	import {
 		DocComponentPage,
@@ -30,7 +31,7 @@
 		inputFileControlProps,
 		inputLocationControlProps
 	} from './props';
-	import { metadata } from './shared';
+	import { metadata } from '$lib/components/input/docs';
 	import type { DocMode } from '$docs/context/doc-mode.svelte';
 	import { newLine } from '$docs/md/template';
 	import { SearchIcon } from 'lucide-svelte';
@@ -151,7 +152,7 @@
 			title="Preset Configuration"
 			subtitle="Customize the input appearance using presets"
 		>
-			<DocCode code={metadata.presetCode} lang="typescript" />
+			<DocCode code={presetCodeFor('input') ?? ''} lang="typescript" />
 		</DocSection>
 
 		<DocSection title="Text Controls" subtitle="Plain text, password, search">

@@ -43,3 +43,40 @@ covering initialization, discovery, calls, prompts, limits, and partial-search e
 
 Rollback restores the previous loader and MCP implementation together; there is no persisted-data
 migration. Process restart clears the cache.
+
+## 2026-11-06 addendum
+
+Additive only: no tool, prompt or argument changed. The new `vite-plugin` guide
+(`src/routes/docs/vite-plugin/llms.txt/content.svelte`) is discovered by the existing glob, so
+`list-docs`, `get-doc` and `search-docs` serve it without code changes. `get-doc`'s slug example,
+the shared import rules and the `create-component` / `improve-component` prompt texts now name the
+`ixir()` plugin and the `recipes.ts` + `fuse.json` fusion seam.
+
+## 2026-11-07 addendum — mcp-handler 2.x
+
+Runtime upgrade: `mcp-handler` 1.1.0 → 2.3.1 on `@modelcontextprotocol/server` 2.x (MCP SDK v2),
+`zod` 4.6.7. Tool and prompt names, arguments and successful text are unchanged; schemas are now
+passed as `z.object(...)`, which serializes to the same JSON Schema. The handler serves the
+2026-07-28 protocol natively and 2025-era Streamable HTTP through the SDK's stateless fallback
+(`mcp.spec.ts` still initializes at `2025-03-26`). Removed by the upgrade: the HTTP+SSE transport
+(`/api/sse`, `/api/message`) and session GET/DELETE, which now answer `405`. Since 2.x no longer
+filters by path, the route moved from `api/[transport]` to `api/mcp`, so `/api/mcp` stays the only
+endpoint. Prompt texts additionally recommend by-name part imports for repeated parts.
+Rollback: restore `mcp-handler@1.1.0`, the `[transport]` route and the raw-shape schemas together.
+
+## 2026-11-09 addendum — structured component tools
+
+Additive only: the five tools, three prompts and their arguments and successful text are
+unchanged. Three tools join the end of `tools/list`, all read from `src/docs/model.ts` (the same
+model the docs pages use) rather than from rendered markdown:
+
+- `get-component-api { name }` — JSON: the family's parts (`name`, `presetKey`, prop table) and the
+  default preset records it owns.
+- `get-example { name, example? }` — the example's source, which imports only published
+  `@ixirjs/ui` specifiers; without `example` it lists the family's examples with titles.
+- `get-preset { key }` — the default record (classes, variants, defaults) for one preset key.
+
+There is deliberately no source-reading tool: Bond and part source teaches internal
+`$ixirjs/ui` imports and would bundle `src/lib/**` into the server chunk. Existing clients that
+only call the five original tools see no change. Rollback removes the three registrations; no data
+or schema migration is involved.

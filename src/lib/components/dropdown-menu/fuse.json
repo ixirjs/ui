@@ -1,0 +1,36 @@
+{
+	"$comment": "Read by the ixir() Vite plugin's `fuse` optimization. Two units. A MENU's Root and Trigger: the root renders no element (`element: false`), its recipe ((id, input, rest) => { bond }) mounts the Bond and shares its contexts unconditionally (the Trigger dispatches through its leaf, { el, leaf, args }), and its children render in place; Content stays a call-site snippet (it portals). `bind:open` is refused; a fused root keeps `open` in a writable derived. And an ITEM: `DropdownMenu.Item` (and `ContextMenu.Item`, which re-exports it) alone, a dispatching root ((id, input, rest) => { bond, el, leaf, args }) whose `id` is the item's own `$props.id()`. It registers with the menu's context at init, so a fused item still registers in document order; inside a fused Root it is its own unit, handed over as a call-site snippet.",
+	"family": "dropdown-menu",
+	"recipes": "./recipes.svelte",
+	"parts": {
+		"dropdown-menu-root.svelte": {
+			"recipe": "dropdownMenuRoot",
+			"tag": "",
+			"root": true,
+			"element": false,
+			"input": [
+				"open",
+				"disabled",
+				"placements",
+				"placement",
+				"offset",
+				"position",
+				"portal",
+				"presets",
+				"onopenchange"
+			]
+		},
+		"dropdown-menu-trigger.svelte": {
+			"recipe": "dropdownMenuTrigger",
+			"tag": "button",
+			"dispatch": true
+		},
+		"item/dropdown-menu-item.svelte": {
+			"recipe": "dropdownMenuItem",
+			"tag": "li",
+			"root": true,
+			"dispatch": true,
+			"input": ["id", "disabled", "as"]
+		}
+	}
+}

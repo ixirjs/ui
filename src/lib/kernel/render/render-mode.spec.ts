@@ -14,8 +14,7 @@ const base: RenderModeInput = {
 	isDiv: true,
 	motion: {},
 	attrs: {},
-	base: undefined,
-	canLeafTransition: true
+	base: undefined
 };
 
 const mode = (over: Partial<RenderModeInput>): RenderMode => renderMode({ ...base, ...over });
@@ -66,11 +65,6 @@ describe('renderMode', () => {
 
 		it('routes on exit alone, not just enter', () => {
 			expect(mode({ motion: { exit: () => ({}) } })).toBe('divGlobal');
-		});
-
-		// No rune, no leaf: a part whose transition appeared after init escalates as it always has.
-		it('escalates when no motion instance exists to drive the leaf', () => {
-			expect(mode({ motion: enter, canLeafTransition: false })).toBe('element');
 		});
 	});
 

@@ -17,12 +17,10 @@
 		},
 		argTypes: {
 			open: {
-				control: 'boolean',
-				description: 'Whether the tree node is expanded'
+				control: 'boolean'
 			},
 			disabled: {
-				control: 'boolean',
-				description: 'Disable interaction with the tree node'
+				control: 'boolean'
 			}
 		}
 	});

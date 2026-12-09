@@ -11,8 +11,8 @@ import { expect, it } from 'vitest';
  * A primitive that must serve both infra and families rises to `utils`/`kernel`, as `port` did;
  * it does not license the arrow.
  *
- * Test-only files (`*.spec.ts`, `*.test.svelte`, `stories/`) are out of scope: exercising the
- * published surface is their job, and they live under `src/lib/test/**` for the family-facing ones.
+ * Test-only and docs-only files (`*.spec.ts`, `*.test.svelte`, `stories/`, `examples/`, `docs.ts`)
+ * are out of scope: exercising or showing the published surface is their job, and they live under `src/lib/test/**` for the family-facing ones.
  */
 
 const SOURCE = join(process.cwd(), 'src/lib');
@@ -25,12 +25,13 @@ function infraFiles(): string[] {
 			for (const entry of readdirSync(directory, { withFileTypes: true })) {
 				const path = join(directory, entry.name);
 				if (entry.isDirectory()) {
-					if (entry.name !== 'stories' && entry.name !== '__snapshots__') walk(path);
+					if (!['stories', 'examples', '__snapshots__'].includes(entry.name)) walk(path);
 				} else if (
 					(entry.name.endsWith('.svelte') || entry.name.endsWith('.ts')) &&
 					!entry.name.endsWith('.spec.ts') &&
 					!entry.name.endsWith('.test.svelte') &&
-					!entry.name.endsWith('.stories.svelte')
+					!entry.name.endsWith('.stories.svelte') &&
+					entry.name !== 'docs.ts'
 				) {
 					found.push(path);
 				}

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Icon } from '$ixirjs/ui/components/icon';
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
+	import { pressKeydown } from '$ixirjs/ui/capability';
 	import { AlertContext } from './bond.svelte';
 	import { label } from './labels';
 	import type { AlertCloseButtonProps } from './types';
@@ -16,15 +17,13 @@
 	// A consumer handler runs first (the seam composes it) and cancels by preventing default. A
 	// disabled alert keeps its close button inert.
 	function dismiss(event: Event) {
-		if (event.defaultPrevented || !alert || alert.isDisabled) return;
+		if (!alert || alert.isDisabled) return;
 		alert.close({ event, reason: 'close-button' });
 	}
-	function onkeydown(event: KeyboardEvent) {
-		// A native button activates on Enter/Space by itself; a retagged one does not.
-		if (as === 'button' || (event.key !== 'Enter' && event.key !== ' ')) return;
-		event.preventDefault();
-		dismiss(event);
+	function onclick(event: MouseEvent) {
+		if (!event.defaultPrevented) dismiss(event);
 	}
+	const onkeydown = pressKeydown(dismiss);
 
 	const el = Kernel.element(() => restProps, {
 		preset: 'alert.close',
@@ -42,7 +41,7 @@
 				tabindex: isButton ? undefined : 0,
 				...(alert ? { id: alert.closeId } : {}),
 				'aria-label': label(alert?.props.labels, 'close'),
-				onclick: dismiss,
+				onclick,
 				onkeydown
 			};
 		}

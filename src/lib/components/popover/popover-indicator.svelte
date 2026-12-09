@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import type { PresetModuleName } from '$ixirjs/ui/preset';
-	import { animate } from '$ixirjs/ui/authoring';
+	import { rotateOnOpen } from '$ixirjs/ui/authoring';
 	import { Icon } from '$ixirjs/ui/components/icon';
 	import IconArrowDown from '$ixirjs/ui/icons/icon-arrow-down.svelte';
 	import { PopoverContext } from './bond.svelte';
@@ -20,7 +20,9 @@
 	const release = bond.attachPart('indicator', id);
 	$effect(() => release);
 
-	const isOpen = $derived(bond.isOpen);
+	// An attachment on the icon, not its legacy `animate` prop: that one escalated the icon to
+	// `HtmlElement` and left every toggle's filled animation stacked on the element.
+	const rotate = rotateOnOpen(() => bond.isOpen, 180, { duration: 0.2 });
 
 	const bodyArg = { popover: bond };
 	const el = Kernel.element(() => restProps, {
@@ -38,9 +40,5 @@
 {@render leaf(el, children ?? fallback, bodyArg)}
 
 {#snippet fallback()}
-	<Icon
-		class="h-full"
-		src={IconArrowDown}
-		animate={(node) => animate(node, { rotate: 180 * +isOpen }, { duration: 0.2 })}
-	/>
+	<Icon class="h-full" src={IconArrowDown} {@attach rotate} />
 {/snippet}

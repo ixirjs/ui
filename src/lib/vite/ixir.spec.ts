@@ -165,10 +165,10 @@ describe('fuse', () => {
 		expect(out.code).not.toContain('const Card$');
 		const [module] = only(out);
 		expect(module).toContain(
-			'cardRoot(id, { disabled: u, clickable: u, onclick: u, onkeydown: u, factory: undefined }, () => ({ "class": p.e0 }), SEALED)'
+			'cardRoot(id, { disabled: u, clickable: u, onclick: u, onkeydown: u, factory: undefined }, () => ({ "class": e0 }), SEALED)'
 		);
 		expect(module).toContain('const n1 = cardHeader(none, n0.bond);');
-		expect(module).toContain('<h3 {...n2.attrs}>Title {p.e1}</h3>');
+		expect(module).toContain('<h3 {...n2.attrs}>Title {e1}</h3>');
 		for (const generate of ['server', 'client'] as const) {
 			compile(module!, { generate, filename: 'Fused.svelte' });
 			compile(out.code, { generate, filename: 'App.svelte' });
@@ -181,7 +181,7 @@ describe('fuse', () => {
 		expect(out.code).toContain('{#snippet ixirSnippet0()}{#if n}<b>{n}</b>{/if}{/snippet}');
 		expect(out.code).toContain('{#snippet ixirSnippet1()}<Button />{/snippet}');
 		const [module] = only(out);
-		expect(module).toContain('const { ixirSnippet0: s0, ixirSnippet1: s1 } = p;');
+		expect(module).toContain('const s0 = ixirSnippet0, s1 = ixirSnippet1;');
 		expect(module).toContain('{@render s0()}{@render s1()}');
 		// The point of the `const`: an identifier callee is a direct call, not a `$.snippet` block.
 		const client = compile(module!, { generate: 'client', filename: 'Fused.svelte' });
@@ -230,6 +230,33 @@ describe('fuse', () => {
 		);
 	});
 
+	it('fuses a lone Button with no `$props.id()`, still dispatching through its leaf', async () => {
+		// `"id": false`: a server `$props.id()` writes a hydration marker a button never needed.
+		const body = `<Button class={n}>Go {n}</Button>`;
+		const out = await run(
+			component(`import { Button } from '$ixirjs/ui/components/button';`, body),
+			FUSE
+		);
+		const [module] = only(out);
+		expect(module).toContain("const id = '';");
+		expect(module).not.toContain('$props.id()');
+		expect(module).toContain('{@render n0e$leaf(n0e, c0, n0e$args)}');
+		const server = compile(module!, { generate: 'server', filename: 'Fused.svelte' });
+		expect(server.js.code).not.toContain('props_id');
+	});
+
+	it('keeps a fully static fused unit in runes mode', async () => {
+		// No call-site expression and no `$props.id()`: without `$props()` the module has no rune.
+		const out = await run(
+			component(`import { Button } from '$ixirjs/ui/components/button';`, '<Button>Go</Button>'),
+			FUSE
+		);
+		const [module] = only(out);
+		const client = compile(module!, { generate: 'client', filename: 'Fused.svelte' });
+		expect(client.metadata.runes).toBe(true);
+		expect(client.warnings).toEqual([]);
+	});
+
 	it('honours fuse.families', async () => {
 		const out = await run(component(importCard, cardBody), {
 			staticParts: true,
@@ -257,14 +284,14 @@ describe('fuse', () => {
 			);
 			const [module] = only(out);
 			expect(module).toContain(
-				'datagridRow(id, { value: () => p.e0, data: u, rows: u, factory: undefined }, none, SEALED)'
+				'datagridRow(id, { value: () => e0, data: u, rows: u, factory: undefined }, none, SEALED)'
 			);
 			expect(module).toContain('const n1 = datagridCell(none, n0.bond);');
 			expect(module).toMatch(/import ".*datagrid\/row\/datagrid-row\.css";/);
 			// Root and Body stay components; only the row inside the each was replaced. `x` is read
 			// twice (`value={x}`, `{x}`) but is one prop.
 			expect(out.code).toContain('{#each xs as x (x)}<IxirFused$0 e0={x} />{/each}');
-			expect(module).toContain('<div {...n1.attrs}>{p.e0}</div>');
+			expect(module).toContain('<div {...n1.attrs}>{e0}</div>');
 			compile(module!, { generate: 'client', filename: 'Fused.svelte' });
 		});
 
@@ -353,6 +380,17 @@ describe('fuse: AccordionItem, a unit of dispatching parts', () => {
 				)
 			})
 		);
+	});
+
+	it("keeps a gated body's call-site expressions in a call-site snippet, unread while closed", async () => {
+		// A server render evaluates a component's props at the call: inlined, `{user.name}` would be
+		// read (and throw) for a closed body the shipped part never renders.
+		const body = `<AccordionItem.Root value={v}><AccordionItem.Header>H</AccordionItem.Header><AccordionItem.Body>{user.name}</AccordionItem.Body></AccordionItem.Root>`;
+		const out = await run(component(importItem, body), FUSE);
+		const [module] = only(out);
+		expect(module).toContain('ixirSnippet0');
+		expect(out.code).not.toMatch(/e\d+=\{user\.name\}/);
+		expect(out.code).toContain('{#snippet ixirSnippet0()}{user.name}{/snippet}');
 	});
 
 	it('refuses a part inside a gated part, which unfused would not init while closed', async () => {
@@ -474,7 +512,8 @@ describe('fuse, end to end through Vite', () => {
 		expect(comments(fused)).toBeLessThan(comments(plain));
 		expect(fused).toMatch(/aria-labelledby="card-title-s1" aria-describedby="card-description-s1"/);
 		expect(plain).not.toMatch(/aria-(labelledby|describedby)/);
-		const roots = notes.filter((n) => n.optimization === 'fuse');
+		// The fixture's `<Button>` is a unit of its own; these are the card roots.
+		const roots = notes.filter((n) => n.optimization === 'fuse' && n.tag !== 'Button');
 		expect(roots.map((n) => n.applied)).toEqual([false, true, true]);
 		expect(roots[0]!.reason).toContain('BindDirective');
 	}, 60_000);
@@ -528,11 +567,8 @@ describe('fuse, end to end through Vite', () => {
 			expect(comments(fused)).toBeLessThan(comments(plain));
 			if (!fixture.includes('fuse-accordion')) return;
 			// Inside out, so the last item is decided first: `bind:this` refused, the retagged one fused.
-			expect(notes.filter((n) => n.optimization === 'fuse').map((n) => n.applied)).toEqual([
-				false,
-				true,
-				true
-			]);
+			const items = notes.filter((n) => n.optimization === 'fuse' && n.tag !== 'Button');
+			expect(items.map((n) => n.applied)).toEqual([false, true, true]);
 			expect(fused).toMatch(/<li [^>]*id="accordion-item-root/);
 		},
 		60_000
@@ -602,7 +638,8 @@ describe('fuse, end to end through Vite', () => {
 			expect(normalise(fused)).toBe(normalise(plain));
 			expect(comments(fused)).toBeLessThan(comments(plain));
 			if (!fixture.includes('fuse-input')) return;
-			const roots = notes.filter((n) => n.optimization === 'fuse');
+			// The fixture's own call sites: the color field's `<Swatch {...rest}>` refuses on its own.
+			const roots = notes.filter((n) => n.optimization === 'fuse' && n.file.endsWith(fixture));
 			expect(roots.filter((n) => !n.applied).map((n) => n.reason)).toEqual([
 				expect.stringContaining('BindDirective')
 			]);
@@ -631,17 +668,47 @@ describe('fuse.json manifests', () => {
 		['datagrid', 'components/datagrid', 'recipes.svelte.ts'],
 		['accordion-item', 'components/accordion/item', 'recipes.svelte.ts'],
 		['tree', 'components/tree', 'recipes.svelte.ts'],
-		['input', 'components/input', 'recipes.svelte.ts']
+		['input', 'components/input', 'recipes.svelte.ts'],
+		['button', 'components/button', 'recipes.ts'],
+		['alert', 'components/alert', 'recipes.svelte.ts'],
+		['badge', 'components/badge', 'recipes.ts'],
+		['kbd', 'components/kbd', 'recipes.ts'],
+		['label', 'components/label', 'recipes.ts'],
+		['divider', 'components/divider', 'recipes.ts'],
+		['link', 'components/link', 'recipes.ts'],
+		['swatch', 'components/swatch', 'recipes.svelte.ts'],
+		['container', 'components/container', 'recipes.svelte.ts'],
+		['list', 'components/list', 'recipes.ts'],
+		['collapsible', 'components/collapsible', 'recipes.svelte.ts'],
+		['step', 'components/stepper/step', 'recipes.ts'],
+		['field', 'components/form/field', 'recipes.svelte.ts'],
+		['calendar', 'components/calendar', 'recipes.svelte.ts'],
+		['tab', 'components/tabs/tab', 'recipes.svelte.ts'],
+		['toast', 'components/toast', 'recipes.svelte.ts'],
+		['popover', 'components/popover', 'recipes.svelte.ts'],
+		['dropdown-menu', 'components/dropdown-menu', 'recipes.svelte.ts'],
+		['select', 'components/select', 'recipes.svelte.ts'],
+		['combobox', 'components/combobox', 'recipes.svelte.ts']
 	])('%s: every part calls its recipe and renders its tag or leaf', (_, family, recipesFile) => {
 		const base = join(lib, family);
 		const manifest = JSON.parse(readFileSync(join(base, 'fuse.json'), 'utf8'));
 		const recipes = readFileSync(join(base, recipesFile), 'utf8');
-		type Spec = { recipe: string; tag: string; dispatch?: boolean; fallback?: string };
+		type Spec = {
+			recipe: string;
+			tag: string;
+			dispatch?: boolean;
+			element?: false;
+			fallback?: string;
+		};
 		for (const [part, spec] of Object.entries<Spec>(manifest.parts)) {
 			const source = readFileSync(join(base, part), 'utf8');
 			expect(source, part).toContain(`${spec.recipe}`);
 			expect(source, part).toMatch(
-				spec.dispatch ? /\{@render leaf\(el, / : new RegExp(`<${spec.tag} \\{\\.\\.\\.el\\.attrs`)
+				spec.element === false
+					? /\{@render children\?\.\(/
+					: spec.dispatch
+						? /\{@render (leaf|\(\w+\(\) \? leaf : undefined\)\?\.)\(el\b/
+						: new RegExp(`<${spec.tag} \\{\\.\\.\\.el\\.attrs`)
 			);
 			if (spec.fallback) {
 				const [file, name] = spec.fallback.split('#');
@@ -654,5 +721,726 @@ describe('fuse.json manifests', () => {
 		}
 		for (const inert of manifest.inert ?? [])
 			expect(existsSync(join(base, inert)), inert).toBe(true);
+	});
+});
+
+describe('fuse: static single-root families', () => {
+	const only = (out: { modules: Map<string, string> }) => [...out.modules.values()];
+	const compiles = (module: string) => {
+		for (const generate of ['server', 'client'] as const) {
+			const out = compile(module, { generate, filename: 'Fused.svelte' });
+			expect(out.warnings).toEqual([]);
+			if (generate === 'server') expect(out.js.code).not.toContain('props_id');
+		}
+	};
+
+	it.each([
+		[
+			'Badge',
+			'badge',
+			'<Badge class={n}>New {n}</Badge>',
+			'<span {...n0.el.attrs}>New {e0}</span>'
+		],
+		['Kbd', 'kbd', '<Kbd>K</Kbd>', '<kbd {...n0.el.attrs}>K</kbd>']
+	])('fuses a lone literal %s with no `$props.id()`', async (name, family, body, template) => {
+		const out = await run(
+			component(`import { ${name} } from '$ixirjs/ui/components/${family}';`, body),
+			FUSE
+		);
+		const [module] = only(out);
+		expect(module).toContain("const id = '';");
+		expect(module).toContain(template);
+		compiles(module!);
+	});
+
+	it.each([
+		[
+			'Label',
+			'label',
+			'<Label for="x" class={n}>Name</Label>',
+			'labelRoot(id, { for: () => "x", as: u, base: u }'
+		],
+		[
+			'Divider',
+			'divider',
+			'<Divider vertical />',
+			'dividerRoot(id, { as: u, base: u, vertical: () => true, transparent: u }'
+		]
+	])('fuses a lone dispatching %s through its leaf', async (name, family, body, call) => {
+		const out = await run(
+			component(`import { ${name} } from '$ixirjs/ui/components/${family}';`, body),
+			FUSE
+		);
+		const [module] = only(out);
+		expect(module).toContain(call);
+		expect(module).toMatch(/\{@render n0e\$leaf\(n0e, (c0|undefined), n0e\$args\)\}/);
+		compiles(module!);
+	});
+
+	it('does not fuse Shortcut, which renders its own keys without children', async () => {
+		const out = await run(
+			component(
+				`import { Shortcut } from '$ixirjs/ui/components/kbd';`,
+				"<Shortcut keys={['K']} />"
+			),
+			FUSE
+		);
+		expect(out.modules.size).toBe(0);
+	});
+});
+
+describe('fuse: Alert, a root gated on open', () => {
+	const importAlert = `import { Alert } from '$ixirjs/ui/components/alert';`;
+
+	it('fuses the root alone behind its open gate; every other part stays a call-site component', async () => {
+		const body = `<Alert.Root open={o}><Alert.Title>T {n}</Alert.Title><Alert.CloseButton /></Alert.Root>`;
+		const out = await run(component(importAlert, body), FUSE);
+		const [module] = [...out.modules.values()];
+		expect(module).toContain(
+			'const { el: n0e, leaf: n0e$leaf, args: n0e$args, open: n0e$open } = n0;'
+		);
+		expect(module).toMatch(/\{@render \(n0e\$open\(\) \? g\d : undefined\)\?\.\(\)\}/);
+		// The parts render from the call site, under the root's shared context.
+		expect(out.code).toContain('<Alert$Title>T {n}</Alert$Title>');
+		expect(module).toContain(', OPAQUE);');
+		expect(module).toMatch(/import ".*alert\.css";/);
+		for (const generate of ['server', 'client'] as const) {
+			expect(compile(module!, { generate, filename: 'Fused.svelte' }).warnings).toEqual([]);
+		}
+	});
+
+	it('refuses `bind:open`, which the shipped root owns', async () => {
+		const out = await run(component(importAlert, '<Alert.Root bind:open={o}>x</Alert.Root>'), FUSE);
+		expect(out.modules.size).toBe(0);
+		expect(out.notes).toContainEqual(
+			expect.objectContaining({ reason: expect.stringContaining('BindDirective') })
+		);
+	});
+});
+
+describe('fuse, end to end: static single-root families', () => {
+	const fixture = 'test/vite-plugin/fuse-static.test.svelte';
+	const renderWith = async (options: IxirOptions, props: Record<string, unknown>) => {
+		const vite = await createServer({
+			configFile: false,
+			root,
+			logLevel: 'silent',
+			appType: 'custom',
+			server: { middlewareMode: true, hmr: false, watch: null },
+			optimizeDeps: { noDiscovery: true },
+			resolve: {
+				alias: [
+					{ find: /^\$ixirjs\/ui\//, replacement: lib + '/' },
+					{ find: /^\$app\/environment$/, replacement: join(lib, 'test/perf/app-environment.ts') }
+				]
+			},
+			plugins: [ixir(options), svelte({ preprocess: [vitePreprocess()] })]
+		});
+		try {
+			const { render } = await vite.ssrLoadModule('svelte/server');
+			const { default: Fixture } = await vite.ssrLoadModule(join(lib, fixture));
+			return render(Fixture, { props }).body as string;
+		} finally {
+			await vite.close();
+		}
+	};
+	const normalise = (html: string) => html.replace(/<!--[^]*?-->/g, '');
+
+	it.each([
+		['open', {}],
+		['closed', { open: false }]
+	])(
+		'renders Alert, Badge, Kbd, Label and Divider fused exactly like unfused: %s',
+		async (_, props) => {
+			const notes: IxirNote[] = [];
+			const plain = await renderWith({ staticParts: false }, props);
+			const fused = await renderWith({ fuse: true, debug: (n) => notes.push(n) }, props);
+			const applied = notes.filter(
+				(n) => n.optimization === 'fuse' && n.applied && n.file.endsWith(fixture)
+			);
+			expect(applied.map((n) => n.tag).sort()).toEqual(
+				['Alert.Root', 'Badge', 'Divider', 'Divider', 'Kbd', 'Label'].sort()
+			);
+			expect(normalise(fused)).toBe(normalise(plain));
+			expect(fused.includes('Saved 1')).toBe(!('open' in props));
+		},
+		60_000
+	);
+});
+
+describe('fuse: Link, Swatch and Container, lone leaves', () => {
+	const only = (out: { modules: Map<string, string> }) => [...out.modules.values()];
+	const compiles = (module: string) => {
+		for (const generate of ['server', 'client'] as const) {
+			expect(compile(module, { generate, filename: 'Fused.svelte' }).warnings).toEqual([]);
+		}
+	};
+
+	it('fuses a Link through its leaf, with no `$props.id()`', async () => {
+		const out = await run(
+			component(
+				`import { Link } from '$ixirjs/ui/components/link';`,
+				'<Link href="/a">Go {n}</Link>'
+			),
+			FUSE
+		);
+		const [module] = only(out);
+		expect(module).toContain("const id = '';");
+		expect(module).toContain('linkRoot(id, { as: u, base: u }, r0, SEALED)');
+		expect(module).toContain('{@render n0e$leaf(n0e, c0, n0e$args)}');
+		compiles(module!);
+	});
+
+	it("fuses a Swatch onto the shipped part's exported body, read through `args`", async () => {
+		const out = await run(
+			component(`import { Swatch } from '$ixirjs/ui/components/swatch';`, '<Swatch color={n} />'),
+			FUSE
+		);
+		const [module] = only(out);
+		expect(module).toMatch(/import \{ swatchBody as f0 \} from ".*\/swatch\/swatch\.svelte";/);
+		expect(module).toContain('swatchRoot(id, { color: () => e0, labels: u }, none, SEALED)');
+		expect(module).toContain('{@render n0e$leaf(n0e, f0, n0e$args)}');
+		compiles(module!);
+	});
+
+	it('fuses a Container with plain children into a literal div, and refuses a bound one', async () => {
+		const importContainer = `import { Container } from '$ixirjs/ui/components/container';`;
+		const out = await run(
+			component(importContainer, '<Container name="side">x {n}</Container>'),
+			FUSE
+		);
+		const [module] = only(out);
+		expect(module).toContain('<div {...n0.el.attrs}>x {e0}</div>');
+		compiles(module!);
+		const bound = await run(
+			component(importContainer, '<Container bind:clientWidth={n}>x</Container>'),
+			FUSE
+		);
+		expect(bound.modules.size).toBe(0);
+		expect(bound.notes).toContainEqual(
+			expect.objectContaining({ reason: expect.stringContaining('BindDirective') })
+		);
+	});
+
+	it.each([[{}], [{ color: '' }]])(
+		'renders fused leaves exactly like unfused ones: %o',
+		async (props) => {
+			const aliases = [
+				{ find: /^\$ixirjs\/ui\//, replacement: lib + '/' },
+				{ find: /^\$app\/environment$/, replacement: join(lib, 'test/perf/app-environment.ts') }
+			];
+			const renderWith = async (options: IxirOptions, notes: IxirNote[] = []) => {
+				const vite = await createServer({
+					configFile: false,
+					root,
+					logLevel: 'silent',
+					appType: 'custom',
+					server: { middlewareMode: true, hmr: false, watch: null },
+					optimizeDeps: { noDiscovery: true },
+					resolve: { alias: aliases },
+					plugins: [
+						ixir({ ...options, debug: (n) => notes.push(n) }),
+						svelte({ preprocess: [vitePreprocess()] })
+					]
+				});
+				try {
+					const { render } = await vite.ssrLoadModule('svelte/server');
+					const { default: Fixture } = await vite.ssrLoadModule(
+						join(lib, 'test/vite-plugin/fuse-leaves.test.svelte')
+					);
+					return render(Fixture, { props }).body as string;
+				} finally {
+					await vite.close();
+				}
+			};
+			const notes: IxirNote[] = [];
+			const plain = await renderWith({ staticParts: false });
+			const fused = await renderWith({ fuse: true }, notes);
+			const strip = (html: string) => html.replace(/<!--[^]*?-->/g, '');
+			expect(strip(fused)).toBe(strip(plain));
+			expect(fused.match(/<!--/g)?.length ?? 0).toBeLessThan(plain.match(/<!--/g)?.length ?? 0);
+			const fuse = notes.filter((n) => n.optimization === 'fuse');
+			expect(fuse.filter((n) => n.applied)).toHaveLength(6);
+			expect(fuse.filter((n) => !n.applied).map((n) => n.reason)).toEqual([
+				expect.stringContaining('BindDirective')
+			]);
+		},
+		60_000
+	);
+});
+
+describe('fuse: List, a unit of dispatching polymorphic parts', () => {
+	const importList = `import { List } from '$ixirjs/ui/components/list';`;
+	const only = (out: { modules: Map<string, string> }) => [...out.modules.values()];
+
+	it('fuses root, group, title, item and divider, each through its leaf, with no `$props.id()`', async () => {
+		const body = `<List.Root presets={p}><List.Group><List.Title>T</List.Title><List.Item as="div">{n}</List.Item><List.Divider vertical /></List.Group></List.Root>`;
+		const out = await run(component(importList, body), FUSE);
+		const [module] = only(out);
+		expect(out.modules.size).toBe(1);
+		expect(module).toContain("const id = '';");
+		expect(module).not.toContain('$props.id()');
+		// The root shares its presets whatever the unit holds: every part could mount a consumer `base`.
+		expect(module).toContain('const { el: n0e, leaf: n0e$leaf, args: n0e$args } = n0;');
+		expect(module).toContain('listItem(r0, n0.bond)');
+		// The divider has no children: it renders its leaf with none, as the shipped part does.
+		expect(module).toMatch(/\{@render (n\d+)\$leaf\(\1, undefined, \1\$args\)\}/);
+		for (const generate of ['server', 'client'] as const) {
+			const { warnings } = compile(module!, { generate, filename: 'Fused.svelte' });
+			expect(warnings).toEqual([]);
+		}
+	});
+});
+
+describe('fuse: Collapsible, dispatching header and indicator over a lazy body', () => {
+	const importCollapsible = `import { Collapsible } from '$ixirjs/ui/components/collapsible';`;
+	const only = (out: { modules: Map<string, string> }) => [...out.modules.values()];
+
+	it('fuses the unit, the indicator falling back to the shipped arrow, the body gated on live()', async () => {
+		const body = `<Collapsible.Root value={v}><Collapsible.Header>H<Collapsible.Indicator /></Collapsible.Header><Collapsible.Body>B</Collapsible.Body></Collapsible.Root>`;
+		const out = await run(component(importCollapsible, body), FUSE);
+		const [module] = only(out);
+		expect(module).toContain(
+			'collapsibleRoot(id, { open: u, value: () => e0, data: u, disabled: u, presets: u, onopenchange: u, factory: undefined }, none, SEALED)'
+		);
+		expect(module).toContain('{@render n1$leaf(n1, c0, n1$args)}');
+		expect(module).toMatch(
+			/import \{ defaultIndicator as f0 \} from ".*collapsible\/indicator-fallback\.svelte";/
+		);
+		expect(module).toContain('{@render n2$leaf(n2, f0, n2$args)}');
+		expect(module).toContain('const { el: n3, live: n3$live } = collapsibleBody(none, n0.bond);');
+		expect(module).toContain('<div {...n3.attrs}>{@render n3$body()}</div>');
+		for (const generate of ['server', 'client'] as const) {
+			expect(compile(module!, { generate, filename: 'Fused.svelte' }).warnings).toEqual([]);
+			expect(compile(out.code, { generate, filename: 'App.svelte' }).warnings).toEqual([]);
+		}
+	});
+
+	it("keeps a closed body's call-site expressions in a call-site snippet, unread until open", async () => {
+		const body = `<Collapsible.Root><Collapsible.Body>{user.name}</Collapsible.Body></Collapsible.Root>`;
+		const out = await run(component(importCollapsible, body), FUSE);
+		expect(only(out)[0]).toContain('ixirSnippet0');
+		expect(out.code).toContain('{#snippet ixirSnippet0()}{user.name}{/snippet}');
+	});
+
+	it.each([
+		['`bind:open`, which the shipped root owns', '<Collapsible.Root bind:open>', 'BindDirective'],
+		['an eager body, which only the shipped part reads', '<Collapsible.Root>', 'sets `eager`']
+	])('refuses %s', async (_, open, reason) => {
+		const eager = reason.includes('eager') ? ' eager' : '';
+		const body = `${open}<Collapsible.Body${eager}>b</Collapsible.Body></Collapsible.Root>`;
+		const out = await run(component(importCollapsible, body), FUSE);
+		expect(out.modules.size).toBe(0);
+		expect(out.notes).toContainEqual(
+			expect.objectContaining({ reason: expect.stringContaining(reason) })
+		);
+	});
+});
+
+describe('fuse: Step, a renderless root over dispatching parts', () => {
+	const importStep = `import { Step } from '$ixirjs/ui/components/stepper';`;
+	const only = (out: { modules: Map<string, string> }) => [...out.modules.values()];
+
+	it('fuses the step, its root rendering the children through the passthrough leaf', async () => {
+		const body = `<Step.Root index={i}><Step.Header><Step.Indicator /><Step.Title>T {i}</Step.Title><Step.Description>D</Step.Description><Step.Separator /></Step.Header><Step.Body>B</Step.Body></Step.Root>`;
+		const out = await run(component(importStep, body), FUSE);
+		const [module] = only(out);
+		expect(module).toContain(
+			'stepRoot(id, { index: () => e0, disabled: u, completed: u, optional: u, factory: undefined }, none, OPAQUE)'
+		);
+		expect(module).toContain('{@render n0e$leaf(n0e, c0, n0e$args)}');
+		expect(module).toMatch(
+			/import \{ defaultIndicator as f0 \} from ".*stepper\/step\/snippets\.svelte";/
+		);
+		expect(module).toContain('{@render n3$leaf(n3, f0, n3$args)}');
+		// Step.Body is no part: it renders nothing, so it stays a call-site snippet.
+		expect(out.code).toContain('{#snippet ixirSnippet0()}<Step$Body>B</Step$Body>{/snippet}');
+		for (const generate of ['server', 'client'] as const) {
+			expect(compile(module!, { generate, filename: 'Fused.svelte' }).warnings).toEqual([]);
+			expect(compile(out.code, { generate, filename: 'App.svelte' }).warnings).toEqual([]);
+		}
+	});
+});
+
+describe('fuse: Field', () => {
+	const aliases = [
+		{ find: /^\$ixirjs\/ui\//, replacement: lib + '/' },
+		{ find: /^\$app\/environment$/, replacement: join(lib, 'test/perf/app-environment.ts') }
+	];
+	const renderWith = async (options: IxirOptions, fixture: string) => {
+		const vite = await createServer({
+			configFile: false,
+			root,
+			logLevel: 'silent',
+			appType: 'custom',
+			server: { middlewareMode: true, hmr: false, watch: null },
+			optimizeDeps: { noDiscovery: true },
+			resolve: { alias: aliases },
+			plugins: [ixir(options), svelte({ preprocess: [vitePreprocess()] })]
+		});
+		try {
+			const { render } = await vite.ssrLoadModule('svelte/server');
+			const { default: Fixture } = await vite.ssrLoadModule(join(lib, fixture));
+			return render(Fixture, {}).body as string;
+		} finally {
+			await vite.close();
+		}
+	};
+	const comments = (html: string) => html.match(/<!--/g)?.length ?? 0;
+	// Every Field part dispatches, and a dispatching part resolves its element when its recipe binds
+	// the leaf: fused or not, the root's `aria-labelledby` and the label's `for` arrive on hydration.
+	// So only hydration comments may differ, whitespace included.
+	const normalise = (html: string) => html.replace(/<!--[^]*?-->/g, '');
+
+	it('fuses a representative field and its generated module compiles cleanly', async () => {
+		const src = component(
+			`import { Field } from '$ixirjs/ui/components/form';\n\timport { Input as I } from '$ixirjs/ui/components/input';`,
+			`<Field.Root name="a" required><Field.Label>A {n}</Field.Label><Field.Control base={I.TextControl} bind:value={n} /><Field.HelperText>h</Field.HelperText><Field.Error /></Field.Root>`
+		);
+		const out = await run(src, FUSE);
+		const [module] = [...out.modules.values()];
+		expect(out.notes.find((n) => n.tag === 'Field.Root')?.applied).toBe(true);
+		expect(module).toContain('fieldRoot(id, {');
+		expect(module).toMatch(/fieldControl\(.*, n0\.bond, \{ value: \[e\d+, e\d+\] \}\)/);
+		expect(module).toMatch(/import \{ defaultMessage as f0 \} from .*error-fallback\.svelte/);
+		expect(module).toMatch(/\{@render \(n\d+\$open\(\) \? g\d+ : undefined\)\?\.\(\)\}/);
+		for (const generate of ['server', 'client'] as const) {
+			const { warnings } = compile(module!, { generate, filename: 'Fused.svelte' });
+			expect(warnings).toEqual([]);
+		}
+	});
+
+	it('renders fused fields exactly like unfused ones', async () => {
+		const fixture = 'test/vite-plugin/fuse-field.test.svelte';
+		const notes: IxirNote[] = [];
+		const plain = await renderWith({ staticParts: false }, fixture);
+		const fused = await renderWith({ fuse: true, debug: (n) => notes.push(n) }, fixture);
+		expect(normalise(fused)).toBe(normalise(plain));
+		expect(comments(fused)).toBeLessThan(comments(plain));
+		expect(fused).toMatch(/Bad email/);
+		expect(fused).toMatch(/Phone is wrong/);
+		const roots = notes.filter((n) => n.optimization === 'fuse' && n.tag === 'Field.Root');
+		expect(roots.map((n) => n.applied)).toEqual([false, true, true, true, true, true]);
+		expect(roots[0]!.reason).toContain('BindDirective');
+	}, 60_000);
+});
+
+describe('fuse: Calendar, one day is the unit', () => {
+	const importCalendar = `import { Calendar } from '$ixirjs/ui/components/calendar';`;
+	const only = (out: { modules: Map<string, string> }) => [...out.modules.values()];
+
+	it.each([
+		[
+			'the default cell, its fallback',
+			'<Calendar.Day day={d} />',
+			'{@render n0e$leaf(n0e, f0, n0e$args)}'
+		],
+		[
+			'a retagged day with its own children and handler',
+			'<Calendar.Day day={d} as="div" onclick={go}>x {n}</Calendar.Day>',
+			'{@render n0e$leaf(n0e, c0, n0e$args)}'
+		]
+	])('fuses %s, compiling on both sides without warnings', async (_, body, render) => {
+		const out = await run(component(importCalendar, body), FUSE);
+		const [module] = only(out);
+		expect(module).toBeDefined();
+		// No `$props.id()`: a day derives its id from the calendar's.
+		expect(module).toContain("const id = '';");
+		expect(module).toMatch(/calendarDay\(id, \{ day: \(\) => e0, as: /);
+		expect(module).toContain(render);
+		if (render.includes('f0')) {
+			expect(module).toMatch(/import \{ defaultDay as f0 \} from ".*calendar-day\.svelte";/);
+		}
+		for (const generate of ['server', 'client'] as const) {
+			expect(compile(module!, { generate, filename: 'Fused.svelte' }).warnings).toEqual([]);
+			compile(out.code, { generate, filename: 'App.svelte' });
+		}
+	});
+
+	it.each([['single'], ['range']])(
+		'renders fused days exactly like unfused ones: %s',
+		async (type) => {
+			const vite = (options: IxirOptions) =>
+				createServer({
+					configFile: false,
+					root,
+					logLevel: 'silent',
+					appType: 'custom',
+					server: { middlewareMode: true, hmr: false, watch: null },
+					optimizeDeps: { noDiscovery: true },
+					resolve: {
+						alias: [
+							{ find: /^\$ixirjs\/ui\//, replacement: lib + '/' },
+							{
+								find: /^\$app\/environment$/,
+								replacement: join(lib, 'test/perf/app-environment.ts')
+							}
+						]
+					},
+					plugins: [ixir(options), svelte({ preprocess: [vitePreprocess()] })]
+				});
+			const renderWith = async (options: IxirOptions) => {
+				const server = await vite(options);
+				try {
+					const { render } = await server.ssrLoadModule('svelte/server');
+					const fixture = join(lib, 'test/vite-plugin/fuse-calendar.test.svelte');
+					const { default: Fixture } = await server.ssrLoadModule(fixture);
+					return render(Fixture, { props: { type } }).body as string;
+				} finally {
+					await server.close();
+				}
+			};
+			const notes: IxirNote[] = [];
+			const plain = await renderWith({ staticParts: false });
+			const fused = await renderWith({ fuse: true, debug: (n) => notes.push(n) });
+			const days = notes.filter((n) => n.optimization === 'fuse' && n.tag.endsWith('Day'));
+			// Both consumer days and the body's own default day.
+			expect(days.filter((n) => n.applied).length).toBeGreaterThanOrEqual(3);
+			const strip = (html: string) => html.replace(/<!--[^]*?-->/g, '');
+			expect(strip(fused)).toBe(strip(plain));
+			const count = (html: string) => html.match(/<!--/g)?.length ?? 0;
+			expect(count(fused)).toBeLessThan(count(plain));
+		},
+		60_000
+	);
+});
+
+describe('fuse: Tab, a unit whose root owns no element', () => {
+	const importTabs = `import { Tab, Tabs } from '$ixirjs/ui/components/tabs';`;
+	const only = (out: { modules: Map<string, string> }) => [...out.modules.values()];
+
+	it('fuses each tab, its root dispatching through the children-only leaf, and keeps Tab.Body a call-site snippet', async () => {
+		const body = `<Tabs.Root value="a"><Tabs.Header>{#each items as t (t)}<Tab.Root value={t}><Tab.Header>{t}</Tab.Header><Tab.Description>d</Tab.Description><Tab.Body>panel {t}</Tab.Body></Tab.Root>{/each}</Tabs.Header><Tabs.Body><Tabs.Content /></Tabs.Body></Tabs.Root>`;
+		const out = await run(component(importTabs, body), FUSE);
+		// The tab is the unit; the Tabs root, its header, body and content stay what they were.
+		expect(out.modules.size).toBe(1);
+		expect(out.code).toContain('{#snippet ixirSnippet0()}<Tab$Body>panel {t}</Tab$Body>{/snippet}');
+		const [module] = only(out);
+		expect(module).toContain(
+			'tabRoot(id, { value: () => e0, disabled: u, data: u, presets: u, factory: undefined }, none, OPAQUE)'
+		);
+		expect(module).toContain('{@render n0e$leaf(n0e, c0, n0e$args)}');
+		expect(module).toContain('= tabHeader(none, n0.bond);');
+		expect(module).toContain('= tabDescription(none, n0.bond);');
+		for (const generate of ['server', 'client'] as const) {
+			const result = compile(module!, { generate, filename: 'Fused.svelte' });
+			expect(result.warnings).toEqual([]);
+			compile(out.code, { generate, filename: 'App.svelte' });
+		}
+	});
+
+	it('refuses a tab whose children read the snippet argument', async () => {
+		const body = `<Tab.Root value="a">{#snippet children({ tab })}<Tab.Header>{tab.value}</Tab.Header>{/snippet}</Tab.Root>`;
+		const out = await run(component(importTabs, body), FUSE);
+		expect(out.modules.size).toBe(0);
+	});
+});
+
+describe('fuse: Toast, a dispatching unit whose root overrides an unbound `open`', () => {
+	const importToast = `import { Toast } from '$ixirjs/ui/components/toast';`;
+	const only = (out: { modules: Map<string, string> }) => [...out.modules.values()];
+
+	it('fuses root, title, description and close, the close through its default icon', async () => {
+		const body = `<Toast.Root open politeness="off" {onopenchange}><Toast.Title as="h4">T {n}</Toast.Title><Toast.Description>D</Toast.Description><Toast.Close onclick={press} /></Toast.Root>`;
+		const out = await run(component(importToast, body), FUSE);
+		const [module] = only(out);
+		// No `write`: the recipe keeps the override itself.
+		expect(module).toMatch(/toastRoot\(id, \{ open: \(\) => true, .*factory: undefined \}/);
+		expect(module).not.toContain('write');
+		expect(module).toContain('{@render n0e$leaf(n0e, c0, n0e$args)}');
+		expect(module).toContain('const r0 = () => ({ "as": "h4" });');
+		expect(module).toContain('toastTitle(r0, n0.bond)');
+		expect(module).toContain('toastDescription(none, n0.bond)');
+		// The consumer's handler reaches the recipe in `rest`; the recipe calls it and keeps it from the Kernel.
+		expect(module).toMatch(/toastClose\(\(\) => \(\{ "onclick": e\d+ \}\), n0\.bond\)/);
+		expect(module).toMatch(/import \{ defaultClose as f0 \} from ".*close-fallback\.svelte";/);
+		expect(module).toMatch(/\{@render n\d+\$leaf\(n\d+, f0, n\d+\$args\)\}/);
+		expect(out.code).not.toContain('Toast$Close');
+		for (const generate of ['server', 'client'] as const) {
+			const compiled = compile(module!, { generate, filename: 'Fused.svelte' });
+			expect(compiled.warnings).toEqual([]);
+			compile(out.code, { generate, filename: 'App.svelte' });
+		}
+	});
+
+	it('refuses `bind:open`', async () => {
+		const body = `<Toast.Root bind:open={o}><Toast.Title>T</Toast.Title></Toast.Root>`;
+		const out = await run(component(importToast, body), FUSE);
+		expect(out.modules.size).toBe(0);
+		expect(out.notes).toContainEqual(
+			expect.objectContaining({ reason: expect.stringContaining('BindDirective') })
+		);
+	});
+
+	it('renders fused toasts like unfused ones through Vite', async () => {
+		const server = (options: IxirOptions) =>
+			createServer({
+				configFile: false,
+				root,
+				logLevel: 'silent',
+				appType: 'custom',
+				server: { middlewareMode: true, hmr: false, watch: null },
+				optimizeDeps: { noDiscovery: true },
+				resolve: {
+					alias: [
+						{ find: /^\$ixirjs\/ui\//, replacement: lib + '/' },
+						{ find: /^\$app\/environment$/, replacement: join(lib, 'test/perf/app-environment.ts') }
+					]
+				},
+				plugins: [ixir(options), svelte({ preprocess: [vitePreprocess()] })]
+			});
+		const renderWith = async (options: IxirOptions) => {
+			const vite = await server(options);
+			try {
+				const { render } = await vite.ssrLoadModule('svelte/server');
+				const { default: Fixture } = await vite.ssrLoadModule(
+					join(lib, 'test/vite-plugin/fuse-toast.test.svelte')
+				);
+				return render(Fixture).body as string;
+			} finally {
+				await vite.close();
+			}
+		};
+		const notes: IxirNote[] = [];
+		const plain = await renderWith({ staticParts: false });
+		const fused = await renderWith({ fuse: true, debug: (n) => notes.push(n) });
+		// As for Card: a fused root knows its title and description on the server.
+		const normalise = (html: string) =>
+			html.replace(/<!--[^]*?-->/g, '').replace(/ aria-(labelledby|describedby)="[^"]*"/g, '');
+		expect(normalise(fused)).toBe(normalise(plain));
+		const comments = (html: string) => html.match(/<!--/g)?.length ?? 0;
+		expect(comments(fused)).toBeLessThan(comments(plain));
+		// Inside out: the bound toast is refused, every other root fused.
+		const roots = notes.filter((n) => n.optimization === 'fuse');
+		expect(roots.map((n) => n.applied)).toEqual([false, true, true, true]);
+		expect(roots[0]!.reason).toContain('BindDirective');
+	}, 60_000);
+});
+
+describe('fuse: popup families — Popover and DropdownMenu roots with their triggers, menu and option items', () => {
+	const only = (out: { modules: Map<string, string> }) => [...out.modules.values()];
+	const compiles = (module: string) => {
+		for (const generate of ['server', 'client'] as const) {
+			expect(compile(module, { generate, filename: 'Fused.svelte' }).warnings).toEqual([]);
+		}
+	};
+	const importPopover = `import { Popover } from '$ixirjs/ui/components/popover';`;
+	const importMenu = `import { DropdownMenu } from '$ixirjs/ui/components/dropdown-menu';`;
+
+	it('fuses an element-less Popover root with its trigger; the portalled content stays a call-site snippet', async () => {
+		const body = `<Popover.Root open><Popover.Trigger>Open {n}</Popover.Trigger><Popover.Content class={n}>c</Popover.Content></Popover.Root>`;
+		const out = await run(component(importPopover, body), FUSE);
+		expect(out.code).toContain(
+			'{#snippet ixirSnippet0()}<Popover$Content class={n}>c</Popover$Content>{/snippet}'
+		);
+		const [module] = only(out);
+		expect(module).toContain('const n0 = popoverRoot(id, { open: () => true, disabled: u,');
+		expect(module).toContain(
+			'const { el: n1, leaf: n1$leaf, args: n1$args } = popoverTrigger(none, n0.bond);'
+		);
+		// No element of the root's own: the trigger's leaf and the content snippet render in place.
+		expect(module).toMatch(
+			/<\/script>\n\n\{@render n1\$leaf\(n1, c0, n1\$args\)\}\{@render s0\(\)\}\n/
+		);
+		compiles(module!);
+	});
+
+	it('fuses each menu item as its own unit, handed to a fused root as a call-site snippet', async () => {
+		const body = `<DropdownMenu.Root open><DropdownMenu.Trigger>Options</DropdownMenu.Trigger>{#each { length: n } as _, i (i)}<DropdownMenu.Item class={n}>Item {i}</DropdownMenu.Item>{/each}</DropdownMenu.Root>`;
+		const out = await run(component(importMenu, body), FUSE);
+		expect(out.modules.size).toBe(2);
+		expect(out.code).toContain(
+			'{#each { length: n } as _, i (i)}<IxirFused$0 e0={n} e1={i} />{/each}'
+		);
+		const [item, root] = only(out);
+		expect(item).toContain(
+			'dropdownMenuItem(id, { id: u, disabled: u, as: u }, () => ({ "class": e0 }), SEALED)'
+		);
+		expect(item).toContain('{@render n0e$leaf(n0e, c0, n0e$args)}');
+		expect(root).toContain('dropdownMenuRoot(id, { open: () => true,');
+		expect(root).toContain('dropdownMenuTrigger(none, n0.bond)');
+		compiles(item!);
+		compiles(root!);
+	});
+
+	it.each([
+		['Select.Item', `import { Select } from '$ixirjs/ui/components/select';`, 'selectItem'],
+		['Combobox.Item', `import { Combobox } from '$ixirjs/ui/components/combobox';`, 'comboboxItem'],
+		[
+			'ContextMenu.Item',
+			`import { ContextMenu } from '$ixirjs/ui/components/context-menu';`,
+			'dropdownMenuItem'
+		]
+	])('fuses a lone %s', async (tag, line, recipe) => {
+		const out = await run(component(line, `<${tag} value="a" id={n}>A {n}</${tag}>`), FUSE);
+		const [module] = only(out);
+		expect(module).toContain(`const n0 = ${recipe}(id, { id: () => e0,`);
+		compiles(module!);
+	});
+
+	it('refuses `bind:open` on a root, which the shipped root owns', async () => {
+		const out = await run(
+			component(importMenu, '<DropdownMenu.Root bind:open={n}>x</DropdownMenu.Root>'),
+			FUSE
+		);
+		expect(out.modules.size).toBe(0);
+		expect(out.notes).toContainEqual(
+			expect.objectContaining({ applied: false, reason: expect.stringContaining('BindDirective') })
+		);
+	});
+
+	describe('end to end through Vite', () => {
+		const aliases = [
+			{ find: /^\$ixirjs\/ui\//, replacement: lib + '/' },
+			{ find: /^\$app\/environment$/, replacement: join(lib, 'test/perf/app-environment.ts') }
+		];
+		const renderWith = async (
+			options: IxirOptions,
+			fixture: string,
+			props: Record<string, unknown>
+		) => {
+			const vite = await createServer({
+				configFile: false,
+				root,
+				logLevel: 'silent',
+				appType: 'custom',
+				server: { middlewareMode: true, hmr: false, watch: null },
+				optimizeDeps: { noDiscovery: true },
+				resolve: { alias: aliases },
+				plugins: [ixir(options), svelte({ preprocess: [vitePreprocess()] })]
+			});
+			try {
+				const { render } = await vite.ssrLoadModule('svelte/server');
+				const { default: Fixture } = await vite.ssrLoadModule(join(lib, fixture));
+				return render(Fixture, { props }).body as string;
+			} finally {
+				await vite.close();
+			}
+		};
+		const normalise = (html: string) => html.replace(/<!--[^]*?-->/g, '');
+		const comments = (html: string) => html.match(/<!--/g)?.length ?? 0;
+		const probe = 'test/contracts/menu-ssr-probe.test.svelte';
+
+		it.each([
+			['select', probe, { menu: 'select' }],
+			['combobox', probe, { menu: 'combobox' }],
+			['dropdown-menu', probe, { menu: 'dropdown-menu' }],
+			['context-menu', probe, { menu: 'context-menu' }],
+			['select-edge', probe, { menu: 'select-edge' }],
+			['dropdown-menu-edge', probe, { menu: 'dropdown-menu-edge' }],
+			['the menu bench arm', 'test/perf/vs-shadcn/ixir-menu.test.svelte', { n: 3 }],
+			['the popover bench arm', 'test/perf/vs-shadcn/ixir-popover.test.svelte', { n: 3 }]
+		])(
+			'renders like the unfused one, with fewer anchors: %s',
+			async (_, fixture, props) => {
+				const notes: IxirNote[] = [];
+				const plain = await renderWith({ staticParts: false }, fixture, props);
+				const fused = await renderWith({ fuse: true, debug: (n) => notes.push(n) }, fixture, props);
+				expect(notes.some((n) => n.optimization === 'fuse' && n.applied)).toBe(true);
+				expect(normalise(fused)).toBe(normalise(plain));
+				expect(comments(fused)).toBeLessThan(comments(plain));
+			},
+			60_000
+		);
 	});
 });

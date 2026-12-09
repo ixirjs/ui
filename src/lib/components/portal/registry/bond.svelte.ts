@@ -63,6 +63,7 @@ export class PortalsBond {
 		return new PortalsBond(props);
 	}
 
+	/** @deprecated Use `PortalsContext.get()`. */
 	static get(): PortalsBond | undefined {
 		return PortalsContext.get();
 	}

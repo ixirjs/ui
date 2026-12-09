@@ -53,7 +53,7 @@ describe('Select rendered parts', () => {
 	});
 
 	it('applies root-owned layers through composed Popover and Select parts', () => {
-		const { unmount } = render(LayerProbe, {
+		render(LayerProbe, {
 			presets: {
 				trigger: { class: 'instance-trigger', attrs: { 'data-instance': 'trigger' } },
 				content: { class: 'instance-content', attrs: { 'data-instance': 'content' } },
@@ -79,6 +79,5 @@ describe('Select rendered parts', () => {
 				value
 			).not.toBeNull();
 		}
-		unmount();
 	});
 });

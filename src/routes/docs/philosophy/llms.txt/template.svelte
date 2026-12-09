@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { FrontMatter } from '$docs/md/components';
-	import accordionCode from '../../components/accordion/examples/basic.svelte?raw';
-	import tabsCode from '../../components/tabs/examples/basic.svelte?raw';
-	import gridCode from '../../components/datagrid/examples/basic.svelte?raw';
+	import accordionCode from '$lib/components/accordion/examples/basic.svelte?raw';
+	import tabsCode from '$lib/components/tabs/examples/basic.svelte?raw';
+	import gridCode from '$lib/components/datagrid/examples/basic.svelte?raw';
 	import { list, codeBlock } from '$docs/md/template';
 
 	let { data } = $props();

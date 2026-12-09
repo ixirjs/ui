@@ -17,14 +17,11 @@
 		},
 		argTypes: {
 			disabled: {
-				control: 'boolean',
-				description: 'Disable interaction (backdrop click will not close)'
+				control: 'boolean'
 			},
 			type: {
 				control: 'select',
-				options: ['modal', 'non-modal'],
-				description:
-					"'modal' closes on backdrop click (default); 'non-modal' keeps it open on backdrop click"
+				options: ['modal', 'non-modal']
 			}
 		}
 	});

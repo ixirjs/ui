@@ -1,0 +1,16 @@
+{
+	"$comment": "Read by the ixir() Vite plugin's `fuse` optimization. The unit is one SWATCH: the root alone, dispatching through its recipe's leaf ({ el, leaf, args }); a swatch takes no children, so it always renders the `fallback` body the shipped part renders too, reading the swatch through `args`.",
+	"family": "swatch",
+	"recipes": "./recipes.svelte",
+	"parts": {
+		"swatch.svelte": {
+			"recipe": "swatchRoot",
+			"tag": "span",
+			"root": true,
+			"id": false,
+			"dispatch": true,
+			"input": ["color", "labels"],
+			"fallback": "./swatch.svelte#swatchBody"
+		}
+	}
+}

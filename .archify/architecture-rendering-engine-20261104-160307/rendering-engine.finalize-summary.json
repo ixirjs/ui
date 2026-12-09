@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/abdel/Projects/ixirjs/ui/.archify/architecture-rendering-engine-20261104-160307/candidate.json",
+    "sha256": "608a876ef87bd426d5f6ce9827b481477ae638560338adbdd8edf90a1801a897",
+    "bytes": 3853
+  },
+  "artifact": {
+    "path": "/home/abdel/Projects/ixirjs/ui/.archify/architecture-rendering-engine-20261104-160307/rendering-engine.html",
+    "sha256": "f5a99258b92234ea993d6012508f779d50e6a75e77953abadc0fdf094bbe1e54",
+    "bytes": 831723
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/abdel/Projects/ixirjs/ui/.archify/architecture-rendering-engine-20261104-160307/rendering-engine.finalize.json",
+    "summaryReceipt": "/home/abdel/Projects/ixirjs/ui/.archify/architecture-rendering-engine-20261104-160307/rendering-engine.finalize-summary.json",
+    "browserCheckReceipt": "/home/abdel/Projects/ixirjs/ui/.archify/architecture-rendering-engine-20261104-160307/rendering-engine.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-04T18:30:51.039Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3735,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

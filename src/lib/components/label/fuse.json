@@ -1,0 +1,15 @@
+{
+	"$comment": "Read by the ixir() Vite plugin's `fuse` optimization. The unit is one LABEL: the root alone, dispatching through its recipe's leaf ({ el, leaf, args }) so `as` and `base` still apply. A label derives no ids (`id: false`).",
+	"family": "label",
+	"recipes": "./recipes",
+	"parts": {
+		"label.svelte": {
+			"recipe": "labelRoot",
+			"tag": "label",
+			"root": true,
+			"id": false,
+			"dispatch": true,
+			"input": ["for", "as", "base"]
+		}
+	}
+}

@@ -1,0 +1,19 @@
+{
+	"$comment": "Read by the ixir() Vite plugin's `fuse` optimization. The unit is one LIST: Root, Group, Title, Item and Divider fuse into one component. Every part is polymorphic by contract, so every part dispatches through its recipe's leaf ({ el, leaf, args }) and `as`/`base`/a preset's retag still apply; the root shares its presets unconditionally for the same reason (a consumer `base` may read them). A list derives no ids (`\"id\": false`).",
+	"family": "list",
+	"recipes": "./recipes",
+	"parts": {
+		"list-root.svelte": {
+			"recipe": "listRoot",
+			"tag": "ul",
+			"root": true,
+			"id": false,
+			"dispatch": true,
+			"input": ["presets", "as", "base"]
+		},
+		"list-group.svelte": { "recipe": "listGroup", "tag": "div", "dispatch": true },
+		"list-title.svelte": { "recipe": "listTitle", "tag": "h3", "dispatch": true },
+		"list-item.svelte": { "recipe": "listItem", "tag": "li", "dispatch": true },
+		"list-divider.svelte": { "recipe": "listDivider", "tag": "div", "dispatch": true }
+	}
+}

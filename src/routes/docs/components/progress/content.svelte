@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { presetCodeFor } from '$docs/preset-code';
 	import type { DocContentProps } from '$docs/types';
 	import { DocComponentPage, DocSection, DocExample, DocCode } from '$docs/components';
 	import type { PropsSection } from '$docs/components';
 	import { progressLinearProps, progressCircularProps } from './props';
-	import { metadata } from './shared';
+	import { metadata } from '$lib/components/progress/docs';
 	import type { Frontmatter } from '$docs/md/frontmatter';
 
 	let { contentType = 'html', ex }: DocContentProps = $props();
@@ -64,7 +65,7 @@
 		</DocSection>
 
 		<DocSection title="Preset Configuration" subtitle="Customise appearance using presets">
-			<DocCode code={metadata.presetCode} lang="typescript" />
+			<DocCode code={presetCodeFor('progress') ?? ''} lang="typescript" />
 		</DocSection>
 	{/snippet}
 </DocComponentPage>

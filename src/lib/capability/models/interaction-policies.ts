@@ -49,6 +49,23 @@ export function shouldSkipPolicy(
 	return isDisabled(guard, owner, event);
 }
 
+/**
+ * Enter/Space activation, the same on every tag: on a native `<button>` the prevented keydown
+ * cancels its own click, so `activate` runs once and receives the key event. Ignores key repeats
+ * and an event a consumer already prevented; prevents the default (Space would scroll) before
+ * `activate` runs, so `activate` must not re-check `defaultPrevented`.
+ */
+export function pressKeydown(
+	activate: (event: KeyboardEvent) => void
+): (event: KeyboardEvent) => void {
+	return (event) => {
+		if (event.defaultPrevented || event.repeat) return;
+		if (event.key !== 'Enter' && event.key !== ' ') return;
+		event.preventDefault();
+		activate(event);
+	};
+}
+
 export function dragDetail(
 	start: { pointerId: number; x: number; y: number },
 	event: PointerEvent,

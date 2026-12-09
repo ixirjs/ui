@@ -19,7 +19,7 @@ describe('Accordion keyboard navigation', () => {
 	};
 
 	it('moves focus with the arrow keys, skipping disabled headers', async () => {
-		const { headers, key, unmount } = setup();
+		const { headers, key } = setup();
 		const [one, two] = headers as [HTMLElement, HTMLElement];
 		one.focus();
 
@@ -32,12 +32,10 @@ describe('Accordion keyboard navigation', () => {
 
 		await key('ArrowUp');
 		expect(document.activeElement).toBe(two);
-
-		unmount();
 	});
 
 	it('binds Home and End to the first and last enabled header', async () => {
-		const { headers, key, unmount } = setup();
+		const { headers, key } = setup();
 		const [one, two] = headers as [HTMLElement, HTMLElement];
 		one.focus();
 
@@ -46,23 +44,19 @@ describe('Accordion keyboard navigation', () => {
 
 		await key('Home');
 		expect(document.activeElement).toBe(one);
-
-		unmount();
 	});
 
 	it('does not open a panel while navigating', async () => {
-		const { headers, key, unmount } = setup();
+		const { headers, key } = setup();
 		const [, two] = headers as [HTMLElement, HTMLElement];
 		headers[0]!.focus();
 
 		await key('ArrowDown');
 		expect(two.getAttribute('aria-expanded')).toBe('false');
-
-		unmount();
 	});
 
 	it('keeps one tabbable header while every panel is closed', async () => {
-		const { headers, key, unmount } = setup();
+		const { headers, key } = setup();
 		const [one, two] = headers as [HTMLElement, HTMLElement];
 
 		expect(one.tabIndex).toBe(0);
@@ -72,7 +66,5 @@ describe('Accordion keyboard navigation', () => {
 		await key('ArrowDown');
 		expect(one.tabIndex).toBe(-1);
 		expect(two.tabIndex).toBe(0);
-
-		unmount();
 	});
 });

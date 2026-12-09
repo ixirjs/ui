@@ -10,18 +10,10 @@
 		bond,
 		untrack(() => eager)
 	);
-	// Picked once, at init: an identifier callee is a direct call, so a node open at mount pays no
-	// block for the gate it does not need.
-	const content = live ? deferred : nodes;
+	// One dispatch for both paths, straight from the div: `children` is a prop, so rendering it is a
+	// snippet block either way, and a wrapper snippet between it and the div re-inserted the whole
+	// subtree below on every level's mount, which Blink walks node by node (`tree-depth`). A node
+	// open at mount has no gate (`live` undefined); a closed one renders from its first open on.
 </script>
 
-<div {...el.attrs}>{@render content()}</div>
-
-{#snippet nodes()}
-	{@render children?.({ tree: bond })}
-{/snippet}
-
-{#snippet deferred()}
-	<!-- `live` exists whenever this snippet is picked. -->
-	{@render (live!() ? nodes : undefined)?.()}
-{/snippet}
+<div {...el.attrs}>{@render (!live || live() ? children : undefined)?.({ tree: bond })}</div>

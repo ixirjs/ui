@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { DocContentProps } from '$docs/types';
-	import { DocComponentPage, DocExample, DocSection } from '$docs/components';
+	import { DocComponentPage, DocSection } from '$docs/components';
 	import type { PropsSection } from '$docs/components';
 	import {
 		slideoverRootProps,
@@ -8,7 +8,7 @@
 		slideoverHeaderProps,
 		drawerBodyProps
 	} from './props';
-	import { metadata } from './shared';
+	import { metadata } from '$lib/components/drawer/docs';
 
 	let { contentType = 'html', ex }: DocContentProps = $props();
 
@@ -20,21 +20,7 @@
 	];
 </script>
 
-<DocComponentPage {contentType} {metadata} {apiSections}>
-	{#snippet examples()}
-		<DocExample
-			title="Notifications Drawer"
-			description="Right-side drawer showing a notification list."
-			{...ex('./examples/notifications.svelte')}
-		/>
-
-		<DocExample
-			title="Navigation Drawer"
-			description="Left-side drawer used as a mobile nav menu."
-			{...ex('./examples/navigation.svelte')}
-		/>
-	{/snippet}
-
+<DocComponentPage {contentType} {metadata} {apiSections} {ex}>
 	{#snippet extra()}
 		<DocSection title="Portal containment">
 			Drawer content resolves an explicit <code>portal</code>, then an ambient portal, then

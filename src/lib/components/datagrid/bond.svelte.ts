@@ -8,8 +8,10 @@ import { untrack } from 'svelte';
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 import { Collection } from '$ixirjs/ui/utils/collection.svelte';
 import {
+	createControlled,
 	createSelection,
 	createSort,
+	sameItems,
 	type SelectionModel,
 	type SortModel,
 	type SortState
@@ -69,15 +71,13 @@ export const DataGridContext = Kernel.context<DataGridBond>('bond/datagrid');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Commit = (values: string[], context: StateChangeContext<DataGridBond<any>>) => void;
 
-function sameValues(left: readonly string[], right: readonly string[]): boolean {
-	return left.length === right.length && left.every((item, index) => item === right[index]);
-}
-
 export class DataGridBond<T = unknown> implements IDataGrid<T> {
 	static readonly CONTEXT_KEY = DataGridContext.key;
+	/** @deprecated Use `DataGridContext.get()`. */
 	static get<T = unknown>(): DataGridBond<T> | undefined {
 		return DataGridContext.get() as DataGridBond<T> | undefined;
 	}
+	/** @deprecated Use `DataGridContext.getOrThrow()`. */
 	static getOrThrow<T = unknown>(message?: string): DataGridBond<T> {
 		return DataGridContext.getOrThrow(message) as DataGridBond<T>;
 	}
@@ -90,8 +90,12 @@ export class DataGridBond<T = unknown> implements IDataGrid<T> {
 	readonly rows = new Collection<IDataGridRow<T>>('row');
 	readonly columns = new Collection<IDataGridColumn>('column');
 
-	#commit: Commit | undefined;
-	#valuesChangeContext: Pick<StateChangeContext, 'event'> | undefined;
+	readonly #values = createControlled<string[], Pick<StateChangeContext, 'event'>>({
+		get: () => this.props.values ?? [],
+		write: (values) => (this.props.values = values),
+		bond: this,
+		equals: sameItems
+	});
 
 	// One sort state for the whole grid, so only the last column pressed reports itself sorted.
 	#sortState = $state<SortState>({});
@@ -113,7 +117,7 @@ export class DataGridBond<T = unknown> implements IDataGrid<T> {
 	// Row selection over props.values; mode fixed to 'multiple' to preserve accumulation.
 	#selection: SelectionModel<string> = createSelection<string>({
 		get: () => this.props.values ?? [],
-		set: (values) => this.#commitValues(values),
+		set: (values) => this.#values.set(values),
 		mode: () => 'multiple',
 		indexed: true
 	});
@@ -157,7 +161,7 @@ export class DataGridBond<T = unknown> implements IDataGrid<T> {
 
 	/** @internal The root wires how a new value set is written and reported. */
 	bindCommit(commit: Commit): void {
-		this.#commit = commit;
+		this.#values.bind(commit);
 	}
 
 	get id(): string {
@@ -255,31 +259,16 @@ export class DataGridBond<T = unknown> implements IDataGrid<T> {
 	}
 
 	select(ids: string[], context?: Pick<StateChangeContext, 'event'>): void {
-		this.#withContext(context, () => this.#selection.select(ids));
+		this.#values.with(context, () => this.#selection.select(ids));
 	}
 	unselect(ids: string[], context?: Pick<StateChangeContext, 'event'>): void {
-		this.#withContext(context, () => this.#selection.deselect(ids));
+		this.#values.with(context, () => this.#selection.deselect(ids));
 	}
 	isSelected(id: string): boolean {
 		return this.#selection.isSelected(id);
 	}
 	takeValuesChangeContext(): Pick<StateChangeContext, 'event'> {
-		const context = this.#valuesChangeContext ?? {};
-		this.#valuesChangeContext = undefined;
-		return context;
-	}
-	#withContext(context: Pick<StateChangeContext, 'event'> | undefined, run: () => void): void {
-		this.#valuesChangeContext = context;
-		try {
-			run();
-		} finally {
-			this.#valuesChangeContext = undefined;
-		}
-	}
-	#commitValues(next: string[]): void {
-		if (sameValues(next, this.props.values ?? [])) return;
-		if (this.#commit) this.#commit(next, { bond: this, ...this.takeValuesChangeContext() });
-		else this.props.values = next;
+		return this.#values.take();
 	}
 
 	/**

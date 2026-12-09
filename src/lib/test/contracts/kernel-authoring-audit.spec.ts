@@ -24,7 +24,7 @@ const COMPONENTS = join(process.cwd(), 'src/lib/components');
  *
  * Named rather than counted: a bare ceiling says "six are fine" without saying which, so the next
  * offender slots into the allowance unnoticed. These consume Kernel internals
- * (`createPresentation`, `extractMotion`, the element branches, `resolveBondPart`) that are not
+ * (`extractMotion`, the element branches, `resolveBondPart`) that are not
  * authoring seams and must not be promoted into the barrel just to satisfy a lint rule — doing so
  * would publish the render machinery as though a family were meant to call it.
  *

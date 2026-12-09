@@ -1,22 +1,20 @@
 import { error } from '@sveltejs/kit';
-import type { Component } from 'svelte';
+import { families } from '$docs/model';
 import { renderLlmContent } from '$docs/utils/render-llm';
 import { loadExamples } from '$docs/utils/examples';
+import { loadFamilyContent } from '$docs/utils/family-content';
 import type { RequestHandler } from './$types';
 
-// One route for every component page whose llms.txt is just its `content.svelte` rendered as
-// markdown. A page needing frontmatter or hand-written text keeps its own static sibling route —
-// SvelteKit resolves static segments before this dynamic one.
-const contents = import.meta.glob<{ default: Component }>(
-	'/src/routes/docs/components/*/content.svelte'
-);
-
+// One route for every component page whose llms.txt is just its page rendered as markdown. A page
+// needing frontmatter or hand-written text keeps its own static sibling route — SvelteKit resolves
+// static segments before this dynamic one.
 export const GET: RequestHandler = async ({ params }) => {
-	const load = contents[`/src/routes/docs/components/${params.component}/content.svelte`];
-	if (!load) error(404, `No docs content for component "${params.component}"`);
+	if (!families.has(params.component))
+		error(404, `No docs content for component "${params.component}"`);
 
-	const text = renderLlmContent((await load()).default, {
+	const text = renderLlmContent(await loadFamilyContent(params.component), {
 		contentType: 'markdown',
+		slug: params.component,
 		ex: await loadExamples(params.component)
 	});
 

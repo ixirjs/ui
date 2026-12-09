@@ -68,7 +68,6 @@ export interface ComponentDocMeta {
 	presetCode?: string;
 	accessibility: string[];
 	useCases?: UseCase[];
-	componentsSummary?: ComponentSummary[];
 }
 
 export interface PropDefinition {
@@ -93,6 +92,6 @@ export interface PropsSection {
 	// Tab value — auto-derived from label if absent
 	value?: string;
 	// Preset key shown below the tab content
-	presetKey?: string;
+	presetKey?: string | undefined;
 	props: PropDefinition[];
 }

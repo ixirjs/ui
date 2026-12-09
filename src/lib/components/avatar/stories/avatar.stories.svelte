@@ -11,12 +11,10 @@
 		},
 		argTypes: {
 			alt: {
-				control: 'text',
-				description: 'Alternative text — also used to derive initials when no image is available'
+				control: 'text'
 			},
 			src: {
-				control: 'text',
-				description: 'Image URL. Leave empty to show the initials fallback.'
+				control: 'text'
 			}
 		}
 	});

@@ -1,0 +1,14 @@
+{
+	"$comment": "Read by the ixir() Vite plugin's `fuse` optimization. The unit is one ITEM: `Select.Item` alone, a dispatching root ((id, input, rest) => { bond, el, leaf, args }) whose `id` is the item's own `$props.id()`. It registers with the Select's context at init, so a fused item still registers in document order. Root, Trigger and the rest stay as written: the root owns five $bindables (fusing them would cost a writable signal each) and Trigger is a prop-defaulting wrapper around DropdownMenu's.",
+	"family": "select",
+	"recipes": "./recipes.svelte",
+	"parts": {
+		"item/select-item.svelte": {
+			"recipe": "selectItem",
+			"tag": "li",
+			"root": true,
+			"dispatch": true,
+			"input": ["id", "value", "data", "as"]
+		}
+	}
+}

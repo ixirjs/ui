@@ -15,11 +15,9 @@ describe('Tabs parts', () => {
 	beforeEach(resetCapturedBonds);
 
 	it('renders a tab header through a rich preset', () => {
-		const { unmount } = render(RichPresetProbe);
+		render(RichPresetProbe);
 
 		expect(document.querySelector('[data-rich-preset="yes"]')).not.toBeNull();
-
-		unmount();
 	});
 
 	it('registers the tab and wires header and panel to each other', () => {

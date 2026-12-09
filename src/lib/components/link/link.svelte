@@ -1,18 +1,11 @@
 <script lang="ts">
-	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
+	import { linkRoot } from './recipes';
 	import type { LinkProps } from './types';
 
 	let { as = 'a', base = undefined, children = undefined, ...restProps }: LinkProps = $props();
 
-	// Polymorphic by contract (`LinkProps<E, B>`), so it dispatches: `as` and `base` stay honoured.
-	const el = Kernel.element(() => restProps, {
-		preset: 'link',
-		class:
-			'hover:text-primary/80 active:text-primary cursor-pointer underline transition-colors duration-200',
-		as: () => as,
-		base: () => base
-	});
-	const leaf = Kernel.render(el);
+	// No `$props.id()`: a link derives no part ids, and the call would add a hydration marker.
+	const { el, leaf } = linkRoot('', { as: () => as, base: () => base }, () => restProps);
 </script>
 
 {@render leaf(el, children)}

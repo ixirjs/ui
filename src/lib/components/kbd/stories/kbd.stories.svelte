@@ -11,6 +11,7 @@
 		},
 		argTypes: {
 			key: {
+				description: 'The key label to display inside the Kbd element',
 				control: 'select',
 				options: [
 					'Enter',
@@ -27,12 +28,10 @@
 					'Backspace',
 					'Delete',
 					'Space'
-				],
-				description: 'The key label to display inside the Kbd element'
+				]
 			},
 			separator: {
-				control: 'text',
-				description: 'Separator rendered between keys in a Shortcut (default "+")'
+				control: 'text'
 			}
 		}
 	});

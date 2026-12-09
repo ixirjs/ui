@@ -7,6 +7,8 @@
 	import { Icon } from '$ixirjs/ui/components/icon';
 	import { container } from '$ixirjs/ui/runes/container.svelte';
 
+	import RowSpanningColumn from '../examples/row-spanning-column.svelte';
+
 	const { Story } = defineMeta({
 		title: 'Atoms/DataGrid',
 		parameters: { layout: 'centered' },
@@ -16,14 +18,10 @@
 		},
 		argTypes: {
 			template: {
-				control: 'text',
-				description:
-					'Explicit CSS grid-template-columns string (e.g. "auto 1fr 1fr auto auto"). When omitted the grid derives column widths from the Column width props.'
+				control: 'text'
 			},
 			fallbackTemplate: {
-				control: 'text',
-				description:
-					'Grid-template-columns value used when no column widths are provided. Defaults to "auto".'
+				control: 'text'
 			}
 		}
 	});
@@ -149,11 +147,6 @@
 			category: 'Antibiotics'
 		}
 	];
-
-	const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-	const presentLetters = $derived(
-		new Set(inventoryRows.map((item) => item.name.charAt(0).toUpperCase()))
-	);
 
 	const datagridContainer = container();
 
@@ -393,65 +386,7 @@
 	</div>
 </Story>
 
-<!-- Layout showcase: a row-spanning A–Z rail aligned to the body via `grid-cols-subgrid`,
-     with explicit `grid-template-rows` for the header/body/footer bands. -->
+<!-- Layout showcase: a row-spanning A–Z rail aligned to the body via `grid-cols-subgrid`. -->
 <Story name="Row-Spanning Side Column">
-	<DataGridCmp.Root
-		class="h-112 gap-0"
-		{@attach (node: HTMLElement) => {
-			node.style.gridTemplateRows = 'auto 1fr auto';
-		}}
-	>
-		<DataGridCmp.Header class="h-min border-x-0 border-t-0">
-			<DataGridCmp.Row class="h-min">
-				<DataGridCmp.Column width="44px" />
-				<DataGridCmp.Column width="auto">SKU Code</DataGridCmp.Column>
-				<DataGridCmp.Column width="auto">Store</DataGridCmp.Column>
-				<DataGridCmp.Column width="1fr">Product Name</DataGridCmp.Column>
-				<DataGridCmp.Column width="auto">Category</DataGridCmp.Column>
-			</DataGridCmp.Row>
-		</DataGridCmp.Header>
-
-		<DataGridCmp.Body class="col-span-full grid grid-cols-subgrid">
-			<div
-				class="row-span-full flex flex-col items-center gap-0.5 overflow-y-auto border-r border-border py-2"
-			>
-				{#each alphabet as letter (letter)}
-					{@const active = presentLetters.has(letter)}
-					<span
-						class="flex size-7 items-center justify-center rounded text-xs font-medium {active
-							? 'text-primary'
-							: 'text-muted-foreground/30'}"
-					>
-						{letter}
-					</span>
-				{/each}
-			</div>
-
-			<div class="col-[2/-1] grid h-min grid-cols-subgrid gap-x-2">
-				{#each inventoryRows as item (item.id)}
-					<DataGridCmp.Row>
-						<DataGridCmp.Cell variant="code">
-							{item.code}
-						</DataGridCmp.Cell>
-						<DataGridCmp.Cell>{item.store}</DataGridCmp.Cell>
-						<DataGridCmp.Cell class="font-medium">{item.name}</DataGridCmp.Cell>
-						<DataGridCmp.Cell>
-							<span
-								class="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground"
-							>
-								{item.category}
-							</span>
-						</DataGridCmp.Cell>
-					</DataGridCmp.Row>
-				{/each}
-			</div>
-		</DataGridCmp.Body>
-
-		<DataGridCmp.Footer
-			class="col-span-full border-t border-border px-3 py-2 text-xs text-muted-foreground"
-		>
-			Row-spanning first column (A-Z rail) + subgrid-aligned content rows
-		</DataGridCmp.Footer>
-	</DataGridCmp.Root>
+	<RowSpanningColumn />
 </Story>

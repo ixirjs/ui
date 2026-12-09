@@ -14,6 +14,7 @@ import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 import type { PresetLike } from '$ixirjs/ui/preset';
 import { createRovingFocus, type RovingFocus } from '$ixirjs/ui/capability';
 import type { TabBond } from './tab/bond.svelte';
+import { byId } from '$ixirjs/ui/utils/dom.svelte';
 
 export type TabsBondProps = {
 	id?: string | undefined;
@@ -38,6 +39,8 @@ export interface ITabs<T = unknown> {
 	readonly tabStop?: string | undefined;
 	mountItem(value: string, tab: TabBond<T>): () => void;
 	unmountItem(id: string): void;
+	/** A tab's `disabled` changed: re-derive the fallback tab stop. Optional: older implementers omit it. */
+	refreshTabStop?(): void;
 	select(value: string): void;
 	unselect(): void;
 }
@@ -59,7 +62,7 @@ export class TabsBond<T = unknown> implements ITabs<T> {
 	// headers re-read them O(n) times in total (see `bench:growth`).
 	/** The selected tab, once it has registered. */
 	#mountedValue = $state<string | undefined>();
-	/** The first enabled tab in document order. ponytail: not recomputed when `disabled` toggles. */
+	/** The first enabled tab in document order. Re-derived by `refreshTabStop` when a tab's `disabled` toggles. */
 	#firstEnabled = $state<string | undefined>();
 	/**
 	 * Whether every tab has registered (set by the root once mounted). Until then a value no tab
@@ -85,6 +88,7 @@ export class TabsBond<T = unknown> implements ITabs<T> {
 	static create(props: TabsBondProps): TabsBond {
 		return new TabsBond(props);
 	}
+	/** @deprecated Use `TabsContext.get()`. */
 	static get = (): TabsBond | undefined => TabsContext.get();
 
 	get id(): string {
@@ -104,6 +108,14 @@ export class TabsBond<T = unknown> implements ITabs<T> {
 		const ids: string[] = [];
 		for (const [id, tab] of this.items) if (!tab.props.disabled) ids.push(id);
 		return ids;
+	}
+
+	// Stops at the first hit: tabs unmount in document order, so each one leaving is usually the
+	// current first, and collecting every enabled value to take `[0]` made teardown O(n²). `keys()`
+	// rather than iterating the map: SvelteMap's entry iterator reads every key's signal first.
+	#firstEnabledValue(): string | undefined {
+		for (const id of this.items.keys()) if (!this.items.get(id)!.props.disabled) return id;
+		return undefined;
 	}
 
 	// The roving highlight, exposed for the tab header's roving tabindex.
@@ -131,9 +143,8 @@ export class TabsBond<T = unknown> implements ITabs<T> {
 	}
 
 	focusTab(id: string | null) {
-		if (id === null || typeof document === 'undefined') return;
-		const header = this.items.get(id)?.headerId;
-		if (header) document.getElementById(header)?.focus();
+		const header = id === null ? undefined : this.items.get(id)?.headerId;
+		if (header) byId(header)?.focus();
 	}
 
 	get activeValue() {
@@ -157,9 +168,7 @@ export class TabsBond<T = unknown> implements ITabs<T> {
 	}
 
 	get headerElement(): HTMLElement | undefined {
-		return typeof document === 'undefined'
-			? undefined
-			: (document.getElementById(this.headerId) ?? undefined);
+		return byId(this.headerId);
 	}
 
 	get selectedItem(): TabBond<T> | undefined {
@@ -193,8 +202,13 @@ export class TabsBond<T = unknown> implements ITabs<T> {
 		this.items.delete(id);
 		untrack(() => {
 			if (this.#mountedValue === id) this.#mountedValue = undefined;
-			if (this.#firstEnabled === id) this.#firstEnabled = this.#enabledValues()[0];
+			if (this.#firstEnabled === id) this.#firstEnabled = this.#firstEnabledValue();
 		});
+	}
+
+	/** Called by a tab whose `disabled` changed; one equality-gated write, no header reads a tab. */
+	refreshTabStop(): void {
+		untrack(() => (this.#firstEnabled = this.#firstEnabledValue()));
 	}
 
 	select(id: string) {

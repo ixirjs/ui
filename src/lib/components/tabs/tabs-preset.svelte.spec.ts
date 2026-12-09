@@ -8,12 +8,10 @@ describe('Tabs root presets', () => {
 		const presets: TabsPresets = {
 			root: { class: 'instance-root', attrs: { 'data-instance': 'root' } }
 		};
-		const { component, unmount } = render(TabsRoot, { presets, value: 'one' });
+		const { component } = render(TabsRoot, { presets, value: 'one' });
 
 		expect(document.querySelector('.instance-root[data-instance="root"]')).not.toBeNull();
 		expect(component.getBond().props.presets).toBeDefined();
 		expect(document.querySelector('[presets]')).toBeNull();
-
-		unmount();
 	});
 });

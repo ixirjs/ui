@@ -61,7 +61,8 @@ Shipped surface: `ixir`, `IxirOptions`, `IxirScope`, `IxirFuseOptions`, `IxirNot
   `fallback` for parts that render through a Kernel leaf (AccordionItem), then `bind` for a leaf
   part's declared bindings (Input), then `lazy` for a literal part whose element always renders but
   whose children wait for its recipe's `live()` (Tree's body, built on a node's first open; the
-  recipe returns `{ el, live }`). A dispatching part's recipe returns `{ el, leaf, args }` (a
+  recipe returns `{ el, live }`), then `id: false` for a root that derives no part ids (Button: no
+  `$props.id()`, which writes a server hydration marker), then `element: false` for a root that renders no element of its own (Popover, DropdownMenu: its template is its children and its recipe returns `{ bond }`)). A dispatching part's recipe returns `{ el, leaf, args }` (a
   gated one adds `open`), and the generated component renders `{@render leaf(el, children, args)}`
   exactly as the shipped part does. A root prop the family writes back (Tree's `open`, Input's
   `value`) is a writable `$derived` in the recipe: it follows the caller until written, as an unbound

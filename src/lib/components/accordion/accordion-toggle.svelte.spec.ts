@@ -10,7 +10,7 @@ describe('Accordion header toggle', () => {
 		container.querySelector<HTMLElement>('button[aria-expanded]')!;
 
 	it('toggles on click, not on pointerdown', async () => {
-		const { container, unmount } = render(Probe);
+		const { container } = render(Probe);
 		const one = header(container);
 		expect(one).toHaveAttribute('aria-expanded', 'false');
 
@@ -26,13 +26,11 @@ describe('Accordion header toggle', () => {
 		one.click();
 		await tick();
 		expect(one).toHaveAttribute('aria-expanded', 'false');
-		unmount();
 	});
 
 	it('carries no aria-selected (not a valid state on a button)', () => {
-		const { container, unmount } = render(Probe);
+		const { container } = render(Probe);
 		for (const button of container.querySelectorAll('button[aria-expanded]'))
 			expect(button).not.toHaveAttribute('aria-selected');
-		unmount();
 	});
 });

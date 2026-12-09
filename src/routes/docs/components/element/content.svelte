@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { DocContentProps } from '$docs/types';
-	import { DocComponentPage, DocExample } from '$docs/components';
+	import { DocComponentPage } from '$docs/components';
 	import type { PropsSection } from '$docs/components';
 	import { htmlElementProps, svgElementProps, htmlElementEventProps, elementProps } from './props';
-	import { metadata } from './shared';
+	import { metadata } from '$lib/kernel/element/docs';
 
 	let { contentType = 'html', ex }: DocContentProps = $props();
 
@@ -15,12 +15,4 @@
 	];
 </script>
 
-<DocComponentPage {contentType} {metadata} {apiSections}>
-	{#snippet examples()}
-		<DocExample
-			title="Basic Element"
-			description="Build a part that needs a raw element with motion but no atom."
-			{...ex('./examples/basic.svelte')}
-		/>
-	{/snippet}
-</DocComponentPage>
+<DocComponentPage {contentType} {metadata} {apiSections} {ex}></DocComponentPage>

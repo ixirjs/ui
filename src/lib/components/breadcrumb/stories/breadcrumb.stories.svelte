@@ -10,9 +10,9 @@
 		},
 		argTypes: {
 			separator: {
+				description: 'Character used between breadcrumb items',
 				control: 'select',
-				options: ['/', '›', '»', '•', '>'],
-				description: 'Character used between breadcrumb items'
+				options: ['/', '›', '»', '•', '>']
 			}
 		}
 	});

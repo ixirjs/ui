@@ -20,7 +20,7 @@ const ids = () => {
 
 describe('Step labelling', () => {
 	it('labels the step group from the rendered title and description ids', async () => {
-		const { unmount } = render(StepLabellingTest);
+		render(StepLabellingTest);
 		await settle();
 		const { step, title, description } = ids();
 
@@ -28,19 +28,15 @@ describe('Step labelling', () => {
 		expect(step.getAttribute('role')).toBe('group');
 		expect(step.getAttribute('aria-labelledby')).toBe(title.id);
 		expect(step.getAttribute('aria-describedby')).toBe(description.id);
-
-		unmount();
 	});
 
 	it('follows a consumer-supplied id, which wins on the element it is passed to', async () => {
-		const { unmount } = render(StepLabellingTest, { titleId: 'my-own-title' });
+		render(StepLabellingTest, { titleId: 'my-own-title' });
 		await settle();
 		const { step, title } = ids();
 
 		expect(title.id).toBe('my-own-title');
 		// The previous `step-title-${bond.id}` template pointed at a non-existent element here.
 		expect(step.getAttribute('aria-labelledby')).toBe('my-own-title');
-
-		unmount();
 	});
 });

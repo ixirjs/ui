@@ -14,20 +14,16 @@
 		},
 		argTypes: {
 			placeholder: {
-				control: 'text',
-				description: 'Placeholder text shown when the field is empty'
+				control: 'text'
 			},
 			disabled: {
-				control: 'boolean',
-				description: 'Disable the textarea, preventing interaction'
+				control: 'boolean'
 			},
 			readonly: {
-				control: 'boolean',
-				description: 'Make the textarea read-only (value visible but not editable)'
+				control: 'boolean'
 			},
 			rows: {
-				control: 'number',
-				description: 'Number of visible text lines'
+				control: 'number'
 			}
 		}
 	});

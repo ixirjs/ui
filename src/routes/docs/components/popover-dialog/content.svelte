@@ -1,30 +1,12 @@
 <script lang="ts">
 	import type { DocContentProps } from '$docs/types';
-	import { DocComponentPage, DocExample, DocSection } from '$docs/components';
-	import type { PropsSection } from '$docs/components';
-	import { popoverDialogRootProps, popoverDialogContentProps } from './props';
-	import { metadata } from './shared';
+	import { DocComponentPage, DocSection } from '$docs/components';
+	import { metadata } from '$lib/components/popover-dialog/docs';
 
 	let { contentType = 'html', ex }: DocContentProps = $props();
-
-	const apiSections: PropsSection[] = [
-		{ label: 'PopoverDialog.Root', presetKey: 'popover-dialog', props: popoverDialogRootProps },
-		{
-			label: 'PopoverDialog.Content',
-			presetKey: 'popover-dialog.content',
-			props: popoverDialogContentProps
-		}
-	];
 </script>
 
-<DocComponentPage {contentType} {metadata} {apiSections}>
-	{#snippet examples()}
-		<DocExample
-			title="Basic PopoverDialog"
-			description="Popover trigger with a portalled, focus-managed modal presentation."
-			{...ex('./examples/basic.svelte')}
-		/>
-	{/snippet}
+<DocComponentPage {contentType} {metadata} {ex}>
 	{#snippet extra()}
 		<DocSection title="State and customization">
 			<code>PopoverDialog.Root</code> owns the canonical <code>popover-dialog</code> profile. Its

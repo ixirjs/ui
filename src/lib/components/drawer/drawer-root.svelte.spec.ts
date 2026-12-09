@@ -7,7 +7,7 @@ import type { DrawerBond } from './bond.svelte';
 
 describe('Drawer.Root portal surface', () => {
 	it('uses the explicit portal sink, preserves position/side props, and promotes reopened siblings', async () => {
-		const { component, rerender, unmount } = render(Fixture);
+		const { component, rerender } = render(Fixture);
 		await tick();
 
 		const sink = document.querySelector<HTMLElement>('[data-testid="drawer-local-sink"]')!;
@@ -28,11 +28,10 @@ describe('Drawer.Root portal surface', () => {
 		await tick();
 
 		expect(Number(first.style.zIndex)).toBeGreaterThan(Number(second.style.zIndex));
-		unmount();
 	});
 
 	it('applies root-owned layers to every bonded Drawer part', () => {
-		const { unmount } = render(LayerProbe, {
+		render(LayerProbe, {
 			presets: {
 				root: { class: 'instance-root', attrs: { 'data-instance': 'root' } },
 				content: { class: 'instance-content', attrs: { 'data-instance': 'content' } },
@@ -59,7 +58,5 @@ describe('Drawer.Root portal surface', () => {
 		]) {
 			expect(document.querySelector(`[data-instance="${value}"]`), value).not.toBeNull();
 		}
-
-		unmount();
 	});
 });

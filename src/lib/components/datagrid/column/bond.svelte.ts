@@ -6,6 +6,7 @@ import {
 	type IDataGrid,
 	type IDataGridColumn
 } from '$ixirjs/ui/components/datagrid/bond.svelte';
+import { byId } from '$ixirjs/ui/utils/dom.svelte';
 
 export type DataGridColumnBondProps = {
 	id: string;
@@ -20,9 +21,11 @@ export const DataGridColumnContext = Kernel.context<DataGridColumnBond>('bond/da
 
 export class DataGridColumnBond<T = unknown> implements IDataGridColumn {
 	static readonly CONTEXT_KEY = DataGridColumnContext.key;
+	/** @deprecated Use `DataGridColumnContext.get()`. */
 	static get<T = unknown>(): DataGridColumnBond<T> | undefined {
 		return DataGridColumnContext.get() as DataGridColumnBond<T> | undefined;
 	}
+	/** @deprecated Use `DataGridColumnContext.getOrThrow()`. */
 	static getOrThrow<T = unknown>(message?: string): DataGridColumnBond<T> {
 		return DataGridColumnContext.getOrThrow(message) as DataGridColumnBond<T>;
 	}
@@ -56,7 +59,7 @@ export class DataGridColumnBond<T = unknown> implements IDataGridColumn {
 		return Kernel.id(this.id, 'datagrid-column-root');
 	}
 	get element(): HTMLElement | null {
-		return typeof document === 'undefined' ? null : document.getElementById(this.elementId);
+		return byId(this.elementId) ?? null;
 	}
 	get isSortable(): boolean | SortableType | undefined {
 		return this.props.sortable;

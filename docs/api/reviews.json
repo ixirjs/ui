@@ -113,8 +113,8 @@
 	{
 		"key": "declarations:dist/components/overlay/behavior.svelte.d.ts",
 		"before": "feebe1421a81d1ebb657a0d137f2a8772ad7cd2d74119eb7626f8dee086be8af",
-		"after": "6e5b50d313bc7eee9b8f80f94d5ef535f91fcac5e3f982d7ce3805b85a79bbb1",
-		"reason": "W3 sink-timing seam: additive `useModalRoot()` export — the shared reactive root-element capture dialog/drawer/popover-dialog roots bind their surface element through, replacing three hand-rolled copies (same `$state` capture, cleanup guard and live `root()` getter). `useModal` additionally wires a DEV-only, once-per-overlay late-sink diagnostic (`warnOnDelayedModalSurface`, 100ms grace window) that reports an open modal whose surface element never appears; no existing member or signature changes.",
+		"after": "151cd456ddacee9ec738fa2c4a20c8969b4da9c7809402a342ea8a7825cd14ee",
+		"reason": "W3 sink-timing seam: additive `useModalRoot()` export — the shared reactive root-element capture dialog/drawer/popover-dialog roots bind their surface element through, replacing three hand-rolled copies (same `$state` capture, cleanup guard and live `root()` getter). `useModal` additionally wires a DEV-only, once-per-overlay late-sink diagnostic (`warnOnDelayedModalSurface`, 100ms grace window) that reports an open modal whose surface element never appears. Also adds `useModalSurface()` (additive): the capture, `root` part announcement with its release, `useModal` and the consumer-first keydown/backdrop handlers those three surfaces repeated. No existing member or signature changes.",
 		"checks": [
 			"src/lib/components/portal/sink-timing.svelte.spec.ts",
 			"src/lib/components/dialog/dialog-root.svelte.spec.ts",
@@ -182,7 +182,7 @@
 			"src/lib/components/dialog/dialog-preset-motion.svelte.spec.ts",
 			"src/lib/components/popover-dialog/popover-dialog-preset-motion.svelte.spec.ts",
 			"src/lib/kernel/render/transition-leaf.svelte.spec.ts",
-			"src/lib/kernel/resolve/fold.spec.ts"
+			"src/lib/kernel/resolve/motion.spec.ts"
 		]
 	},
 	{
@@ -1084,9 +1084,14 @@
 	{
 		"key": "surfaces:./components/input",
 		"before": "d42c395888b730d37334cd4f6e932d8bcc938f8548d50fea58e9fa56b6da9ecc",
-		"after": "75c87c5265955341caa2327497e19243732ae5e44ff95731e3348852a4ef0de1",
-		"reason": "Surface: new exported types only; no existing export renamed or removed. Additive: InputPresets, InputLabels and optional labels on the controls that render built-in text (English defaults byte-identical); presets on Root/state. Pin/File controls route id/aria-* to the focusable element. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
-		"checks": ["src/lib/components/input/input-a11y.svelte.spec.ts"]
+		"after": "dd17912064e27af055ae78b84245b9cee18c93747606e929ccf730c09d3dabcc",
+		"reason": "Surface: new exported types only; no existing export renamed or removed. Additive: InputPresets, InputLabels and optional labels on the controls that render built-in text (English defaults byte-identical); presets on Root/state. Pin/File controls route id/aria-* to the focusable element. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3). Carried forward: Internal file move only: the phone, location, currency, pin and file controls live in their own folders (input/phone/, input/location/, input/currency/, input/pin/, input/file/), as color/ and time/ already do. Deep paths are not package exports; every exported name, namespace member and prop type is unchanged. Today: no consumer import or type changes. Tomorrow: none implied.",
+		"checks": [
+			"src/lib/components/input/input-a11y.svelte.spec.ts",
+			"src/lib/components/input/input.svelte.spec.ts",
+			"src/lib/components/input/phone/phone-mask.spec.ts",
+			"src/lib/components/input/location/location.spec.ts"
+		]
 	},
 	{
 		"key": "surfaces:./components/list",
@@ -1415,8 +1420,8 @@
 	{
 		"key": "declarations:dist/authoring/index.d.ts",
 		"before": "83ddaba3ff3e4cfe06a9cc8d9819a7a68d239b8f3eba65ebb665f7b70f0adeca",
-		"after": "895f1cc4844a3aecadf433160248a98190392bf536a8476ee228133adb4f9929",
-		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"after": "19648c63a98ddec00322487deb64c93d23ed038482b31726607bb3245cbf686b",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Also re-exports the new `rotateOnOpen` attachment helper (additive). Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
 		"checks": [
 			"docs/adr/0012-readability-cleanup-window.md",
 			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
@@ -1435,8 +1440,8 @@
 	{
 		"key": "declarations:dist/capability/models/disclosure.svelte.d.ts",
 		"before": "ef61bbd9419406c4df5b2e7b44fbab0f13f790c7f4196e7c20f9f65f84bb2594",
-		"after": "88e9464cb7dc4bc6f5abdf144d7c5878813f4c542189d34462a9c2e4ce7f3c97",
-		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"after": "b7e02c5c9c6e27eb3ecac938c12629c1ae9b6fc7787df38781e69cd243a18410",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Adds `createControlled` and its types beside `StagedChange`: the equality-gated, commit-or-write channel eight Bonds had written by hand. Today: the named consumer-facing types are unchanged. Tomorrow: additive only. A Bond's commit is typed as the existing `StateChangeCallback<T>` (no separate commit type), and `sameItems` is the element-wise `equals` for array-valued controlled props (accordion, datagrid).",
 		"checks": [
 			"docs/adr/0012-readability-cleanup-window.md",
 			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
@@ -1455,8 +1460,8 @@
 	{
 		"key": "declarations:dist/capability/models/interaction-policies.d.ts",
 		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
-		"after": "7b9e831ebfc55bcb3c6cb4ea9563b7b28b2bf15e72ed6b46e8b5667977d51d88",
-		"reason": "Additive: new declaration home or new export (ADR 0012). Today: nothing previously reachable changes. Tomorrow: further members are additive.",
+		"after": "54532a2f4ab591a8e5aa8855b253f3153197610ad3661307ed1bbd4c027d29a4",
+		"reason": "Additive: new declaration home or new export (ADR 0012), plus the new `pressKeydown` Enter/Space activation helper. Today: nothing previously reachable changes. Tomorrow: further members are additive.",
 		"checks": [
 			"docs/adr/0012-readability-cleanup-window.md",
 			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
@@ -2615,8 +2620,8 @@
 	{
 		"key": "declarations:dist/utils/dom.svelte.d.ts",
 		"before": "7b06e3f09518d3ae08fd2e75caf928dca9e019bfcb44cb11f9c2672f8dd2163e",
-		"after": "87566c770418c04c2656d729c0aa886a6e7b10a65c7362f257db2e3bd41f0f78",
-		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
+		"after": "e17451a96d1a5829668ab5717b69803330a034d8db6a6d21055aacbbbeefadde",
+		"reason": "Declaration rewritten by the ADR 0012 cleanup: re-export paths point at source modules, aliases are inlined, dead members (ADR table) are removed. Adds `byId(id)`, the SSR-safe element lookup twelve Bonds had written inline. Today: the named consumer-facing types are unchanged. Tomorrow: additive only.",
 		"checks": [
 			"docs/adr/0012-readability-cleanup-window.md",
 			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
@@ -2645,11 +2650,13 @@
 	{
 		"key": "surfaces:.",
 		"before": "9bbca20f4ec4152e1406eb803207c8ce5075877567133c78c095a70706e9c74f",
-		"after": "7921b7b455408ae9ef2bc7e9b83fcc266ac11eac3982caeef0a538a015fa1966",
-		"reason": "Same exported names; declaration homes moved off pass-through modules, or removals listed in ADR 0012. Today: an unchanged consumer import of the entry keeps resolving. Tomorrow: none.",
+		"after": "c393a5f0c912f1f93c189abdaeb52961e4458f818136e2432847073b1c935a0e",
+		"reason": "Same exported names; declaration homes moved off pass-through modules, or removals listed in ADR 0012. Today: an unchanged consumer import of the entry keeps resolving. Tomorrow: none. Carried forward: Internal file move only: the phone, location, currency, pin and file controls live in their own folders (input/phone/, input/location/, input/currency/, input/pin/, input/file/), as color/ and time/ already do. Deep paths are not package exports; every exported name, namespace member and prop type is unchanged. Today: no consumer import or type changes. Tomorrow: none implied.",
 		"checks": [
 			"docs/adr/0012-readability-cleanup-window.md",
-			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
+			"src/lib/components/input/input.svelte.spec.ts",
+			"src/lib/components/input/input-a11y.svelte.spec.ts"
 		]
 	},
 	{
@@ -2690,6 +2697,356 @@
 		"checks": [
 			"docs/adr/0012-readability-cleanup-window.md",
 			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/utils/animate.d.ts",
+		"before": "c4dde7e3c87a2b9ba09c6e6a10ab14365fa7164205717a751010f2890b514e71",
+		"after": "97f239371481dbd594cc303bd9f3d524784517083d7eb061a9d5861d2f40aac3",
+		"reason": "Additive `rotateOnOpen` export: the open/close indicator rotation as an attachment that stops its superseded run. Nothing existing changes. Today: `animate` and its types are untouched. Tomorrow: additive only.",
+		"checks": [
+			"src/lib/test/contracts/family-ssr.spec.ts",
+			"src/lib/test/contracts/anchor-budget.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/accordion/accordion-root.svelte.d.ts",
+		"before": "da79300e5128623f65b2224152742b9b25e25af91413b9eaee4c69842f731670",
+		"after": "ded53c37b99ec00b23f343178fd01efa1576520c65830de3a9a788b1aee4990b",
+		"reason": "Representation-only: the Kernel split (resolution moved to `kernel/resolve/element.svelte.ts` so `HtmlElement` can resolve through it without an import cycle) changed TypeScript's type-creation order, so the emitted binding-key union lists the same members in a different order. Today: the union is identical as a set; every consumer assignment and `bind:` still type-checks. Tomorrow: nothing to migrate.",
+		"checks": ["src/lib/components/accordion/accordion-toggle.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/combobox/combobox-root.svelte.d.ts",
+		"before": "4a57bf252b0caae4db6a77702d7ea25cb5521d00e170909c24d7f11746b7d1f4",
+		"after": "d7d004ebdddadb0a976e08c586022a606b24ed05459e9629ea8282e7f476f138",
+		"reason": "Representation-only: the Kernel split (resolution moved to `kernel/resolve/element.svelte.ts` so `HtmlElement` can resolve through it without an import cycle) changed TypeScript's type-creation order, so the emitted binding-key union lists the same members in a different order. Today: the union is identical as a set; every consumer assignment and `bind:` still type-checks. Tomorrow: nothing to migrate.",
+		"checks": ["scripts/check-consumer.mjs"]
+	},
+	{
+		"key": "declarations:dist/components/select/select-root.svelte.d.ts",
+		"before": "0c92b0eb364402c91317a4c6149776a8482ae0697a281218fc52864b88858ff9",
+		"after": "e3ed48e750fb4e470e99f8e7286fc53ba6cd25bebf29e55ee8c24f5c4cdebadc",
+		"reason": "Representation-only: the Kernel split (resolution moved to `kernel/resolve/element.svelte.ts` so `HtmlElement` can resolve through it without an import cycle) changed TypeScript's type-creation order, so the emitted binding-key union lists the same members in a different order. Today: the union is identical as a set; every consumer assignment and `bind:` still type-checks. Tomorrow: nothing to migrate.",
+		"checks": ["scripts/check-consumer.mjs"]
+	},
+	{
+		"key": "declarations:dist/kernel/kernel.svelte.d.ts",
+		"before": "ff9a4ed7256978e63e1cee84eef6389d3c14bfec17d32259993b36437dc22c98",
+		"after": "d83cad1b4bafaabc69702d4c57bd65589f190a0741b8a6ef3c6c89d105135cf9",
+		"reason": "Kernel split: `element()` and its types moved to `kernel/resolve/element.svelte.ts` and are re-exported unchanged (`ElementSpec`, `KernelElement`), so `HtmlElement`/`SvgElement` can resolve through `element()` without an import cycle (the cycle deadlocked async `vi.mock` of this module). Adds one optional `ElementSpec.border?: boolean` (`false` drops the default `border-border`; `SvgElement` sets it). Today: `Kernel` and both types keep their members; existing spec objects stay assignable. Tomorrow: additive only.",
+		"checks": [
+			"src/lib/kernel/resolve/element.svelte.spec.ts",
+			"src/lib/test/perf/popup-updates.svelte.spec.ts",
+			"scripts/check-consumer.mjs"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/resolve/element.svelte.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "7a004f42d05a522d389e6afb5dd55d9a3b3dc557573de3772ac22dac31569f3b",
+		"reason": "New declaration file from the Kernel split: holds `element()`, `ElementSpec`, `KernelElement` (re-exported unchanged from `kernel/kernel.svelte.ts`), plus `Handle` and `setFallbackRenderer`, both `@internal` render machinery not re-exported from any entry. Today: consumers keep importing from `kernel.svelte`. Tomorrow: additive only.",
+		"checks": [
+			"src/lib/kernel/resolve/element.svelte.spec.ts",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "surfaces:./shared",
+		"before": "d997db0401cb8ea2a19aecb45181fdf0a2dcb15975c9a2d1dec5c75ede4f9478",
+		"after": "be9525c8dee554e998a4ce5183a4a82e9acb8deb7441aee69ee3c18d3192687f",
+		"reason": "Representation-only: `ElementSpec` and `KernelElement` are now declared in `kernel/resolve/element.svelte.ts` and re-exported unchanged from `kernel/kernel.svelte.ts`, so the surface records the new declaring file. Today: the same names with the same shapes from the same entry. Tomorrow: nothing to migrate.",
+		"checks": ["scripts/check-consumer.mjs"]
+	},
+	{
+		"key": "declarations:dist/capability/models/disclosure.svelte.d.ts",
+		"before": "ef61bbd9419406c4df5b2e7b44fbab0f13f790c7f4196e7c20f9f65f84bb2594",
+		"after": "22dbbcbd1528eb75d41640a1ca2b8a076bda96a5b88636aab99a84d44e7ad38c",
+		"reason": "Additive on top of the createControlled review: `Controlled.with(context, run)` stages a context around a write and clears it after, replacing the identical stage/try/finally/clear that Pagination and DataGrid wrote by hand. Today: every existing member is unchanged. Tomorrow: additive only.",
+		"checks": [
+			"src/lib/capability/models/disclosure.svelte.spec.ts",
+			"src/lib/components/datagrid/datagrid-aria.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/toast/bond.svelte.d.ts",
+		"before": "7bd171e6545d18e658e13e4f7fc1689724f7987e30263db691953efe85f9ff21",
+		"after": "d0c3a551bc1e3b0eaed7eb578e723a2d515e2f82446b8e16f9c667f6b622be6a",
+		"reason": "Additive: `ToastBond.bindCommit` (@internal), so Toast commits its open state through `createControlled` like every other family instead of the root's setter. `stageOpenChange` and `takeOpenChangeContext` are kept and keep their behaviour. Today: existing call sites type-check unchanged. Tomorrow: additive only.",
+		"checks": ["src/lib/components/toast/toast-callback.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/kernel/render/render-mode.d.ts",
+		"before": "532570dae0778728f50edc10e331915388f5344783d3ddfc87febeb6a2f24be0",
+		"after": "883a6dbc1caa69bdf66a5bf45b9a818aac276fcea4569e65d04b32d2b7ea7469",
+		"reason": "Internal render machinery (no package entry reaches `kernel/render/render-mode`): `RenderModeInput.canLeafTransition` is removed with the leaf transition guard it fed. A transition must be declared at init, so a part with none never reaches the transition leaves; a late one is dropped with a DEV warning instead of escalating. Today: no published import names this type. Tomorrow: additive only.",
+		"checks": [
+			"src/lib/kernel/render/render-mode.spec.ts",
+			"src/lib/kernel/render/layer-lane.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/kernel/resolve/element.svelte.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "c9a168140170de48445c2df11642a7500c6e3394d314aed365b5400933510196",
+		"reason": "Perf pass on `element()`: the `@internal` `Handle` takes its resolved motion as its own constructor argument instead of a copied spec, so no `ElementSpec` is copied per part. `element()`, `ElementSpec` and `KernelElement` are unchanged. Today: consumers keep importing from `kernel.svelte`, and `Handle` is constructed only by `element()`. Tomorrow: additive only.",
+		"checks": [
+			"src/lib/kernel/resolve/element.svelte.spec.ts",
+			"src/lib/test/contracts/kernel-authoring-audit.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/alert/alert-root.svelte.d.ts",
+		"before": "2465ea3aa32061230642d664b7a6316195271010690bf78b48979a71e757dfbe",
+		"after": "3d0ce73a0c0d9757a3674a5c69f783c009fc715d135188580c4cfc22f26029fb",
+		"reason": "Additive: Alert.Root moved its config into `recipes.svelte.ts` (fusable by the `ixir()` plugin). `open` was always `$bindable(true)`; the emitted declaration now lists it as a binding (`\"open\"`), so `bind:open` type-checks where the old declaration under-reported it, and `getBond` names `AlertBond` through an inline import. Today: every existing call site type-checks unchanged. Tomorrow: additive only.",
+		"checks": ["src/lib/components/alert/alert-close.svelte.spec.ts", "src/lib/vite/ixir.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/calendar/calendar-day.svelte.d.ts",
+		"before": "b1b2ac57d0e99cd202fc57b66360d3a2244a5b0e159e527918e0ad3936e58deb",
+		"after": "7664379b827a94534701edafda2ff13f877032b532faaa97610738ead25c173e",
+		"reason": "Additive: Calendar.Day became fusable by the `ixir()` plugin; its default cell is now a module-exported snippet `defaultDay(view)` (the manifest `fallback`), typed by `CalendarDayView` from the new recipe module. The component signature is unchanged. Today: existing call sites unchanged. Tomorrow: additive only.",
+		"checks": [
+			"src/lib/components/calendar/calendar-a11y.svelte.spec.ts",
+			"src/lib/vite/ixir.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/calendar/recipes.svelte.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "08d046777c4649c6bc050e62a7e6573e3ddbedd69520f1bf1f90bf3f9731bbeb",
+		"reason": "New declaration file, reachable only as the type of Calendar.Day's exported `defaultDay` snippet: `calendarDay` (the build-time recipe the `ixir()` plugin calls) and `CalendarDayView`. Not a package entry. Today: no consumer imports it. Tomorrow: additive only.",
+		"checks": [
+			"src/lib/components/calendar/calendar-a11y.svelte.spec.ts",
+			"src/lib/vite/ixir.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/collapsible/collapsible-root.svelte.d.ts",
+		"before": "8495d2854d4f578ce4a9a49c4d0035c1e5eb5e60b3a5f92db70962451686f738",
+		"after": "127d98c31515d64c21951b49bf9715db930a2800fdd9f1daa23a0d0429e17e0c",
+		"reason": "Representation-only: the part became a thin caller of its family recipe (`recipes*.ts`, so the `ixir()` plugin can fuse it), which changed TypeScript emit — `getBond`/`getController` name their type through an inline import, and the `ExplicitBase | SnippetBase | ComponentBase` union lists the same members in another order. Today: identical types; every consumer prop, binding and `getBond` call type-checks unchanged. Tomorrow: nothing to migrate.",
+		"checks": [
+			"src/lib/components/collapsible/collapsible-atom.svelte.spec.ts",
+			"src/lib/vite/ixir.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/dropdown-menu/item/dropdown-menu-item.svelte.d.ts",
+		"before": "e8e64214ae95e8f8afef36f95915a73b81405b9a5b11c56780fc48c54fceb4ee",
+		"after": "277ebf150b9582f58b4196bba43e384c704c9e48d9f1dc1ef9ca03da485b63cb",
+		"reason": "Representation-only: the part became a thin caller of its family recipe (`recipes*.ts`, so the `ixir()` plugin can fuse it), which changed TypeScript emit — `getBond`/`getController` name their type through an inline import, and the `ExplicitBase | SnippetBase | ComponentBase` union lists the same members in another order. `getController` now names `DropdownMenuItemAtom` through `./bond.svelte`, which re-exports the same type from `overlay/popup/item`. Today: identical types; every consumer prop, binding and `getBond` call type-checks unchanged. Tomorrow: nothing to migrate.",
+		"checks": [
+			"src/lib/components/dropdown-menu/dropdown-menu-atom.svelte.spec.ts",
+			"src/lib/vite/ixir.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/form/field/field-root.svelte.d.ts",
+		"before": "827c6a321016bee75973512595e2d7845fb3cdd6876007faf2c2d5f511800a86",
+		"after": "d5fc0833dd6a496a42709982d2791f67419b9a4878dc5c717a03598cf4cf5d0d",
+		"reason": "Representation-only: the part became a thin caller of its family recipe (`recipes*.ts`, so the `ixir()` plugin can fuse it), which changed TypeScript emit — `getBond`/`getController` name their type through an inline import, and the `ExplicitBase | SnippetBase | ComponentBase` union lists the same members in another order. Today: identical types; every consumer prop, binding and `getBond` call type-checks unchanged. Tomorrow: nothing to migrate.",
+		"checks": ["src/lib/components/form/field/bond.svelte.spec.ts", "src/lib/vite/ixir.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/stepper/step/step-root.svelte.d.ts",
+		"before": "9492e453feeb9aa32e51ac71d8cb6560b7e672ee179e77ac7f145590fc1014d9",
+		"after": "09d269da34035f0d946022099a85cd736dbfadc47e2039d0f587ceaa2a902ac0",
+		"reason": "Representation-only: the part became a thin caller of its family recipe (`recipes*.ts`, so the `ixir()` plugin can fuse it), which changed TypeScript emit — `getBond`/`getController` name their type through an inline import, and the `ExplicitBase | SnippetBase | ComponentBase` union lists the same members in another order. Today: identical types; every consumer prop, binding and `getBond` call type-checks unchanged. Tomorrow: nothing to migrate.",
+		"checks": [
+			"src/lib/components/stepper/stepper-callback.svelte.spec.ts",
+			"src/lib/vite/ixir.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/swatch/recipes.svelte.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "9c2fa5b263c1ae813320a12e65f1710f0d44db1520ffff1864de5dc01aace6db",
+		"reason": "New declaration file, reachable only as the type of Swatch's exported `swatchBody` snippet: `swatchRoot` (the build-time recipe the `ixir()` plugin calls) and `SwatchView`. Not a package entry. Today: no consumer imports it. Tomorrow: additive only.",
+		"checks": [
+			"src/lib/components/swatch/swatch-labels.svelte.spec.ts",
+			"src/lib/vite/ixir.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/swatch/swatch.svelte.d.ts",
+		"before": "2e2df0367380d47ac9486c897bed99e2a1a15eda36f6912c8b4760e482cba811",
+		"after": "429c53549cbc5f3338c5e98a48e3adbce9389a77512844d7c7685e23ad39735f",
+		"reason": "Additive: Swatch became fusable by the `ixir()` plugin; its body is now a module-exported snippet `swatchBody(swatch)` (the manifest `fallback`), typed by `SwatchView` from the new recipe module. The component signature is unchanged. Today: existing call sites unchanged. Tomorrow: additive only.",
+		"checks": [
+			"src/lib/components/swatch/swatch-labels.svelte.spec.ts",
+			"src/lib/vite/ixir.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/tabs/tab/tab-root.svelte.d.ts",
+		"before": "9e5bf90667c41250ed5c23da94dd2bef04137c00884f098cba56814ef6dbab04",
+		"after": "4f6b7f98ecfe3747c49444af9bb9b5e9c17ec55381c45b0f651541097d581596",
+		"reason": "Representation-only: the part became a thin caller of its family recipe (`recipes*.ts`, so the `ixir()` plugin can fuse it), which changed TypeScript emit — `getBond`/`getController` name their type through an inline import, and the `ExplicitBase | SnippetBase | ComponentBase` union lists the same members in another order. Today: identical types; every consumer prop, binding and `getBond` call type-checks unchanged. Tomorrow: nothing to migrate.",
+		"checks": ["src/lib/components/tabs/tabs-bond.svelte.spec.ts", "src/lib/vite/ixir.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/toast/toast-root.svelte.d.ts",
+		"before": "0839e99bec52d14649f3d1bc049b5c047a8bf7a7aef2954e88fd160cfefb55df",
+		"after": "1261fc036b0cd74a624e95abd74d85b5a32cb2a30da8277c513fcdcfb3a9eed2",
+		"reason": "Representation-only: the part became a thin caller of its family recipe (`recipes*.ts`, so the `ixir()` plugin can fuse it), which changed TypeScript emit — `getBond`/`getController` name their type through an inline import, and the `ExplicitBase | SnippetBase | ComponentBase` union lists the same members in another order. Today: identical types; every consumer prop, binding and `getBond` call type-checks unchanged. Tomorrow: nothing to migrate.",
+		"checks": ["src/lib/components/toast/toast-a11y.svelte.spec.ts", "src/lib/vite/ixir.spec.ts"]
+	},
+	{
+		"key": "metadata:files",
+		"before": "d402be37e2f551102143b4283bade5a271dee6e7ba610653899d78167fc9a07f",
+		"after": "a34f43df48ff2cd2d8ca80208633e15f261bf07eda423bde13c9ce933e587f7e",
+		"reason": "Pack exclusions only: docs prose (docs.ts) and docs examples now live beside each family and are pruned from dist like stories and specs. No export, declaration or shipped runtime file changes.",
+		"checks": [
+			"scripts/check-pack.mjs",
+			"scripts/prune-dist.mjs",
+			"docs/research/docs-single-source-plan-2026-11.md"
+		]
+	},
+	{
+		"key": "declarations:dist/components/tabs/bond.svelte.d.ts",
+		"before": "9bbcef4f4aa395a54126b412ecaca0a56a8142309820c3e18b5e725ef01f9b37",
+		"after": "1ecdf44edc48b1b0fe5591ddc959316e0fb28cbc574c639f61f65202bcaeb0b0",
+		"reason": "Additive: `TabsBond.refreshTabStop()` and optional `ITabs.refreshTabStop?()`. A tab whose `disabled` toggles after mount asks the Bond to re-derive the fallback tab stop, which previously stayed on a disabled tab. Today: no existing member changes; an `ITabs` implementer without the method still type-checks and keeps the old behaviour. Tomorrow: the member can become required only through a new interface, never by tightening this one. Carries forward the earlier reviewed changes to this file.",
+		"checks": ["src/lib/components/tabs/tabs-tab-stop.svelte.spec.ts"]
+	},
+	{
+		"key": "declarations:dist/components/input/atoms.d.ts",
+		"before": "e5d286cbb8eb852e2a51d67eeda25bd2900496245a5608a624f7eae447dd2124",
+		"after": "62a674230dcbf15be74b0b5d86b6cfa6868243b65f194a71588cf5ccb8cf7b88",
+		"reason": "Internal file move only: the phone, location, currency, pin and file controls live in their own folders (input/phone/, input/location/, input/currency/, input/pin/, input/file/), as color/ and time/ already do. Deep paths are not package exports; every exported name, namespace member and prop type is unchanged. Today: no consumer import or type changes. Tomorrow: none implied.",
+		"checks": [
+			"src/lib/components/input/input.svelte.spec.ts",
+			"src/lib/components/input/phone/phone-mask.spec.ts",
+			"src/lib/components/input/location/location.spec.ts",
+			"src/lib/components/input/input-a11y.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/input/index.d.ts",
+		"before": "deb5077e531b338a13881026afeb634107b6c0f9843c7593c0b46cfe935c4980",
+		"after": "4eaea56452a149c61210c3432502bb0853f6a5d9cd90b20fc1685d1062d43b97",
+		"reason": "Internal file move only: the phone, location, currency, pin and file controls live in their own folders (input/phone/, input/location/, input/currency/, input/pin/, input/file/), as color/ and time/ already do. Deep paths are not package exports; every exported name, namespace member and prop type is unchanged. Today: no consumer import or type changes. Tomorrow: none implied.",
+		"checks": [
+			"src/lib/components/input/input.svelte.spec.ts",
+			"src/lib/components/input/phone/phone-mask.spec.ts",
+			"src/lib/components/input/location/location.spec.ts",
+			"src/lib/components/input/input-a11y.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/input/input-location.svelte.d.ts",
+		"before": "4cdd1d2ef46e3a638df95bc80f093eeaccb3f81e55f8b73bc47b47dfe2680190",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Internal file move only: the phone, location, currency, pin and file controls live in their own folders (input/phone/, input/location/, input/currency/, input/pin/, input/file/), as color/ and time/ already do. Deep paths are not package exports; every exported name, namespace member and prop type is unchanged. Today: no consumer import or type changes. Tomorrow: none implied.",
+		"checks": [
+			"src/lib/components/input/input.svelte.spec.ts",
+			"src/lib/components/input/phone/phone-mask.spec.ts",
+			"src/lib/components/input/location/location.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/input/input-phone-control.svelte.d.ts",
+		"before": "60aebf035c38ab6b67f1e290fd98d847f01f9b80f65b4db61d6c34639c082eba",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Internal file move only: the phone, location, currency, pin and file controls live in their own folders (input/phone/, input/location/, input/currency/, input/pin/, input/file/), as color/ and time/ already do. Deep paths are not package exports; every exported name, namespace member and prop type is unchanged. Today: no consumer import or type changes. Tomorrow: none implied.",
+		"checks": [
+			"src/lib/components/input/input.svelte.spec.ts",
+			"src/lib/components/input/phone/phone-mask.spec.ts",
+			"src/lib/components/input/location/location.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/input/location/location-control.svelte.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "b230d8e4265e8f55e18a0eaea51a4e4923e446d68f01b7c749a193873c57ec90",
+		"reason": "Internal file move only: the phone, location, currency, pin and file controls live in their own folders (input/phone/, input/location/, input/currency/, input/pin/, input/file/), as color/ and time/ already do. Deep paths are not package exports; every exported name, namespace member and prop type is unchanged. Today: no consumer import or type changes. Tomorrow: none implied.",
+		"checks": [
+			"src/lib/components/input/input.svelte.spec.ts",
+			"src/lib/components/input/phone/phone-mask.spec.ts",
+			"src/lib/components/input/location/location.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/input/phone/phone-control.svelte.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "1efe77a1be5b95c2924cc09f45be0be916d4c659e198f830bb9825750e0af591",
+		"reason": "Internal file move only: the phone, location, currency, pin and file controls live in their own folders (input/phone/, input/location/, input/currency/, input/pin/, input/file/), as color/ and time/ already do. Deep paths are not package exports; every exported name, namespace member and prop type is unchanged. Today: no consumer import or type changes. Tomorrow: none implied.",
+		"checks": [
+			"src/lib/components/input/input.svelte.spec.ts",
+			"src/lib/components/input/phone/phone-mask.spec.ts",
+			"src/lib/components/input/location/location.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/input/currency/currency-control.svelte.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "7618e9e65fe1d5d73c3a4c4e2084a07ddd586800bc579776c78c42219c466070",
+		"reason": "Internal file move only: the phone, location, currency, pin and file controls live in their own folders (input/phone/, input/location/, input/currency/, input/pin/, input/file/), as color/ and time/ already do. Deep paths are not package exports; every exported name, namespace member and prop type is unchanged. Today: no consumer import or type changes. Tomorrow: none implied.",
+		"checks": [
+			"src/lib/components/input/input.svelte.spec.ts",
+			"src/lib/components/input/input-a11y.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/input/file/file-control.svelte.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "5dcc38dfda5f3b4acf2b99077ccc094cb8437399ee2501ef35d587c2cfa2a183",
+		"reason": "Internal file move only: the phone, location, currency, pin and file controls live in their own folders (input/phone/, input/location/, input/currency/, input/pin/, input/file/), as color/ and time/ already do. Deep paths are not package exports; every exported name, namespace member and prop type is unchanged. Today: no consumer import or type changes. Tomorrow: none implied.",
+		"checks": [
+			"src/lib/components/input/input.svelte.spec.ts",
+			"src/lib/components/input/input-a11y.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/input/input-currency-control.svelte.d.ts",
+		"before": "6b088f63c140c4092c60dda38aa65ff86a664ddc1d7fa2d93c28d9b47e409d24",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Internal file move only: the phone, location, currency, pin and file controls live in their own folders (input/phone/, input/location/, input/currency/, input/pin/, input/file/), as color/ and time/ already do. Deep paths are not package exports; every exported name, namespace member and prop type is unchanged. Today: no consumer import or type changes. Tomorrow: none implied.",
+		"checks": [
+			"src/lib/components/input/input.svelte.spec.ts",
+			"src/lib/components/input/input-a11y.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/input/input-file-control.svelte.d.ts",
+		"before": "32e5bb186f89819be8e2c1bbe293d199aeb30e3df45c7ae4abdbfd2cd9cc037e",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Internal file move only: the phone, location, currency, pin and file controls live in their own folders (input/phone/, input/location/, input/currency/, input/pin/, input/file/), as color/ and time/ already do. Deep paths are not package exports; every exported name, namespace member and prop type is unchanged. Today: no consumer import or type changes. Tomorrow: none implied.",
+		"checks": [
+			"src/lib/components/input/input.svelte.spec.ts",
+			"src/lib/components/input/input-a11y.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/input/input-pin-control.svelte.d.ts",
+		"before": "93b7424433279d9e228d4c97e7c62a25b204095458823397938434a3b48b0dc1",
+		"after": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"reason": "Internal file move only: the phone, location, currency, pin and file controls live in their own folders (input/phone/, input/location/, input/currency/, input/pin/, input/file/), as color/ and time/ already do. Deep paths are not package exports; every exported name, namespace member and prop type is unchanged. Today: no consumer import or type changes. Tomorrow: none implied.",
+		"checks": [
+			"src/lib/components/input/input.svelte.spec.ts",
+			"src/lib/components/input/input-a11y.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/input/pin/pin-control.svelte.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "6257f666de0f4fbe7c1b69dd1b7886a50da5c04d9a55d86ec0bab6bbd8ffcc8f",
+		"reason": "Internal file move only: the phone, location, currency, pin and file controls live in their own folders (input/phone/, input/location/, input/currency/, input/pin/, input/file/), as color/ and time/ already do. Deep paths are not package exports; every exported name, namespace member and prop type is unchanged. Today: no consumer import or type changes. Tomorrow: none implied.",
+		"checks": [
+			"src/lib/components/input/input.svelte.spec.ts",
+			"src/lib/components/input/input-a11y.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/public/components/input.d.ts",
+		"before": "6ae643bf22f1d63bd53b6437c31a0d158e3a3d04f46203e1a12a49df5dc2d3ab",
+		"after": "4d8c7758cbba0d57719784adc146f71601a014f1af4f08aa5e9a27d8cbf99f0d",
+		"reason": "Internal file move only: the phone, location, currency, pin and file controls live in their own folders (input/phone/, input/location/, input/currency/, input/pin/, input/file/), as color/ and time/ already do. Deep paths are not package exports; every exported name, namespace member and prop type is unchanged. Today: no consumer import or type changes. Tomorrow: none implied.",
+		"checks": [
+			"src/lib/components/input/input.svelte.spec.ts",
+			"src/lib/components/input/input-a11y.svelte.spec.ts"
 		]
 	}
 ]

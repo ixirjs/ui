@@ -51,7 +51,7 @@ describe('Dialog.Root portal surface', () => {
 	});
 
 	it('does not lock, inert, or expose aria-modal for an open non-modal dialog', async () => {
-		const { unmount } = render(Fixture, {
+		render(Fixture, {
 			firstOpen: true,
 			secondOpen: false,
 			firstType: 'non-modal'
@@ -66,12 +66,10 @@ describe('Dialog.Root portal surface', () => {
 		expect(first.getAttribute('aria-modal')).toBeNull();
 		expect(document.body.style.overflow).toBe('');
 		expect(localBackground.inert).toBe(false);
-
-		unmount();
 	});
 
 	it('does not lock or inert for a disabled modal', async () => {
-		const { unmount } = render(Fixture, {
+		render(Fixture, {
 			firstOpen: true,
 			secondOpen: false,
 			firstDisabled: true
@@ -83,7 +81,5 @@ describe('Dialog.Root portal surface', () => {
 		)!;
 		expect(document.body.style.overflow).toBe('');
 		expect(localBackground.inert).toBe(false);
-
-		unmount();
 	});
 });

@@ -1,0 +1,16 @@
+{
+	"$comment": "Read by the ixir() Vite plugin's `fuse` optimization. The unit is one DAY, the part a calendar renders 42 times: the root alone, dispatching through its recipe's leaf ({ el, leaf, args }) so `as` still applies, with the shipped default cell as its `fallback`. Root, Header and Body render their own markup (rows, `{#each}`), which a fused template cannot express, so they are not parts here.",
+	"family": "calendar",
+	"recipes": "./recipes.svelte",
+	"parts": {
+		"calendar-day.svelte": {
+			"recipe": "calendarDay",
+			"tag": "button",
+			"root": true,
+			"id": false,
+			"dispatch": true,
+			"input": ["day", "as", "onclick"],
+			"fallback": "./calendar-day.svelte#defaultDay"
+		}
+	}
+}

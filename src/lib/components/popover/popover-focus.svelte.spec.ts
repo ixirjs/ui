@@ -6,7 +6,7 @@ import FocusProbe from '$ixirjs/ui/test/components/popover/popover-focus-probe.t
 
 describe('Popover focus restore on outside press', () => {
 	it('leaves focus on a focusable element the user pressed', async () => {
-		const { unmount } = render(FocusProbe);
+		render(FocusProbe);
 		const trigger = document.querySelector<HTMLButtonElement>('#popover-trigger')!;
 		const input = document.querySelector<HTMLInputElement>('#outside-input')!;
 
@@ -15,7 +15,5 @@ describe('Popover focus restore on outside press', () => {
 		await tick();
 		expect(trigger).toHaveAttribute('aria-expanded', 'false');
 		expect(document.activeElement).toBe(input);
-
-		unmount();
 	});
 });

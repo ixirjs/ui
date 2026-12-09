@@ -27,10 +27,11 @@
  * its root's `presets?.<slot>` layer, which puts it on the kernel's generic lane — the
  * `lane-triage.ts` entries that `family-lane-audit.spec.ts` requires are printed, not written.
  *
- * A docs page under `src/routes/docs/components/<name>/` is emitted too — `--no-docs` skips it,
- * `--category` picks its catalog group (default `Display`). The sidebar entry, catalog card,
- * breadcrumbs and prev/next links all derive from that page's `shared.ts` via `$docs/registry`,
- * so the directory is the whole registration.
+ * Docs are emitted too — `--no-docs` skips them, `--category` picks the catalog group (default
+ * `Display`): the family's `docs.ts` (metadata and its `examples` list) and
+ * `examples/basic.svelte` beside its code. The sidebar entry, catalog card, breadcrumbs, prev/next
+ * links and the page itself all derive from `docs.ts` via `$docs/model`, so those files are the
+ * whole registration.
  */
 import { writeFileSync, readFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -388,35 +389,21 @@ export function planPublic(name, slotInput, { static: isStatic = false } = {}) {
 const DOCS_DIR = join(ROOT, 'src/routes/docs/components');
 
 /**
- * The four files a docs page is made of, in the shape the other 41 already have.
+ * A family's docs, in the shape the other 50 already have: `family` files go beside its code,
+ * `page` files under the docs route.
  *
- * `props.ts` is deliberately absent: `scripts/sync-props.mjs` generates it from the family's own
- * `types.ts`, and a scaffolded copy would be a second, immediately-stale source. That is also why
- * `sync:props` is the first of the printed next steps — `content.svelte` imports the tables this
- * plan does not write, so the page does not type-check until the generator has run once.
+ * There is no `content.svelte`: `DocFamilyPage` renders the family from `src/docs/model.ts`. The route
+ * directory gets an empty `props.ts` only so `scripts/sync-props.mjs` finds the family and fills it
+ * from `types.ts`; `sync:props` is the first of the printed next steps, since the model's prop
+ * tables stay empty until it has run.
  *
  * Everything else the page needs is derived: the sidebar entry, the catalog card, the breadcrumb
- * trail and the prev/next links all come from `shared.ts` via `$docs/registry`, so creating this
- * directory is the whole of "add a component to the docs".
+ * trail and the prev/next links all come from `docs.ts` via `$docs/registry`, and the preset
+ * snippet from the default preset, so writing these files is the whole of "add a component to the docs".
  */
 export function planDocs(name, slotInput, { static: isStatic = false, category = 'Display' } = {}) {
 	const n = names(name);
 	const slots = isStatic ? [{ slot: 'root' }] : parseSlots(slotInput);
-
-	// `sync-props.mjs` exports one table per `*Props` type, named by lowercasing the type's first
-	// letter. For a bonded family that is `<Family><Slot>Props`; a static one declares `<Family>Props`.
-	const tableFor = (slot) => (isStatic ? `${n.camel}Props` : `${n.camel}${pascal(slot)}Props`);
-	const labelFor = (slot) =>
-		isStatic ? n.Pascal : slot === 'root' ? `${n.Pascal}.Root` : `${n.Pascal}.${pascal(slot)}`;
-	const presetFor = (slot) => (slot === 'root' ? n.kebab : `${n.kebab}.${slot}`);
-
-	const tables = slots.map(({ slot }) => tableFor(slot));
-	const sections = slots
-		.map(
-			({ slot }) =>
-				`\t\t{ label: '${labelFor(slot)}', presetKey: '${presetFor(slot)}', props: ${tableFor(slot)} }`
-		)
-		.join(',\n');
 
 	const usage = isStatic
 		? `<${n.Pascal}>${TODO}</${n.Pascal}>`
@@ -427,13 +414,13 @@ export function planDocs(name, slotInput, { static: isStatic = false, category =
 
 	const example = isStatic
 		? `<script lang="ts">
-	import { ${n.Pascal} } from '$lib/components/${n.kebab}';
+	import { ${n.Pascal} } from '@ixirjs/ui/components/${n.kebab}';
 </script>
 
 ${usage}
 `
 		: `<script lang="ts">
-	import { ${n.Pascal} } from '$lib/components/${n.kebab}';
+	import { ${n.Pascal} } from '@ixirjs/ui/components/${n.kebab}';
 </script>
 
 <${n.Pascal}.Root>
@@ -442,24 +429,9 @@ ${usage}
 `;
 
 	return {
-		'+page.svelte': `<script lang="ts">
-	import { metadata } from './shared';
-	import Content from './content.svelte';
-</script>
-
-<svelte:head>
-	<title>{metadata.title}</title>
-	<meta name="description" content={metadata.description} />
-</svelte:head>
-
-<Content contentType="html" />
-`,
-
-		'shared.ts': `const presetCode = \`import { setPreset } from '@ixirjs/ui/preset';
-
-const preset = setPreset({
-	'${presetFor('root')}': () => ({ class: '${TODO}' })
-});\`;
+		// Beside the family's code under `src/lib/components/<name>/`, never shipped (prune-dist).
+		family: {
+			'docs.ts': `import type { ComponentDocMeta } from '$docs/types';
 
 export const metadata = {
 	title: '${n.Pascal} - IXIR UI',
@@ -467,71 +439,26 @@ export const metadata = {
 	componentTitle: '${n.Pascal}',
 	componentDescription: '${TODO} — the page subtitle, a sentence or two.',
 	summary: '${TODO} — the terse catalog-card blurb, no trailing period',
-	category: '${category}' as const,
-	componentType: '${isStatic ? 'simple' : 'compound'}' as const,
-	status: 'beta' as const,
+	category: '${category}',
+	componentType: '${isStatic ? 'simple' : 'compound'}',
+	status: 'beta',
 	packageName: '@ixirjs/ui',
 	importCode: "import { ${n.Pascal} } from '@ixirjs/ui';",
-	examples: {
-		preset: presetCode
-	},
 	accessibility: ['${TODO} — one line per guarantee: roles, keyboard, focus, screen-reader']
-};
+} satisfies ComponentDocMeta;
+
+/** Shown on the page, served by \`get-example\`; ordered. Every \`examples/*.svelte\` is listed (\`model.spec.ts\`). */
+export const examples = [
+	{ file: 'basic.svelte', title: 'Basic ${n.Pascal}', description: '${TODO} — what this example shows.' }
+];
 `,
-
-		'content.svelte': `<script lang="ts">
-	import { createExampleLoader } from '$docs/utils/example-loader';
-	import { DocComponentPage, DocExample, DocCode, DocPropsTabs } from '$docs/components';
-	import type { PropsSection } from '$docs/components';
-	import { ${tables.join(', ')} } from './props';
-	import { metadata } from './shared';
-	import type { DocMode } from '$docs/context/doc-mode.svelte';
-	import type { Frontmatter } from '$docs/md/frontmatter';
-
-	let { contentType = 'html' }: { contentType?: DocMode } = $props();
-
-	const frontmatter: Frontmatter = {
-		id: '${n.kebab}',
-		title: '${n.Pascal}',
-		category: 'components',
-		depth: 'beginner',
-		prerequisites: [],
-		related: []
-	};
-
-	const apiSections: PropsSection[] = [
-${sections}
-	];
-
-	const _loaders = import.meta.glob('./examples/*.svelte');
-	const _sources = import.meta.glob('./examples/*.svelte', {
-		query: '?raw',
-		import: 'default',
-		eager: true
-	}) as Record<string, string>;
-	const ex = createExampleLoader(_loaders, _sources);
-</script>
-
-<DocComponentPage {contentType} {metadata} {frontmatter}>
-	{#snippet preset()}
-		<DocCode code={metadata.examples.preset} lang="typescript" />
-	{/snippet}
-
-	{#snippet examples()}
-		<DocExample
-			title="Basic ${n.Pascal}"
-			description="${TODO} — what this example shows."
-			{...ex('./examples/basic.svelte')}
-		/>
-	{/snippet}
-
-	{#snippet apiReference()}
-		<DocPropsTabs sections={apiSections} />
-	{/snippet}
-</DocComponentPage>
-`,
-
-		'examples/basic.svelte': example
+			'examples/basic.svelte': example
+		},
+		// No page: `DocFamilyPage` renders every family from the model. The route directory still
+		// has to exist, because `sync-props.mjs` finds families there and writes their `props.ts`.
+		page: {
+			'props.ts': `// Generated by scripts/sync-props.mjs — run \`bun run sync:props\`.\nexport {};\n`
+		}
 	};
 }
 
@@ -637,12 +564,14 @@ function main() {
 	// An out-of-tree preview gets its docs page beside the family rather than in the routes tree,
 	// for the same reason `--out` skips the preset manifest: nothing outside the repo's own
 	// directories should be written on the strength of a preview flag.
-	const docs = options.docs
+	const plannedDocs = options.docs
 		? planDocs(options.name, options.slots, {
 				static: options.static,
 				category: options.category
 			})
-		: {};
+		: { family: {}, page: {} };
+	const docs = plannedDocs.page;
+	const familyDocs = plannedDocs.family;
 	const docsTarget = options.out
 		? join(options.out, options.name, 'docs')
 		: join(DOCS_DIR, options.name);
@@ -655,7 +584,7 @@ function main() {
 		: join(PUBLIC_DIR, `${options.name}.ts`);
 
 	if (options.dry) {
-		for (const [file, content] of Object.entries(files)) {
+		for (const [file, content] of Object.entries({ ...files, ...familyDocs })) {
 			console.log(`\n─── ${join(target, file)} ${'─'.repeat(Math.max(0, 60 - file.length))}`);
 			console.log(content);
 		}
@@ -682,16 +611,24 @@ function main() {
 	if (publicSource && existsSync(publicTarget)) {
 		throw new Error(`${publicTarget} already exists`);
 	}
+	if (existsSync(join(target, 'docs.ts')) && Object.keys(familyDocs).length > 0) {
+		throw new Error(`${join(target, 'docs.ts')} already exists`);
+	}
 	if (Object.keys(files).length > 0) {
 		mkdirSync(target, { recursive: true });
 		for (const [file, content] of Object.entries(files)) {
 			writeFileSync(join(target, file), content);
 		}
 	}
-	for (const [file, content] of Object.entries(docs)) {
-		const path = join(docsTarget, file);
-		mkdirSync(dirname(path), { recursive: true });
-		writeFileSync(path, content);
+	for (const [dir, planned] of [
+		[docsTarget, docs],
+		[target, familyDocs]
+	]) {
+		for (const [file, content] of Object.entries(planned)) {
+			const path = join(dir, file);
+			mkdirSync(dirname(path), { recursive: true });
+			writeFileSync(path, content);
+		}
 	}
 	if (publicSource) {
 		mkdirSync(dirname(publicTarget), { recursive: true });
@@ -747,12 +684,11 @@ function main() {
 				'add the family to src/lib/index.ts if it belongs on the root barrel',
 				'bun run check && bun run lint && bun run test:unit -- --run'
 			];
-	// First, not last: `content.svelte` imports the prop tables, and nothing generates them until
-	// this runs — so the page does not type-check in between.
+	// First, not last: the page's prop tables are empty until this runs.
 	if (Object.keys(docs).length > 0) {
 		steps.unshift(
-			'bun run sync:props — writes the props.ts the docs page imports',
-			`fill the ${TODO}s in the docs page — shared.ts copy, the basic example, accessibility`
+			'bun run sync:props — writes the props.ts the docs page reads',
+			`fill the ${TODO}s in the docs — docs.ts copy, the basic example, accessibility`
 		);
 	}
 	if (!options.presets || options.out) {

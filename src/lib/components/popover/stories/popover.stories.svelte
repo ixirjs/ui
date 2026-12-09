@@ -32,16 +32,13 @@
 					'right',
 					'right-start',
 					'right-end'
-				],
-				description: 'Preferred placement of the popover relative to its trigger'
+				]
 			},
 			disabled: {
-				control: 'boolean',
-				description: 'Disable trigger interaction and prevent the popover from opening'
+				control: 'boolean'
 			},
 			offset: {
-				control: 'number',
-				description: 'Distance in pixels between the trigger and the popover content'
+				control: 'number'
 			}
 		}
 	});

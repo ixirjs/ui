@@ -12,7 +12,7 @@ const parts = () => ({
 
 describe('Pagination', () => {
 	it('projects page boundaries and moves pages, round-tripping through bind:page', async () => {
-		const { unmount } = render(PaginationTest, { pageSize: 10, total: 25 });
+		render(PaginationTest, { pageSize: 10, total: 25 });
 		const { root, previous, next, page, bound } = parts();
 
 		// A navigation landmark, and the controls are real buttons that cannot submit a form.
@@ -47,8 +47,6 @@ describe('Pagination', () => {
 		previous.click();
 		await Promise.resolve();
 		expect(page).toHaveTextContent('2');
-
-		unmount();
 	});
 
 	it('reports each committed page once, with the bond, the event and the reason', async () => {
@@ -59,7 +57,7 @@ describe('Pagination', () => {
 			event: boolean;
 			bond: boolean;
 		}> = [];
-		const { unmount } = render(PaginationTest, {
+		render(PaginationTest, {
 			pageSize: 10,
 			total: 25,
 			onpagechange: (page, context) =>
@@ -90,23 +88,19 @@ describe('Pagination', () => {
 		previous.click();
 		await Promise.resolve();
 		expect(calls.at(-1)).toMatchObject({ page: 2, reason: 'previous' });
-
-		unmount();
 	});
 
 	it('stays put while disabled', async () => {
-		const { unmount } = render(PaginationTest, { pageSize: 10, total: 25, disabled: true });
+		render(PaginationTest, { pageSize: 10, total: 25, disabled: true });
 		const { next, page } = parts();
 
 		next.click();
 		await Promise.resolve();
 		expect(page).toHaveTextContent('1');
-
-		unmount();
 	});
 
 	it('keeps advancing when the total is unknown', async () => {
-		const { unmount } = render(PaginationTest, { pageSize: 10 });
+		render(PaginationTest, { pageSize: 10 });
 		const { root, next, page } = parts();
 
 		expect(root.getAttribute('data-page-count')).toBeNull();
@@ -115,7 +109,5 @@ describe('Pagination', () => {
 		next.click();
 		await Promise.resolve();
 		expect(page).toHaveTextContent('2');
-
-		unmount();
 	});
 });

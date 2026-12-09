@@ -21,10 +21,11 @@
 		},
 		argTypes: {
 			disabled: {
-				control: 'boolean',
-				description: 'Disable the context menu so right-clicking does nothing'
+				description: 'Disable the context menu so right-clicking does nothing',
+				control: 'boolean'
 			},
 			placement: {
+				description: 'Preferred placement of the menu relative to the cursor position',
 				control: 'select',
 				options: [
 					'top',
@@ -39,8 +40,7 @@
 					'right',
 					'right-start',
 					'right-end'
-				],
-				description: 'Preferred placement of the menu relative to the cursor position'
+				]
 			}
 		}
 	});

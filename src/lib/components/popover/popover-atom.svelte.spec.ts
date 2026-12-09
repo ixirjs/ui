@@ -56,7 +56,7 @@ describe('Popover rendered parts', () => {
 	});
 
 	it('applies root-owned layers to every bonded Popover part', async () => {
-		const { unmount, rerender } = render(LayerProbe, {
+		const { rerender } = render(LayerProbe, {
 			presets: {
 				trigger: { class: 'instance-trigger', attrs: { 'data-instance': 'trigger' } },
 				overlay: { class: 'instance-overlay', attrs: { 'data-instance': 'overlay' } },
@@ -81,6 +81,5 @@ describe('Popover rendered parts', () => {
 			presets: { trigger: { class: 'instance-trigger-next', attrs: { 'data-instance': 'next' } } }
 		});
 		expect(document.querySelector('.instance-trigger-next[data-instance="next"]')).not.toBeNull();
-		unmount();
 	});
 });

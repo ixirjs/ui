@@ -30,16 +30,15 @@
 					'right',
 					'right-start',
 					'right-end'
-				],
-				description: 'Preferred placement of the tooltip relative to its trigger'
+				]
 			},
 			disabled: {
-				control: 'boolean',
-				description: 'Disable the trigger and prevent the tooltip from opening'
+				description: 'Disable the trigger and prevent the tooltip from opening',
+				control: 'boolean'
 			},
 			offset: {
-				control: 'number',
-				description: 'Distance in pixels between the trigger and the tooltip content'
+				description: 'Distance in pixels between the trigger and the tooltip content',
+				control: 'number'
 			}
 		}
 	});

@@ -2,12 +2,16 @@
 	import { Tab, Tabs } from '$ixirjs/ui/components/tabs';
 
 	// `value` names no tab, so nothing is selected; `zero` is disabled, so `one` must take the stop.
-	let { value = 'none', dir = 'ltr' }: { value?: string; dir?: 'ltr' | 'rtl' } = $props();
-	const values = [
-		{ value: 'zero', disabled: true },
+	let {
+		value = 'none',
+		dir = 'ltr',
+		zeroDisabled = true
+	}: { value?: string; dir?: 'ltr' | 'rtl'; zeroDisabled?: boolean } = $props();
+	const values = $derived([
+		{ value: 'zero', disabled: zeroDisabled },
 		{ value: 'one', disabled: false },
 		{ value: 'two', disabled: false }
-	];
+	]);
 </script>
 
 <div {dir}>

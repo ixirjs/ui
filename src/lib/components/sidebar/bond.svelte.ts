@@ -28,9 +28,11 @@ export class SidebarBond extends OverlayBond<SidebarBondProps> {
 	static override create(props: SidebarBondProps | OverlayLike = {}): SidebarBond {
 		return new SidebarBond(props as SidebarBondProps);
 	}
+	/** @deprecated Use `SidebarContext.get()`. */
 	static get(): SidebarBond | undefined {
 		return SidebarContext.get();
 	}
+	/** @deprecated Use `SidebarContext.getOrThrow()`. */
 	static getOrThrow(message?: string): SidebarBond {
 		return SidebarContext.getOrThrow(message);
 	}

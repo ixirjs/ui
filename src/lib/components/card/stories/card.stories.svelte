@@ -8,7 +8,7 @@
 			disabled: false
 		},
 		argTypes: {
-			disabled: { control: 'boolean', description: 'Disable interaction and dim the card' }
+			disabled: { control: 'boolean' }
 		}
 	});
 </script>

@@ -7,7 +7,7 @@ import {
 	createRovingFocus,
 	createSelection,
 	createTypeahead,
-	StagedChange
+	createControlled
 } from '$ixirjs/ui/capability';
 import {
 	menuSource,
@@ -31,6 +31,7 @@ import type { StateChangeContext } from '$ixirjs/ui/types';
 import { createDateState } from './date.svelte';
 import { profiles, type PopupFamily, type PopupProfile } from './profiles';
 import type { PopupProps, PopupBonds } from './types';
+import { byId } from '$ixirjs/ui/utils/dom.svelte';
 
 class PositionState {
 	position = $state<ComputePositionReturn>();
@@ -147,8 +148,11 @@ export class PopupBond<F extends PopupFamily = PopupFamily> {
 	readonly profile: Readonly<PopupProfile>;
 	readonly name: string;
 	readonly ids = $state<Partial<Record<OverlayPart, string>>>({});
-	#commit: ((next: boolean, context: StateChangeContext<never>) => void) | undefined;
-	readonly #staged = new StagedChange<OverlayOpenChange>();
+	readonly #open = createControlled<boolean, OverlayOpenChange>({
+		get: () => this.isOpen,
+		write: (open) => (this.props.open = open),
+		bond: this
+	});
 	#disposed = $state(false);
 	#exiting = $state(false);
 	// Captured once, at construction (the root's init): the registry and ambient portal the target
@@ -210,11 +214,11 @@ export class PopupBond<F extends PopupFamily = PopupFamily> {
 	}
 
 	bindCommit(commit: (next: boolean, context: StateChangeContext<this>) => void) {
-		this.#commit = commit;
+		this.#open.bind(commit);
 	}
 	dispose() {
 		this.#disposed = true;
-		this.#staged.clear();
+		this.#open.clear();
 		this.#collection?.typeahead.destroy();
 		this.#collection?.items.clear();
 	}
@@ -278,20 +282,14 @@ export class PopupBond<F extends PopupFamily = PopupFamily> {
 		else this.open();
 	}
 	#setOpen(open: boolean) {
-		if (this.#disposed || open === this.isOpen) return;
-		if (this.#commit)
-			this.#commit(open, {
-				...this.takeOpenChangeContext(),
-				bond: this
-			} as StateChangeContext<never>);
-		else this.props.open = open;
+		if (!this.#disposed) this.#open.set(open);
 	}
 	stageOpenChange(context: OverlayOpenChange) {
 		if (this.#disposed) return;
-		this.#staged.stage(context);
+		this.#open.stage(context);
 	}
 	takeOpenChangeContext(): OverlayOpenChange {
-		return this.#staged.take();
+		return this.#open.take();
 	}
 	attachPart(part: OverlayPart, id: string) {
 		this.ids[part] = id;
@@ -304,7 +302,7 @@ export class PopupBond<F extends PopupFamily = PopupFamily> {
 	}
 	element(part: OverlayPart): HTMLElement | null {
 		const id = this.ids[part];
-		return id !== undefined && typeof document !== 'undefined' ? document.getElementById(id) : null;
+		return id === undefined ? null : (byId(id) ?? null);
 	}
 	get position() {
 		return this.#position?.position;

@@ -1,10 +1,9 @@
 // Generated/checked inventory of preset slots shipped by the component library.
 // Keep sorted. `manifest.spec.ts` verifies every statically-declared production fallback is present,
 // and every `${bond.name}.<part>` key a popup profile resolves at runtime.
-// Deprecated keys, kept per ADR 0011 for presets that still set them: no shipped part resolves
-// `datagrid.sort-icon`, `layer`, `layer.inner`, `progress`, `root.portals`, `stepper.step`,
-// `stepper.step.body`, `stepper.step.content`. Card.Body resolves `card.body` as a layer over
-// its `card.content` base.
+// Deprecated keys, kept per ADR 0011 for presets that still set them: no shipped part resolves the
+// keys in `DEPRECATED_PRESET_KEYS` (`src/docs/preset-code.ts`, which skips them in the docs). Card.Body
+// resolves `card.body` as a layer over its `card.content` base.
 // `date-picker.*` keys are what popup parts resolve under the DatePicker bond (`${bond.name}.<part>`);
 // the own parts of the family keep `datepicker.*`.
 // No comments inside the array: scaffold.mjs parses and rewrites it.

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { onDestroy, untrack } from 'svelte';
-	import { StepBond, StepContext } from './bond.svelte';
+	import { untrack } from 'svelte';
+	import { stepRoot } from './recipes';
 	import type { StepRootProps } from './types';
 
 	const ID = $props.id();
@@ -17,30 +17,15 @@
 		factory = undefined
 	}: StepRootProps = $props();
 
-	const bondProps = {
-		get id() {
-			return ID;
-		},
-		get index() {
-			return index;
-		},
-		get disabled() {
-			return disabled;
-		},
-		get completed() {
-			return completed;
-		},
-		get optional() {
-			return optional;
-		}
-	};
-	// `factory` is read once, at init, by design.
-	const build = untrack(() => factory);
-	const bond = StepContext.share(build ? build(bondProps) : StepBond.create(bondProps));
-	// Registered at init — document order — and released on teardown.
-	const unmountStep = bond.mount(bond);
-	onDestroy(() => unmountStep());
+	// `factory` is read once, at init, by design. `leaf` renders the children alone.
+	const { bond, el, leaf, args } = stepRoot(ID, {
+		index: () => index,
+		disabled: () => disabled,
+		completed: () => completed,
+		optional: () => optional,
+		factory: untrack(() => factory)
+	});
 	export const getBond = () => bond;
 </script>
 
-{@render children?.({ step: bond })}
+{@render leaf(el, children, args)}

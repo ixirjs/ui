@@ -4,13 +4,7 @@
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 	import type { Base, HtmlElementTagName } from '$ixirjs/ui/authoring';
 	import { OverlayContext } from '$ixirjs/ui/components/overlay/model.svelte';
-	import {
-		backdropPress,
-		modalRootAttrs,
-		surfaceKeydown,
-		useModal,
-		useModalRoot
-	} from '$ixirjs/ui/components/overlay/behavior.svelte';
+	import { modalRootAttrs, useModalSurface } from '$ixirjs/ui/components/overlay/behavior.svelte';
 	import { DialogBond, DialogContext } from './bond.svelte';
 	import type { DialogProps } from './types';
 
@@ -71,27 +65,18 @@
 
 	// The surface element, captured reactively: the modal effects (inert siblings) need it, and the
 	// portal surface renders it only once its sink has resolved — after this root's first effect.
-	const { root, captureRoot } = useModalRoot();
 	const rootId = untrack(() => restProps.id as string | undefined) ?? Kernel.id(ID, 'dialog-root');
-	bond.attachPart('root', rootId);
-	useModal(bond, { root });
-	// Consumer first; preventing default keeps the escape/tab-trap policy from running.
-	const surface = surfaceKeydown(bond);
-	function keydown(event: KeyboardEvent) {
-		onkeydown?.(event as never);
-		if (!event.defaultPrevented) surface(event);
-	}
-
-	function onclickDialogElement(event: MouseEvent) {
-		onclick?.(event);
-		if (event.defaultPrevented) return;
-		backdropPress(bond, event, { enabled: type === 'modal' });
-	}
+	const surface = useModalSurface(bond, {
+		id: rootId,
+		onkeydown: () => onkeydown as ((event: KeyboardEvent) => void) | undefined,
+		onclick: () => onclick,
+		backdrop: () => type === 'modal'
+	});
 </script>
 
 <!-- Handed to `PortalSurface` — another component — so the modal projection is passed literally. -->
 <PortalSurface
-	{@attach captureRoot}
+	{@attach surface.captureRoot}
 	owner={bond}
 	band="modal"
 	{order}
@@ -108,8 +93,8 @@
 	]}
 	id={rootId}
 	{...modalRootAttrs(bond)}
-	onclick={onclickDialogElement}
-	onkeydown={keydown}
+	onclick={surface.onclick}
+	onkeydown={surface.onkeydown}
 	{...restProps}
 >
 	<ActivePortal>

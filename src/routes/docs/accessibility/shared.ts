@@ -1,4 +1,4 @@
-import tabsCode from '../components/tabs/examples/basic.svelte?raw';
+import tabsCode from '$lib/components/tabs/examples/basic.svelte?raw';
 
 export const metadata = {
 	title: 'Accessibility - IXIR UI',

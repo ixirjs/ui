@@ -7,6 +7,9 @@ import { extractMotion, mergeMotionConfig } from './motion';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyVariantDefinition = VariantDefinition<any>;
 
+// A definition's variant map, read by key then by value without knowing the consumer's union.
+type VariantSlots = Record<string, Record<string, unknown> | undefined>;
+
 // Effective value for `key`: an override wins, then own props key (even undefined), else defaults —
 // no spread. `overrides` is a part's `variantProps()`, looked up ahead of the consumer's props so the
 // Kernel never copies the rest-props proxy into a merged object.
@@ -168,8 +171,7 @@ export function resolveVariants(
 						matched = false;
 						break;
 					}
-					// eslint-disable-next-line @typescript-eslint/no-explicit-any
-					const slot = (variantMap as any)[key]?.[hit.values[i] as string];
+					const slot = (variantMap as VariantSlots)[key]?.[hit.values[i] as string];
 					if (slot !== hit.slots[i]) {
 						matched = false;
 						break;
@@ -207,8 +209,7 @@ export function resolveVariants(
 		for (const key of variantKeys) {
 			const value = effectivePropValue(props, effectiveDefaults, key, overrides);
 			if (value === undefined) continue;
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			const variantValue = (variantMap as any)[key]?.[value as string];
+			const variantValue = (variantMap as VariantSlots)[key]?.[value as string];
 			if (variantValue === undefined) continue;
 
 			const resolved = typeof variantValue === 'function' ? variantValue(bond) : variantValue;
@@ -279,8 +280,7 @@ export function resolveVariants(
 				propVals.push(undefined);
 				continue;
 			}
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			const slot = (variantMap as any)[key]?.[value as string];
+			const slot = (variantMap as VariantSlots)[key]?.[value as string];
 			slots.push(slot);
 			if (slot === undefined || !storableVariantSlot(slot)) {
 				storable = false;
@@ -381,13 +381,10 @@ type PresetDefCacheEntry = {
 const presetDefCache = new WeakMap<object, PresetDefCacheEntry>();
 
 function getOrBuildPresetDef(
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	presetVariants: Record<string, any>,
+	presetVariants: Record<string, unknown>,
 	presetClass: ClassValue | undefined,
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	presetCompounds: Array<Record<string, any>> | undefined,
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	presetDefaults: Record<string, any> | undefined
+	presetCompounds: Array<Record<string, unknown>> | undefined,
+	presetDefaults: Record<string, unknown> | undefined
 ): AnyVariantDefinition {
 	const cached = presetDefCache.get(presetVariants);
 	if (
@@ -403,8 +400,7 @@ function getOrBuildPresetDef(
 		variants: presetVariants,
 		compounds: presetCompounds ?? [],
 		defaults: presetDefaults ?? {}
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	} as any as AnyVariantDefinition;
+	} as unknown as AnyVariantDefinition;
 	presetDefCache.set(presetVariants, {
 		class: presetClass,
 		compounds: presetCompounds,
@@ -418,13 +414,10 @@ export type ResolvedProps = Record<string, unknown>;
 
 // Merges preset variant defs with local resolved variants; local wins, classes concatenated preset-first.
 export function mergeVariants(
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	presetVariants: Record<string, any> | undefined,
+	presetVariants: Record<string, unknown> | undefined,
 	presetClass: ClassValue | undefined,
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	presetCompounds: Array<Record<string, any>> | undefined,
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	presetDefaults: Record<string, any> | undefined,
+	presetCompounds: Array<Record<string, unknown>> | undefined,
+	presetDefaults: Record<string, unknown> | undefined,
 	localVariants: ResolvedProps | undefined,
 	bond: Bond | null | undefined,
 	props: Record<string, unknown>,
@@ -491,6 +484,5 @@ export function resolveLocalVariants(
 	const definition = unwrapVariantDef(variants, bond);
 	// An untagged function computes its own props.
 	if (definition === variants && typeof variants === 'function') return variants(bond, props);
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	return resolveVariants(definition as any, bond, props);
+	return resolveVariants(definition as AnyVariantDefinition, bond, props);
 }

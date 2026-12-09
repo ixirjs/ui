@@ -12,13 +12,9 @@
 		},
 		argTypes: {
 			for: {
-				control: 'text',
-				description: 'The id of the form control this label is associated with'
+				control: 'text'
 			},
-			disabled: {
-				control: 'boolean',
-				description: 'Whether the label appears in a disabled state'
-			}
+			disabled: { description: 'Whether the label appears in a disabled state', control: 'boolean' }
 		}
 	});
 </script>

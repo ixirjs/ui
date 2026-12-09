@@ -10,8 +10,8 @@
 			disabled: false
 		},
 		argTypes: {
-			checked: { control: 'boolean', description: 'Whether the switch is on (bindable)' },
-			disabled: { control: 'boolean', description: 'Prevent interaction and dim the control' }
+			checked: { control: 'boolean' },
+			disabled: { control: 'boolean' }
 		}
 	});
 </script>

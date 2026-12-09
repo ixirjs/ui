@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { DocContentProps } from '$docs/types';
-	import { DocComponentPage, DocExample } from '$docs/components';
+	import { DocComponentPage } from '$docs/components';
 	import type { PropsSection } from '$docs/components';
 	import { portalOuterProps, portalSurfaceProps, activePortalProps, teleportProps } from './props';
-	import { metadata } from './shared';
+	import { metadata } from '$lib/components/portal/docs';
 
 	let { contentType = 'html', ex }: DocContentProps = $props();
 
@@ -15,12 +15,4 @@
 	];
 </script>
 
-<DocComponentPage {contentType} {metadata} {apiSections}>
-	{#snippet examples()}
-		<DocExample
-			title="Basic Portal"
-			description="What Dialog, Drawer, Popover and Tooltip already render through."
-			{...ex('./examples/basic.svelte')}
-		/>
-	{/snippet}
-</DocComponentPage>
+<DocComponentPage {contentType} {metadata} {apiSections} {ex}></DocComponentPage>

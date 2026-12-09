@@ -3,6 +3,7 @@ import type { DropdownMenuBondBase } from '$ixirjs/ui/components/dropdown-menu/b
 import type { SelectBondBase } from '$ixirjs/ui/components/select/bond.svelte';
 import type { DropdownMenuItemAtomProps } from '$ixirjs/ui/components/dropdown-menu/item/bond.svelte';
 import type { SelectItemAtomProps } from '$ixirjs/ui/components/select/item/bond.svelte';
+import { byId } from '$ixirjs/ui/utils/dom.svelte';
 
 type ItemMembers =
 	| 'id'
@@ -65,7 +66,7 @@ export class CollectionItemAtom<P extends ItemProps = ItemProps, B extends Owner
 		return `${this.selection ? 'select' : 'menu'}-item-${this.id}`;
 	}
 	get element(): HTMLElement | null {
-		return typeof document === 'undefined' ? null : document.getElementById(this.domId);
+		return byId(this.domId) ?? null;
 	}
 	get label() {
 		// The `label` prop wins; otherwise the rendered text — Select's [data-label] when present, the

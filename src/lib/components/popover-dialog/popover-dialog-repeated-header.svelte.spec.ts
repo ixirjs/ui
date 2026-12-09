@@ -31,7 +31,7 @@ describe('PopoverDialog layout parts', () => {
 	 * already points at it); later ones take the lowest free suffix, released on unmount.
 	 */
 	it('gives every repeated instance its own id, the first keeping the canonical one', () => {
-		const { unmount } = render(Fixture);
+		render(Fixture);
 
 		const ids = (testid: string) =>
 			[...document.querySelectorAll(`[data-testid="${testid}"]`)].map((node) => node.id);
@@ -42,7 +42,5 @@ describe('PopoverDialog layout parts', () => {
 		expect(new Set(bodies).size).toBe(bodies.length);
 		expect(headers[0]).toMatch(/^popover-dialog-header-/);
 		expect(headers[1]).toBe(`${headers[0]}-2`);
-
-		unmount();
 	});
 });

@@ -10,6 +10,9 @@
 	import type { Frontmatter } from '$docs/md/frontmatter';
 	import { newLine } from '$docs/md/template';
 	import { breadcrumbsFor, relatedTo, siblingsOf, slugFor } from '$docs/registry';
+	import { families } from '$docs/model';
+	import DocExample from './doc-example.svelte';
+	import type { ExampleFn } from '$docs/utils/example-loader';
 	import DocAnatomy from './doc-anatomy.svelte';
 	import DocPropsTabs from './doc-props-tabs.svelte';
 	import { createCopier } from '$docs/utils';
@@ -24,8 +27,9 @@
 		// Derived from `metadata` when absent — see `resolvedFrontmatter`. Fifty-one pages wrote the
 		// same eight-line literal in which only `depth` carried information.
 		frontmatter,
-		// Rendered inside the API Reference section when no `apiReference` snippet is given. Fifty
-		// pages passed a snippet whose entire body was `<DocPropsTabs {sections} />`.
+		// Overrides the sections derived from the family's parts (`src/docs/model.ts`) when the page
+		// documents something the barrel cannot name: Input's per-control tables, Drawer's renamed
+		// ones. Everything else reads its prop tables off the model.
 		apiSections,
 		// Both default to the registry, keyed on `frontmatter.id` (which is the page's slug).
 		// Every page used to hand-wire these; 41 prev/next pairs meant inserting a component was a
@@ -36,8 +40,10 @@
 		installationNote,
 		// Overrides the Preset Configuration section body; hides the section if absent with no presetCode.
 		preset,
-		// Content of the Examples section — wrap each example in <DocExample>.
+		// Content of the Examples section — wrap each example in <DocExample>. Absent: the family's
+		// `examples` list from `docs.ts` is rendered, when `ex` (the example loader) is passed.
 		examples,
+		ex,
 		// Arbitrary sections after the examples — usage recipes, controlled state, portals.
 		extra,
 		// Content of the API Reference section — compose with <DocPropsSection> and <DocProps>.
@@ -54,6 +60,7 @@
 		installationNote?: Snippet;
 		preset?: Snippet;
 		examples?: Snippet;
+		ex?: ExampleFn;
 		extra?: Snippet;
 		apiReference?: Snippet;
 		children?: Snippet;
@@ -81,9 +88,30 @@
 	const nextLink = $derived(next ?? asLink(siblings.next));
 	const trail = $derived(metadata.breadcrumbs ?? breadcrumbsFor(metadata.componentTitle));
 
-	const showPreset = $derived(preset !== undefined || Boolean(metadata.presetCode));
+	// The model derives it from the shipped default preset; a page overrides it with
+	// `metadata.presetCode` or a `preset` snippet.
+	const family = $derived(families.get(slugFor(metadata) ?? ''));
+	const presetCode = $derived(family?.presetCode);
+	const showPreset = $derived(preset !== undefined || Boolean(presetCode));
 	const isCompound = $derived(metadata.componentType === 'compound');
-	const parts = $derived(metadata.componentsSummary ?? []);
+	// Every part the barrel exports, with the hand-written note where there is one. Anatomy shows
+	// only for a family that wrote notes: a part list with no prose is the API tabs again.
+	const parts = $derived(
+		(family?.parts ?? []).map((part) => ({
+			name: part.name,
+			description: part.note ?? (part.presetKey ? `Preset key: ${part.presetKey}` : '')
+		}))
+	);
+	const showAnatomy = $derived((family?.parts ?? []).some((part) => part.note));
+	const sections: PropsSection[] = $derived(
+		apiSections ??
+			(family?.parts ?? [])
+				.filter((part) => part.props.length > 0)
+				.map((part) => ({ label: part.name, presetKey: part.presetKey, props: part.props }))
+	);
+	const exampleList = $derived(
+		examples ?? (ex && family?.examples.length ? modelExamples : undefined)
+	);
 	// Siblings in the same category, never `frontmatter.related`: that field mixes guide slugs with
 	// component slugs and nothing checks it, so three of its four uses resolve to nothing.
 	const related = $derived(relatedTo(resolvedFrontmatter.id));
@@ -146,15 +174,15 @@
 			</div>
 		</DocOnly>
 
-		{#if examples}
+		{#if exampleList}
 			<DocSection title="Examples" subtitle="Working code — start here, then read the API below.">
-				{@render examples()}
+				{@render exampleList()}
 			</DocSection>
 		{/if}
 
 		{@render extra?.()}
 
-		{#if parts.length > 0}
+		{#if showAnatomy}
 			<DocSection title="Anatomy">
 				<DocAnatomy
 					{parts}
@@ -172,18 +200,18 @@
 			<DocSection title="Preset Configuration" subtitle="Customize the appearance using presets">
 				{#if preset}
 					{@render preset()}
-				{:else if metadata.presetCode}
-					<DocCode code={metadata.presetCode} lang="typescript" filepath="src/lib/preset.ts" />
+				{:else if presetCode}
+					<DocCode code={presetCode} lang="typescript" />
 				{/if}
 			</DocSection>
 		{/if}
 
-		{#if apiReference || apiSections}
+		{#if apiReference || sections.length > 0}
 			<DocSection title="API Reference">
 				{#if apiReference}
 					{@render apiReference()}
-				{:else if apiSections}
-					<DocPropsTabs sections={apiSections} />
+				{:else}
+					<DocPropsTabs {sections} />
 				{/if}
 			</DocSection>
 		{/if}
@@ -216,3 +244,13 @@
 		</DocOnly>
 	{/if}
 </DocPage>
+
+{#snippet modelExamples()}
+	{#each family?.examples ?? [] as example (example.file)}
+		<DocExample
+			title={example.title}
+			description={example.description}
+			{...ex?.(`./examples/${example.file}`)}
+		/>
+	{/each}
+{/snippet}

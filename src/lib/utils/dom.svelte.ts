@@ -2,6 +2,11 @@ export function isBrowser(): boolean {
 	return typeof window !== 'undefined' && typeof document !== 'undefined';
 }
 
+/** The element with this id; `undefined` on the server or when nothing renders it. */
+export function byId(id: string): HTMLElement | undefined {
+	return typeof document === 'undefined' ? undefined : (document.getElementById(id) ?? undefined);
+}
+
 /** True when `el` is a real DOM Element and `target` is `el` itself or a descendant.
  *  `el` is typed `unknown` so it accepts Element | VirtualElement | null | undefined
  *  without a cast at the call site; the `instanceof` narrow keeps `.contains` safe.

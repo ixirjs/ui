@@ -9,4 +9,4 @@
 	<meta name="description" content={data.metadata.description} />
 </svelte:head>
 
-<data.Content contentType="html" ex={data.ex} />
+<data.Content contentType="html" slug={data.slug} ex={data.ex} />

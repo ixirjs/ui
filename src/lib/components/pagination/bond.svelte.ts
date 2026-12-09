@@ -3,7 +3,7 @@
  * still `createPagination`; the projections it used to put on each part are written in the parts.
  */
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-import { createPagination, type PaginationModel } from '$ixirjs/ui/capability';
+import { createControlled, createPagination, type PaginationModel } from '$ixirjs/ui/capability';
 import type { StateChangeContext } from '$ixirjs/ui/types';
 
 export type PaginationStateProps = {
@@ -27,8 +27,11 @@ export class PaginationBond {
 	readonly name = 'pagination';
 	readonly props: PaginationStateProps;
 	readonly pagination: PaginationModel;
-	#commit: Commit | undefined;
-	#changeContext: ChangeContext | undefined;
+	readonly #page = createControlled<number, ChangeContext>({
+		get: () => this.props.page ?? 1,
+		write: (page) => (this.props.page = page),
+		bond: this
+	});
 
 	constructor(props: PaginationStateProps) {
 		this.props = props;
@@ -43,7 +46,7 @@ export class PaginationBond {
 
 	/** The root's write-then-notify hook: the Bond decides, the root writes, the callback fires. */
 	bindCommit(commit: Commit): void {
-		this.#commit = commit;
+		this.#page.bind(commit);
 	}
 
 	static create(props: PaginationStateProps): PaginationBond {
@@ -93,30 +96,19 @@ export class PaginationBond {
 	}
 
 	setPage(page: number, context?: ChangeContext): void {
-		this.#changeContext = context;
-		this.pagination.setPage(page);
-		this.#changeContext = undefined;
+		this.#page.with(context, () => this.pagination.setPage(page));
 	}
 
 	next(context?: ChangeContext): void {
-		if (this.isDisabled) return;
-		this.#changeContext = context;
-		this.pagination.nextPage();
-		this.#changeContext = undefined;
+		if (!this.isDisabled) this.#page.with(context, () => this.pagination.nextPage());
 	}
 
 	previous(context?: ChangeContext): void {
-		if (this.isDisabled) return;
-		this.#changeContext = context;
-		this.pagination.previousPage();
-		this.#changeContext = undefined;
+		if (!this.isDisabled) this.#page.with(context, () => this.pagination.previousPage());
 	}
 
 	#set(page: number): void {
 		// Equality-gated: a clamped move that lands on the current page is not a change.
-		if (this.isDisabled || page === (this.props.page ?? 1)) return;
-		const context: StateChangeContext<PaginationBond> = { ...this.#changeContext, bond: this };
-		if (this.#commit) this.#commit(page, context);
-		else this.props.page = page;
+		if (!this.isDisabled) this.#page.set(page);
 	}
 }

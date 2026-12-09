@@ -14,17 +14,14 @@
 		},
 		argTypes: {
 			multiple: {
-				control: 'boolean',
-				description: 'Allow selecting more than one option at a time'
+				control: 'boolean'
 			},
 			disabled: {
-				control: 'boolean',
-				description: 'Prevent the dropdown from opening and all interaction'
+				control: 'boolean'
 			},
 			placement: {
 				control: 'select',
-				options: ['bottom-start', 'bottom-end', 'top-start', 'top-end'],
-				description: 'Preferred placement of the dropdown content relative to the trigger'
+				options: ['bottom-start', 'bottom-end', 'top-start', 'top-end']
 			}
 		}
 	});

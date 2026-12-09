@@ -1,5 +1,5 @@
 <script lang="ts">
-	// The parts a compound component is made of, from `metadata.componentsSummary`. Markdown mode
+	// The parts a compound component is made of, from the family's model (`src/docs/model.ts`). Markdown mode
 	// already listed these; this is the same data with the design's two-column rule between rows.
 	import { getDocMode } from '$docs/context/doc-mode.svelte';
 	import { list } from '$docs/md/template';
@@ -29,5 +29,9 @@
 	{#if intro}
 		{intro}
 	{/if}
-	{list(parts.map((part) => `**${part.name}**: ${part.description}`))}
+	{list(
+		parts.map((part) =>
+			part.description ? `**${part.name}**: ${part.description}` : `**${part.name}**`
+		)
+	)}
 {/if}

@@ -36,16 +36,15 @@ decision — is the single source of truth in
 
 | Path                               | Owns                                                                   |
 | ---------------------------------- | ---------------------------------------------------------------------- |
-| `kernel.svelte.ts`                 | `Kernel.element`/`Kernel.render`, the lanes, and the Kernel facade.    |
+| `kernel.svelte.ts`                 | `Kernel.render` and the Kernel facade; installs `HtmlElement`.         |
 | `context.ts`                       | `Kernel.context`, `Kernel.id`, `Kernel.claimId`, `Kernel.compose`.     |
 | `element-render.svelte`, `render/` | Compiled leaf selection, rendering, lifecycle and prop interpretation. |
 | `element/`                         | `HtmlElement`/`SvgElement` escalation leaves and the motion runtime.   |
 | `renderer.svelte`                  | Mounts a custom `base` component renderer with its resolved props.     |
 | `snippet.svelte`                   | Adapts a `base` snippet renderer to the component-renderer shape.      |
-| `resolve/`                         | Preset, class, variant and motion resolution.                          |
+| `resolve/`                         | `element()` and the lanes; preset, class, variant, motion resolution.  |
 | `merge.ts`                         | Attribute/style merging and composed handlers.                         |
 | `types.ts`                         | Shared rendering types.                                                |
-| `presentation.svelte.ts`           | Prop packets for wrappers forwarding props to another component.       |
 
 ## Invariants
 

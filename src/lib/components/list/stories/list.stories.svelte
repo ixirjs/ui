@@ -2,6 +2,8 @@
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { List } from '..';
 
+	import Basic from '../examples/basic.svelte';
+
 	const { Story } = defineMeta({
 		title: 'Atoms/List',
 		parameters: { layout: 'centered' }
@@ -9,15 +11,8 @@
 </script>
 
 <!-- A List is a semantic container (default <ul>); Items, Titles, Dividers, and Groups compose inside. -->
-
 <Story name="Basic">
-	<div class="w-48">
-		<List.Root>
-			<List.Item>Dashboard</List.Item>
-			<List.Item>Projects</List.Item>
-			<List.Item>Settings</List.Item>
-		</List.Root>
-	</div>
+	<Basic />
 </Story>
 
 <Story name="With Title and Divider">

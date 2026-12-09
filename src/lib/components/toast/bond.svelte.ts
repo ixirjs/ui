@@ -5,7 +5,7 @@
  * one effect here.
  */
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-import { createDisclosure, StagedChange, type Disclosure } from '$ixirjs/ui/capability';
+import { createControlled, createDisclosure, type Disclosure } from '$ixirjs/ui/capability';
 import type { StateChangeContext } from '$ixirjs/ui/types';
 import type { ToastLabels, ToastPresets } from './types';
 
@@ -21,12 +21,17 @@ export type ToastBondProps = {
 
 export const ToastContext = Kernel.context<ToastBond>('bond/toast');
 
+type Commit = (next: boolean, context: StateChangeContext<ToastBond>) => void;
+
 export class ToastBond {
 	readonly name = 'toast';
 	readonly props: ToastBondProps;
-	readonly #openChange = new StagedChange<Pick<StateChangeContext, 'event' | 'reason'>>();
-	// Storage stays in props.open.
 	readonly disclosure: Disclosure;
+	readonly #open = createControlled({
+		get: () => this.props.open,
+		write: (open) => (this.props.open = open),
+		bond: this
+	});
 	/** The Title's element id, once one has rendered. */
 	titleId = $state<string | undefined>();
 	/** The Description's element id, once one has rendered. */
@@ -43,7 +48,7 @@ export class ToastBond {
 		this.props = props;
 		this.disclosure = createDisclosure({
 			get: () => this.props.open,
-			set: (v) => (this.props.open = v)
+			set: (open) => this.#open.set(open)
 		});
 		// Closes an open toast after its configured duration; a pause keeps the time left.
 		$effect(() => {
@@ -83,12 +88,17 @@ export class ToastBond {
 		return Kernel.id(this.id, 'toast-close');
 	}
 
+	/** @internal The root wires how a new open state is written and reported. */
+	bindCommit(commit: Commit): void {
+		this.#open.bind(commit);
+	}
+
 	stageOpenChange(context: Pick<StateChangeContext, 'event' | 'reason'>): void {
-		this.#openChange.stage(context);
+		this.#open.stage(context);
 	}
 
 	takeOpenChangeContext(): Pick<StateChangeContext, 'event' | 'reason'> {
-		return this.#openChange.take();
+		return this.#open.take();
 	}
 
 	get isOpen(): boolean {

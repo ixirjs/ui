@@ -40,7 +40,7 @@ describe('PopoverDialogBond — the Popover/Dialog fusion (§9.4.1)', () => {
 	});
 
 	it('resolves the popover-dialog preset keys for every fused public slot', () => {
-		const { unmount } = render(KeyProbe);
+		render(KeyProbe);
 
 		const classOf = (selector: string) =>
 			document.querySelector(selector)?.getAttribute('class') ?? '';
@@ -52,11 +52,10 @@ describe('PopoverDialogBond — the Popover/Dialog fusion (§9.4.1)', () => {
 		expect(classOf('[id*="-body-"]')).toContain('key-body');
 		expect(classOf('[id*="-footer-"]')).toContain('key-footer');
 		expect(classOf('[role="document"] button[type="button"]')).toContain('key-close');
-		unmount();
 	});
 
 	it('presents the modal, not a floating panel (dialog parts won their slots)', () => {
-		const { unmount } = render(TriggerProbe, { presets: {} });
+		render(TriggerProbe, { presets: {} });
 
 		const surface = document.querySelector<HTMLElement>('dialog[role="dialog"]')!;
 		expect(surface).not.toBeNull();
@@ -65,11 +64,10 @@ describe('PopoverDialogBond — the Popover/Dialog fusion (§9.4.1)', () => {
 		// Dialog's content — `role="document"` is the modal content projection, and it is the popover's
 		// floating panel that does NOT render.
 		expect(document.querySelector('[role="document"]')).not.toBeNull();
-		unmount();
 	});
 
 	it('keeps the overlay disclosure contract so the popover trigger opens the dialog', () => {
-		const { unmount } = render(TriggerProbe, { presets: {} });
+		render(TriggerProbe, { presets: {} });
 		const trigger = document.querySelector<HTMLElement>('[aria-haspopup="dialog"]')!;
 
 		expect(trigger).not.toBeNull();
@@ -84,21 +82,19 @@ describe('PopoverDialogBond — the Popover/Dialog fusion (§9.4.1)', () => {
 		expect(trigger.getAttribute('aria-expanded')).toBe('false');
 		click();
 		expect(trigger.getAttribute('aria-expanded')).toBe('true');
-		unmount();
 	});
 
 	it('trigger points at the content it controls', () => {
-		const { unmount } = render(TriggerProbe, { presets: {} });
+		render(TriggerProbe, { presets: {} });
 		const trigger = document.querySelector<HTMLElement>('[aria-haspopup="dialog"]')!;
 		const content = document.querySelector<HTMLElement>('[role="document"]')!;
 
 		expect(trigger.getAttribute('aria-controls')).toBe(content.id);
 		expect(content.id).not.toBe('');
-		unmount();
 	});
 
 	it('restores focus to what was focused before opening — dialog modal, not popover trigger', async () => {
-		const { rerender, unmount } = render(FocusProbe, { open: false });
+		const { rerender } = render(FocusProbe, { open: false });
 		await tick();
 
 		const outside = document.querySelector<HTMLElement>('[data-testid="popover-dialog-outside"]')!;
@@ -118,6 +114,5 @@ describe('PopoverDialogBond — the Popover/Dialog fusion (§9.4.1)', () => {
 
 		expect(document.activeElement).toBe(outside);
 		expect(document.activeElement).not.toBe(trigger);
-		unmount();
 	});
 });

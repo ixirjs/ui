@@ -51,7 +51,7 @@ type MergedClass = {
 /**
  * The default border colour the Kernel gives every element. Merged INSIDE the memoised merge, so a
  * consumer's `border-*` colour still replaces it and the result is cached with everything else —
- * `withDefaultBorder(mergeClassesWithPreset(…))` re-ran `tailwind-merge` on a class this function
+ * a separate default-border pass over `mergeClassesWithPreset(…)` re-ran `tailwind-merge` on a class this function
  * had just merged, and that second, uncached merge was the largest our-side frame on a card's SSR
  * profile (8% self time, `perf-vs-shadcn-2026-08.md` §19).
  */

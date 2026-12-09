@@ -1,5 +1,5 @@
 <script lang="ts">
-	import PinControl from '$ixirjs/ui/components/input/input-pin-control.svelte';
+	import PinControl from '$ixirjs/ui/components/input/pin/pin-control.svelte';
 </script>
 
 <label for="pin-probe">Verification code</label>

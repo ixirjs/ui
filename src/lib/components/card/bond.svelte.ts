@@ -8,6 +8,7 @@
  * field here. `docs/research/whiteboard-2026-08.md`.
  */
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
+import { byId } from '$ixirjs/ui/utils/dom.svelte';
 
 export type CardBondProps = {
 	id?: string;
@@ -44,9 +45,7 @@ export class CardBond {
 	}
 	/** The root element, by the id it renders. */
 	get element(): HTMLElement | undefined {
-		return typeof document === 'undefined'
-			? undefined
-			: (document.getElementById(this.rootId) ?? undefined);
+		return byId(this.rootId);
 	}
 
 	static create(props: CardBondProps = {}): CardBond {

@@ -1,16 +1,9 @@
 <script lang="ts">
 	import type { DocContentProps } from '$docs/types';
 	import { resolve } from '$app/paths';
-	import { DocComponentPage, DocExample, DocSection, DocOnly } from '$docs/components';
-	import type { PropsSection } from '$docs/components';
+	import { DocComponentPage, DocSection, DocOnly } from '$docs/components';
 	import type { Frontmatter } from '$docs/md/frontmatter';
-	import { metadata } from './shared';
-	import {
-		contextMenuRootProps,
-		contextMenuTriggerProps,
-		contextMenuContentProps,
-		contextMenuItemProps
-	} from './props';
+	import { metadata } from '$lib/components/context-menu/docs';
 
 	let { contentType = 'html', ex }: DocContentProps = $props();
 
@@ -22,42 +15,9 @@
 		prerequisites: ['dropdown-menu', 'popover'],
 		related: ['menu', 'dropdown-menu', 'popover']
 	};
-
-	const apiSections: PropsSection[] = [
-		{ label: 'ContextMenu.Root', presetKey: 'context-menu', props: contextMenuRootProps },
-		{
-			label: 'ContextMenu.Trigger',
-			presetKey: 'context-menu.trigger',
-			props: contextMenuTriggerProps
-		},
-		{
-			label: 'ContextMenu.Content',
-			presetKey: 'context-menu.content',
-			props: contextMenuContentProps
-		},
-		{ label: 'ContextMenu.Item', presetKey: 'context-menu.item', props: contextMenuItemProps }
-	];
 </script>
 
-<DocComponentPage {contentType} {metadata} {frontmatter} {apiSections}>
-	{#snippet examples()}
-		<DocExample
-			title="Basic Zone"
-			description="Right-click the zone to open the menu"
-			{...ex('./examples/basic.svelte')}
-		/>
-		<DocExample
-			title="On Button"
-			description="Use Button as the trigger base"
-			{...ex('./examples/button.svelte')}
-		/>
-		<DocExample
-			title="On DataGrid Row"
-			description="Row-level context actions"
-			{...ex('./examples/row.svelte')}
-		/>
-	{/snippet}
-
+<DocComponentPage {contentType} {metadata} {frontmatter} {ex}>
 	{#snippet extra()}
 		<DocSection title="State and customization">
 			<code>ContextMenu.Root</code> owns the canonical <code>context-menu</code> profile. Its

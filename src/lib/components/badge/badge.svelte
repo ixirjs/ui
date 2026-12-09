@@ -1,14 +1,11 @@
 <script lang="ts">
-	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
+	import { badgeRoot } from './recipes';
 	import type { BadgeProps } from './types';
 
 	const props: BadgeProps = $props();
 
-	const el = Kernel.element(() => props, {
-		preset: 'badge',
-		class:
-			'bg-foreground/10 border-border text-foreground inline-flex h-auto w-fit items-center rounded-full px-2.5 py-0.5 text-xs font-medium'
-	});
+	// No `$props.id()`: a badge derives no part ids, and the call would add a hydration marker.
+	const { el } = badgeRoot('', {}, () => props);
 </script>
 
 <span {...el.attrs}>{@render props.children?.()}</span>

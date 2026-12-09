@@ -1,0 +1,8 @@
+{
+	"$comment": "Read by the ixir() Vite plugin's `fuse` optimization. The unit is one KBD: the root alone, a literal <kbd>. A root recipe is (id, input, rest) => { bond, el }; a key derives no ids (`id: false`). `shortcut.svelte` is not a part: with no children it renders its own keys.",
+	"family": "kbd",
+	"recipes": "./recipes",
+	"parts": {
+		"kbd.svelte": { "recipe": "kbdRoot", "tag": "kbd", "root": true, "id": false }
+	}
+}

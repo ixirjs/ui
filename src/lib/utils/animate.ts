@@ -69,6 +69,19 @@ const ZERO_CONTROLLER: AnimationController = {
 	stop() {}
 };
 
+/**
+ * An open/close indicator's rotation, as an attachment: `degrees` while `isOpen()`, `0` otherwise,
+ * re-run on every toggle. The cleanup stops the superseded run, so toggling never stacks filled
+ * WAAPI animations. Key it into a part's `attrs` with `createAttachmentKey()`, not into `motion`:
+ * an `animate` driver escalates to `HtmlElement`, +2 hydration anchors per part.
+ */
+export function rotateOnOpen(isOpen: () => boolean, degrees: number, options: AnimationOptions) {
+	return (node: HTMLElement): (() => void) => {
+		const controller = animate(node, { rotate: degrees * +isOpen() }, options);
+		return () => controller.stop();
+	};
+}
+
 // Tiny WAAPI-backed animation helper used by component recipes. Durations are seconds to
 // match the old motion factories; Svelte transitions still use milliseconds.
 export function animate(

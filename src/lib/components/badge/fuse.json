@@ -1,0 +1,8 @@
+{
+	"$comment": "Read by the ixir() Vite plugin's `fuse` optimization. The unit is one BADGE: the root alone, a literal <span>. A root recipe is (id, input, rest) => { bond, el }; a badge derives no ids (`id: false`).",
+	"family": "badge",
+	"recipes": "./recipes",
+	"parts": {
+		"badge.svelte": { "recipe": "badgeRoot", "tag": "span", "root": true, "id": false }
+	}
+}

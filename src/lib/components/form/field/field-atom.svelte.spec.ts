@@ -13,7 +13,7 @@ describe('Field parts wear the field ARIA contract', () => {
 	beforeEach(resetCapturedBond);
 
 	it('links root, label, control and description by their rendered ids', async () => {
-		const { unmount } = render(Probe);
+		render(Probe);
 		await tick();
 		const bond = capturedBond;
 
@@ -40,7 +40,5 @@ describe('Field parts wear the field ARIA contract', () => {
 		expect(control.getAttribute('aria-readonly')).toBe('false');
 		expect(control.hasAttribute('data-invalid')).toBe(false);
 		expect(control.hasAttribute('aria-required')).toBe(false);
-
-		unmount();
 	});
 });

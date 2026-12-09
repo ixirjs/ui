@@ -8,7 +8,8 @@
  * direct measured card mount −20…−30%, −6 anchors (`perf-vs-shadcn-2026-08.md` §18).
  *
  * `fuse` (default OFF) — a static fusion unit (`<Card.Root>…`, `<DataGrid.Row>…`,
- * `<AccordionItem.Root>…`, `<Tree.Root>…`, `<Input.Root>…`) becomes ONE generated component that calls every part's recipe (the
+ * `<AccordionItem.Root>…`, `<Tree.Root>…`, `<Input.Root>…`, `<Button>…` and every family that ships a
+ * `fuse.json`) becomes ONE generated component that calls every part's recipe (the
  * functions the shipped parts call) and renders their elements, or their leaves, in one template. Card measured SSR −35%, mount −52%, hydrate −45%, heap
  * −54% against shadcn. Off by default because it changes server output: a fused Card root knows
  * its title before it renders, so `aria-labelledby` is in the SSR HTML.

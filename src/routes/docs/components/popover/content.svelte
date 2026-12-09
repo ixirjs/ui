@@ -1,48 +1,12 @@
 <script lang="ts">
 	import type { DocContentProps } from '$docs/types';
-	import { DocComponentPage, DocExample, DocSection } from '$docs/components';
-	import type { PropsSection } from '$docs/components';
-	import {
-		popoverRootProps,
-		popoverContentProps,
-		popoverIndicatorProps,
-		popoverTailProps,
-		popoverTriggerProps
-	} from './props';
-	import { metadata } from './shared';
+	import { DocComponentPage, DocSection } from '$docs/components';
+	import { metadata } from '$lib/components/popover/docs';
 
 	let { contentType = 'html', ex }: DocContentProps = $props();
-
-	const apiSections: PropsSection[] = [
-		{ label: 'Popover.Root', presetKey: 'popover', props: popoverRootProps },
-		{ label: 'Popover.Trigger', props: popoverTriggerProps },
-		{ label: 'Popover.Content', presetKey: 'popover.content', props: popoverContentProps },
-		{ label: 'Popover.Tail', presetKey: 'popover.tail', props: popoverTailProps },
-		{ label: 'Popover.Indicator', presetKey: 'popover.indicator', props: popoverIndicatorProps }
-	];
 </script>
 
-<DocComponentPage {contentType} {metadata} {apiSections}>
-	{#snippet examples()}
-		<DocExample
-			title="Basic Popover"
-			description="Simple popover with button trigger"
-			{...ex('./examples/basic.svelte')}
-		/>
-
-		<DocExample
-			title="Popover with Tail"
-			description="Popover with directional tail indicator"
-			{...ex('./examples/tail.svelte')}
-		/>
-
-		<DocExample
-			title="Popover Placement"
-			description="Control popover position relative to trigger"
-			{...ex('./examples/placement.svelte')}
-		/>
-	{/snippet}
-
+<DocComponentPage {contentType} {metadata} {ex}>
 	{#snippet extra()}
 		<DocSection title="State and customization">
 			<code>Popover.Root</code> owns the canonical <code>popover</code> profile. Its

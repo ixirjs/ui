@@ -2,6 +2,9 @@
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { Chip } from '..';
 
+	import Basic from '../examples/basic.svelte';
+	import Dismissible from '../examples/dismissible.svelte';
+
 	const { Story } = defineMeta({
 		title: 'Atoms/Chip',
 		parameters: { layout: 'centered' }
@@ -18,20 +21,13 @@
 </script>
 
 <!-- A chip is dismissible by default: it renders a close button wired to `ondismiss`. -->
-
 <Story name="Basic">
-	<Chip ondismiss={() => {}}>Svelte</Chip>
+	<Basic />
 </Story>
 
+<!-- Real-world: a filter bar where each chip carries a dismissible label. -->
 <Story name="Filter Chips">
-	<!-- Real-world: a filter bar where each chip carries a dismissible label. -->
-	<div class="flex flex-wrap items-center gap-2">
-		<Chip ondismiss={() => {}}>Svelte</Chip>
-		<Chip ondismiss={() => {}}>TypeScript</Chip>
-		<Chip ondismiss={() => {}}>Tailwind</Chip>
-		<Chip ondismiss={() => {}}>Vite</Chip>
-		<Chip ondismiss={() => {}}>Storybook</Chip>
-	</div>
+	<Dismissible />
 </Story>
 
 <Story name="Dismissible List">

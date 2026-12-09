@@ -2,18 +2,18 @@
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { Divider } from '..';
 
+	import Orientation from '../examples/orientation.svelte';
+
 	const { Story } = defineMeta({
 		title: 'Atoms/Divider',
 		parameters: { layout: 'centered' },
 		args: { vertical: false, transparent: false },
 		argTypes: {
 			vertical: {
-				control: 'boolean',
-				description: 'Switches from a horizontal rule to a vertical separator.'
+				control: 'boolean'
 			},
 			transparent: {
-				control: 'boolean',
-				description: 'Preserves layout spacing while hiding the separator surface.'
+				control: 'boolean'
 			}
 		}
 	});
@@ -29,14 +29,9 @@
 	{/snippet}
 </Story>
 
+<!-- The example owns the markup, so the story and the docs cannot drift apart. -->
 <Story name="Vertical">
-	<div class="flex h-16 items-center">
-		<span class="text-sm">Overview</span>
-		<Divider vertical />
-		<span class="text-sm">Activity</span>
-		<Divider vertical />
-		<span class="text-sm">Settings</span>
-	</div>
+	<Orientation />
 </Story>
 
 <!-- Real-world use: metadata groups in a compact account summary. -->

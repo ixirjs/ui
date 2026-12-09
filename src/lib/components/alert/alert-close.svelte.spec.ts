@@ -1,6 +1,7 @@
 import { flushSync, tick } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { userEvent } from '@vitest/browser/context';
 import Fixture from '$ixirjs/ui/test/components/alert/alert-close.test.svelte';
 
 const alertEl = () => document.querySelector<HTMLElement>('[data-testid="alert"]');
@@ -29,6 +30,22 @@ describe('Alert open state', () => {
 		flushSync();
 		expect(onopenchange).not.toHaveBeenCalled();
 		expect(alertEl()).not.toBeNull();
+	});
+
+	// Real key events are cancelable: the part prevents the keydown, which must neither stop its own
+	// close nor let the native click close a second time.
+	it('closes once from Enter and from Space', async () => {
+		for (const key of ['{Enter}', ' ']) {
+			const onopenchange = vi.fn();
+			const view = render(Fixture, { onopenchange });
+			closeEl().focus();
+			await userEvent.keyboard(key);
+			flushSync();
+			expect(onopenchange).toHaveBeenCalledTimes(1);
+			expect(onopenchange.mock.calls[0]![1].event).toBeInstanceOf(KeyboardEvent);
+			expect(alertEl()).toBeNull();
+			view.unmount();
+		}
 	});
 
 	it('renders nothing when mounted closed', () => {

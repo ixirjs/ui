@@ -9,8 +9,9 @@
  * here, so `{@render leaf(…)}` stays a direct call) and the snippet argument — and the body adds
  * `open`, the gate its render tag reads.
  */
-import { animate, type Base } from '$ixirjs/ui/authoring';
-import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
+import { rotateOnOpen, type Base } from '$ixirjs/ui/authoring';
+import { createAttachmentKey } from 'svelte/attachments';
+import { Kernel, type KernelElement } from '$ixirjs/ui/kernel/kernel.svelte';
 import type { Factory } from '$ixirjs/ui/types';
 import { AccordionItemBond, AccordionItemContext } from './bond.svelte';
 import { enterAccordionItemBody, exitAccordionItemBody } from './motion.svelte';
@@ -129,24 +130,28 @@ export function accordionItemHeader(rest: Props, bond = itemBond('Header')) {
 }
 
 export function accordionItemIndicator(rest: Props, bond = itemBond('Indicator')) {
-	// A driver, not a transition: the arrow rotates in place on every open/close.
-	const motion = {
-		animate: (node: HTMLElement) =>
-			animate(node, { rotate: 180 * +bond.isOpen }, { duration: 0.3, ease: 'anticipate' })
-	};
-	const el = Kernel.element(rest, {
+	// An attachment in `attrs`, not `motion`, which would escalate to `HtmlElement` (+2 anchors).
+	// Yields to any resolved `animate` and to `motion={null}`. The key is left out, not set to
+	// `undefined`: a spread builds the attachment's effects for any value under it.
+	const motionKey = createAttachmentKey();
+	const rotate = rotateOnOpen(() => bond.isOpen, 180, { duration: 0.3, ease: 'anticipate' });
+	const el: KernelElement = Kernel.element(rest, {
 		preset: 'accordion.item.indicator',
 		class: 'border-border pointer-events-none flex items-center justify-center',
 		state: bond,
 		layer: () => bond.props.presets?.indicator,
-		motion: () => motion,
 		// `data-controled-by` is the deprecated misspelling, still rendered for consumers selecting on
 		// it (ADR 0011); `data-controlled-by` is the correct spelling.
-		attrs: () => ({
-			id: bond.indicatorId,
-			'data-controled-by': bond.accordionId,
-			'data-controlled-by': bond.accordionId
-		})
+		attrs: () => {
+			const attrs = {
+				id: bond.indicatorId,
+				'data-controled-by': bond.accordionId,
+				'data-controlled-by': bond.accordionId
+			};
+			return 'animate' in el.resolvedMotion() || rest().motion === null
+				? attrs
+				: { [motionKey]: rotate, ...attrs };
+		}
 	});
 	return { el, leaf: Kernel.render(el), args: { accordionItem: bond } };
 }

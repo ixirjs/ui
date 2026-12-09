@@ -12,18 +12,13 @@
 		},
 		argTypes: {
 			href: {
-				control: 'text',
-				description: 'The URL the link points to'
+				control: 'text'
 			},
 			target: {
 				control: 'select',
-				options: ['_self', '_blank', '_parent', '_top'],
-				description: 'Where to open the linked document'
+				options: ['_self', '_blank', '_parent', '_top']
 			},
-			disabled: {
-				control: 'boolean',
-				description: 'Disable the link'
-			}
+			disabled: { description: 'Disable the link', control: 'boolean' }
 		}
 	});
 </script>

@@ -9,8 +9,9 @@
  * functions over this class.
  */
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-import { StagedChange } from '$ixirjs/ui/capability';
+import { createControlled } from '$ixirjs/ui/capability';
 import type { StateChangeContext } from '$ixirjs/ui/types';
+import { byId } from '$ixirjs/ui/utils/dom.svelte';
 
 export type OverlayProps = {
 	id?: string | undefined;
@@ -88,10 +89,11 @@ export class OverlayBond<Props extends OverlayProps = OverlayProps> implements O
 	readonly props: Props;
 	/** Ids of the parts that rendered, keyed by part; each part writes its own at init. */
 	readonly ids = $state<Partial<Record<OverlayPart, string>>>({});
-	// `Commit<never>`, not `Commit<this>`: a `this`-typed private field makes every subclass with
-	// members of its own un-assignable to `OverlayBond`, which is what every behaviour function takes.
-	#commit: Commit<never> | undefined;
-	readonly #staged = new StagedChange<OverlayOpenChange>();
+	readonly #open = createControlled<boolean, OverlayOpenChange>({
+		get: () => this.isOpen,
+		write: (open) => (this.props.open = open),
+		bond: this
+	});
 
 	constructor(props: Props, name = 'overlay') {
 		this.props = props;
@@ -112,7 +114,7 @@ export class OverlayBond<Props extends OverlayProps = OverlayProps> implements O
 
 	/** @internal The root wires how `open` is written and reported. */
 	bindCommit(commit: Commit<this>): void {
-		this.#commit = commit;
+		this.#open.bind(commit);
 	}
 
 	get id(): string {
@@ -130,31 +132,23 @@ export class OverlayBond<Props extends OverlayProps = OverlayProps> implements O
 
 	open(): void {
 		if (this.isDisabled) return;
-		this.#set(true);
+		this.#open.set(true);
 	}
 	close(): void {
-		this.#set(false);
+		this.#open.set(false);
 	}
 	toggle(): void {
 		if (this.isOpen) this.close();
 		else this.open();
 	}
-	#set(open: boolean): void {
-		if (open === this.isOpen) return;
-		if (this.#commit) {
-			const context = { ...this.takeOpenChangeContext(), bond: this } as StateChangeContext<never>;
-			this.#commit(open, context);
-		} else this.props.open = open;
-	}
-
 	// Staged rather than passed: the policy that closes an overlay (escape, outside press,
 	// backdrop) writes `open`, which takes no argument. It stages the reason here and the root's
 	// commit takes it back on the same tick.
 	stageOpenChange(context: OverlayOpenChange): void {
-		this.#staged.stage(context);
+		this.#open.stage(context);
 	}
 	takeOpenChangeContext(): OverlayOpenChange {
-		return this.#staged.take();
+		return this.#open.take();
 	}
 
 	/** A part announces the id it rendered; returns the release for `$effect(() => release)`. */
@@ -170,6 +164,6 @@ export class OverlayBond<Props extends OverlayProps = OverlayProps> implements O
 	/** The rendered element for a part, by its announced id. */
 	element(part: OverlayPart): HTMLElement | null {
 		const id = this.ids[part];
-		return id !== undefined && typeof document !== 'undefined' ? document.getElementById(id) : null;
+		return id === undefined ? null : (byId(id) ?? null);
 	}
 }

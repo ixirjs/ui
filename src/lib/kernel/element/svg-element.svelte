@@ -2,20 +2,16 @@
 
 <script lang="ts" generics="T extends SvgElementTagName">
 	import type { SVGAttributes } from 'svelte/elements';
-	import { cn, toClassValue } from '$ixirjs/ui/utils';
-	import { createPresentation } from '$ixirjs/ui/kernel/presentation.svelte';
+	import { element } from '$ixirjs/ui/kernel/resolve/element.svelte';
 	import { extractMotion } from '$ixirjs/ui/kernel/resolve/motion';
 	import { useElementMotion } from './use-element-motion.svelte';
 	import type { ElementType, SvgElementProps, SvgElementTagName } from './types';
 
 	type Element = ElementType<T>;
 
+	// `class`, `preset`, `variants` and `defaults` stay in `restProps`: the Kernel interprets them.
 	let {
-		class: klass = '',
 		as = 'g',
-		preset: presetKey = undefined,
-		variants = undefined,
-		defaults = undefined,
 		motion: motionProp = undefined,
 		global = true,
 		initial = undefined,
@@ -33,17 +29,16 @@
 	const directMotion = $derived(
 		extractMotion({ motion: motionProp, initial, enter, exit, animate })
 	);
-	const presentation = createPresentation({
-		preset: () => presetKey,
-		variants: () => variants,
-		defaults: () => defaults,
-		motion: () => directMotion,
-		class: () => klass,
+	// Resolved through the same seam every part uses. The tag stays the live `as` prop, not the
+	// handle's init-time `tag()`. No default `border-border`: an SVG element draws no CSS border.
+	const el = element(() => restProps, {
+		class: '',
 		as: () => as,
-		restProps: () => restProps
+		motion: () => directMotion as never,
+		border: false
 	});
 	const motion = useElementMotion<Element>({
-		motion: () => presentation.motion,
+		motion: () => el.resolvedMotion() as never,
 		onmount: () => onmount,
 		ondestroy: () => ondestroy,
 		onintroend: () => onintroend,
@@ -51,12 +46,10 @@
 		once: false
 	});
 
-	const finalKlass = $derived(cn(toClassValue(presentation.class)));
-	const finalAs = $derived(presentation.as as T);
 	const hasTransitions = $derived(motion.hasTransitions);
 	const elementProps = $derived.by(() => {
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any -- loose passthrough spread onto a polymorphic element; `unknown` values can't satisfy attribute types
-		return motion.decorate({ ...presentation.attrs }) as Record<string, any>;
+		return motion.decorate({ ...el.attrs }) as Record<string, any>;
 	});
 
 	const { applyInitial, enterTransition, exitTransition } = motion;
@@ -66,23 +59,16 @@
 {@render (!hasTransitions ? bareElement : global ? globalTransition : localTransition)()}
 
 {#snippet bareElement()}
-	<svelte:element
-		this={finalAs}
-		{@attach applyInitial}
-		{@attach attachFunction}
-		class={finalKlass}
-		{...elementProps}
-	>
+	<svelte:element this={as} {@attach applyInitial} {@attach attachFunction} {...elementProps}>
 		{@render children?.()}
 	</svelte:element>
 {/snippet}
 
 {#snippet globalTransition()}
 	<svelte:element
-		this={finalAs}
+		this={as}
 		{@attach applyInitial}
 		{@attach attachFunction}
-		class={finalKlass}
 		in:enterTransition|global
 		out:exitTransition|global
 		{...elementProps}
@@ -93,10 +79,9 @@
 
 {#snippet localTransition()}
 	<svelte:element
-		this={finalAs}
+		this={as}
 		{@attach applyInitial}
 		{@attach attachFunction}
-		class={finalKlass}
 		in:enterTransition
 		out:exitTransition
 		{...elementProps}

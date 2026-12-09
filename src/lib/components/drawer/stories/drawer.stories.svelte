@@ -17,16 +17,13 @@
 		argTypes: {
 			side: {
 				control: 'select',
-				options: ['left', 'right', 'top', 'bottom'],
-				description: 'Which edge the drawer slides in from'
+				options: ['left', 'right', 'top', 'bottom']
 			},
 			disabled: {
-				control: 'boolean',
-				description: 'Disable opening and closing the drawer'
+				control: 'boolean'
 			},
 			open: {
-				control: 'boolean',
-				description: 'Controlled open state'
+				control: 'boolean'
 			}
 		}
 	});

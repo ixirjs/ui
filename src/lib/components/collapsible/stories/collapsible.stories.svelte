@@ -16,8 +16,8 @@
 			open: false
 		},
 		argTypes: {
-			disabled: { control: 'boolean', description: 'Disable toggle interaction on the header' },
-			open: { control: 'boolean', description: 'Initial open state of the collapsible' }
+			disabled: { control: 'boolean' },
+			open: { control: 'boolean' }
 		}
 	});
 </script>

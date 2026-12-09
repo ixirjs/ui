@@ -1,7 +1,7 @@
 <script module>
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { Scrollable as Scrollable_ } from '..';
-	import { ScrollableBond } from '$ixirjs/ui/components/scrollable/bond.svelte';
+	import { ScrollableContext } from '$ixirjs/ui/components/scrollable/bond.svelte';
 	import { on } from '$ixirjs/ui/attachments/event.svelte';
 
 	const { Story } = defineMeta({
@@ -15,12 +15,10 @@
 		},
 		argTypes: {
 			disabled: {
-				control: 'boolean',
-				description: 'Disable scrollbar interaction'
+				control: 'boolean'
 			},
 			open: {
-				control: 'boolean',
-				description: 'Force the custom scrollbar tracks to be visible'
+				control: 'boolean'
 			}
 		}
 	});
@@ -181,7 +179,7 @@
 					open={args.open}
 					{@attach (node: HTMLElement) => {
 						if (args.open) return;
-						const scrollable = ScrollableBond.get();
+						const scrollable = ScrollableContext.get();
 						if (!scrollable) return;
 
 						const c1 = on('pointerenter', () => {

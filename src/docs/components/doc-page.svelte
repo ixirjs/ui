@@ -36,9 +36,11 @@
 		children: Snippet;
 	} = $props();
 
-	$effect(() => {
-		setDocMode(contentType);
-	});
+	// Init, not `$effect`: context can only be set while the component initialises, and an effect never
+	// runs on the server, so `<DocOnly for="markdown">` content never reached llms.txt or MCP.
+	// A page's content type is fixed for its lifetime, so reading the prop once is enough.
+	// svelte-ignore state_referenced_locally
+	setDocMode(contentType);
 </script>
 
 {#if contentType === 'html'}

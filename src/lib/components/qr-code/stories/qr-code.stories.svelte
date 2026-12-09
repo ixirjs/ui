@@ -10,8 +10,7 @@
 		},
 		argTypes: {
 			value: {
-				control: 'text',
-				description: 'The text or URL to encode in the QR code — edit it to regenerate live'
+				control: 'text'
 			}
 		}
 	});

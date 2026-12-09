@@ -10,9 +10,7 @@
 		},
 		argTypes: {
 			color: {
-				control: 'text',
-				description:
-					'Any valid CSS color value — named, hex, rgb(), hsl(), oklch(), color(), transparent, or empty string to show the checkerboard placeholder.'
+				control: 'text'
 			}
 		}
 	});

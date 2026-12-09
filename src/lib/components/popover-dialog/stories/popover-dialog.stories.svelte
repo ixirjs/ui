@@ -16,13 +16,11 @@
 		},
 		argTypes: {
 			disabled: {
-				control: 'boolean',
-				description: 'Disable the trigger and prevent the dialog from opening'
+				control: 'boolean'
 			},
 			type: {
 				control: 'select',
-				options: ['modal', 'non-modal'],
-				description: 'Presentation mode — modal closes on backdrop click; non-modal leaves it open'
+				options: ['modal', 'non-modal']
 			}
 		}
 	});

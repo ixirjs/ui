@@ -70,15 +70,6 @@ function scheduleValidateSelf(form: FormBond): void {
 	});
 }
 
-function optionalForm(): FormBond | undefined {
-	// Outside component init (a unit test) there is no context to read.
-	try {
-		return FormContext.get();
-	} catch {
-		return undefined;
-	}
-}
-
 export class FieldBond<Props extends FieldStateProps = FieldStateProps> {
 	readonly name = 'field';
 	readonly props: Props;
@@ -109,7 +100,7 @@ export class FieldBond<Props extends FieldStateProps = FieldStateProps> {
 
 	constructor(props: Props, form?: FormBond) {
 		this.props = props;
-		this.form = form ?? optionalForm();
+		this.form = form ?? FormContext.getOptional();
 		this.#initial = props.value;
 	}
 

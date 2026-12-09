@@ -65,17 +65,23 @@ Every decision is classified as **init-time** (cheap, runs once per part) or **r
 (runs inside one tracked memo, on every `.attrs` read). Pushing a decision to init is how
 the hot path stays cheap.
 
-**Decided once at init** (`element()`, `kernel.svelte.ts`):
+**Decided once at init** (`element()`, `resolve/element.svelte.ts`):
 
 - the preset install is read from context once (`getPreset()`);
 - **one key scan** of the props answers six facts — did the consumer pass `oninit`, any
   motion key, `variants`, a live `preset`, a `defaults`, a `presetLayer`? (`scanInitKeysProxy` /
-  `scanInitKeysPlain` over one `classifyInitKey`, `kernel.svelte.ts` — two platform scans: the client
+  `scanInitKeysPlain` over one `classifyInitKey`, `resolve/element.svelte.ts` — two platform scans: the client
   `props()` proxy's `ownKeys` trap is not free, 7.1% of self time on a broad update when
   walked needlessly — see `consumerAttrs`);
 - the **tag** is fixed: consumer `as` → preset `render.as` → part's own → `div`. Fixed
-  once means `div`/`h3`/`button` reach literal leaves, everything else the
-  `<svelte:element>` leaf (the `Handle` constructor's `#tag`);
+  once means `div`/`h3`/`button`/`li` reach literal leaves, everything else the
+  `<svelte:element>` leaf (the `Handle` constructor's `#tag`; `li` is specialized in
+  `Kernel.render` without widening `RenderMode`);
+- **whether the part animates at all**: motion that no layer yields at init is not wired, so a
+  slot that gains motion later is dropped (DEV warns, `warnLateMotion`), never escalated;
+- the **render mode**, on the first `Kernel.render(el)`: `mode()` reads the resolved attrs once
+  for the lifecycle keys a part's own `attrs` may carry (`onmount` on the drawer surface). It is
+  the same memo the first render reads, so it moves that resolve earlier rather than adding one;
 - **`oninit` runs** — synchronously, server pre-mount AND again on client hydration, so
   it must be idempotent; its returned cleanup runs client-teardown only
   (the `oninit` block in `element()`);
@@ -100,11 +106,11 @@ come from the perf notes; this section is where their meaning is defined once.
 
 If the preset entry is **static** — resolved once, not a function call depending on the
 Bond — and the record has no `variants`/`compounds` of
-its own, then `staticEntry` is true (`element()` in `kernel.svelte.ts`). A part with **no**
+its own, then `staticEntry` is true (`element()` in `resolve/element.svelte.ts`). A part with **no**
 entry — no preset installed, or none for its key — is static too: `staticRecordFor` hands it
 the shared empty `NO_RECORD`, which resolves to exactly what "no record" did. `#resolve()`
 can then serve the exact attrs **by reference** from `staticBase` (`getStaticBase`): a
-frozen `{ class, ...attrs }` computed once per `(preset record, base class)` pair, shared
+frozen `{ class, ...attrs }` computed once per `(preset record, base class, border)` triple, shared
 across every instance of that part. The common part — a card header, a badge — allocates
 nothing per resolution and reads no context.
 
@@ -149,7 +155,7 @@ one-call `mergeClassesWithPreset` so the placeholder is substituted by the same 
 ### L4 — lazy context handle
 
 `spec.state` may be a **context handle** (what `Kernel.context()` returns) instead of the
-Bond, branded with a private `Symbol` (`KERNEL_CONTEXT`, `kernel.svelte.ts`).
+Bond, branded with a private `Symbol` (`KERNEL_CONTEXT`, `context.ts`).
 `resolveState` only calls `.get()` when something will actually read the Bond —
 a function-form preset entry, a declared layer (even one that is unset at init: a slot filled
 later may be a function layer that reads the Bond), `variantProps`, preset variants/compounds, a
@@ -159,7 +165,7 @@ and make **zero context reads** (`resolveState`).
 
 ### L6 — module-level caches
 
-`staticBaseCache` (`kernel.svelte.ts`, "Module-level caches (L6)") — WeakMap keyed on the preset **record's
+`staticBaseCache` (`resolve/element.svelte.ts`, "Module-level caches (L6)") — WeakMap keyed on the preset **record's
 identity** (the shipped `defaultPreset` factory returns reference-stable records), then on
 `spec.class`; a function entry yielding a fresh record each call simply misses and
 allocates, as before. `userBaseCache` — `[spec.class, '$preset']`
@@ -178,9 +184,7 @@ consumer's props — never spread together with the rest-props proxy), resolves 
 `presetLayer` over the part's layer (`resolvePresetLayer`, `consumerLayerOf`), merges the classes
 (L2), and builds the attribute object inline, key by key: `defaults`, preset attrs, variant attrs
 (`variantAttributes`), layer attrs, consumer-layer attrs, own attrs — each `Object.assign` guarded,
-since `{...undefined}` is still an object-shape transition V8 has to walk. It does not go through
-`resolve/fold.ts`; `foldPresentation`/`foldPresentationAttrs` serve the `presentation.svelte.ts`
-packet path (`resolvers.foldLayers`).
+since `{...undefined}` is still an object-shape transition V8 has to walk.
 
 Classified **static-means-cheap, generic-means-justified**: a part moving from the static
 lane to the generic lane is a real cost change, invisible in rendered output — see
@@ -193,7 +197,8 @@ every generic-lane part in the shipped library today (with the shipped `defaultP
   shipped styling API is reactive by design: the variant merge re-reads the selectors. That is
   the price of the API, not an accident.
 - **A layer that always yields** — a thunk that builds a state-dependent layer object every
-  resolve (`Tabs.Tab` header, the stepper step indicator/separator). The family preset-layer
+  resolve (the stepper step indicator/separator; the `Tabs.Tab` header only while it is active,
+  disabled or themed — an unthemed, inactive, enabled tab yields no layer and stays static). The family preset-layer
   cascade itself (`Tabs.Content` → `bond.props.presets?.content`, `Dialog.Body`, `Tree.Header`)
   is **not** a cause: an unset slot is inert and keeps the static lane (L1); only a consumer who
   fills the slot pays the generic branch, for that part.
@@ -311,7 +316,7 @@ Callers must never mutate a merged result.
 ## 7. Motion — layers, fallbacks, escalation rules
 
 **Cascade, lowest first, merged per phase** (`motionLayers` in `element()`, folded by
-`resolveMotionLayers` in `motion.ts`; the packet path's twin is `foldMotion` in `fold.ts`):
+`resolveMotionLayers` in `motion.ts`):
 
 ```
 preset → instance layer → part's own → consumer's          (supplied layers)
@@ -343,14 +348,14 @@ renderer                       custom component/snippet renderer named by `base`
 
 Why `animate`-only escalates: it needs `HtmlElement`'s `$effect`s (the driver rune), so
 it cannot ride a literal leaf. `oninit` does NOT escalate — it is work that happens at
-init, and Kernel runs it there (`render-mode.ts`). `canLeafTransition` is false
-when the part declared no motion at init — a transition that appears later escalates
-instead, which is the path such a part already took.
+init, and Kernel runs it there (`render-mode.ts`). The mode is chosen once, from the motion
+present at init: a transition that appears later does **not** escalate, it is dropped, and a
+layer that gains motion after init warns in DEV (`warnLateMotion` in `resolve/element.svelte.ts`).
 
 **Preset-declared transitions land on a leaf (no escalation).** A transition the _preset_
 record declares reaches the same transition leaves as a consumer-supplied one: `Kernel.element`
 reads the record's `motion` at init as `presetMotion` (in `element()`) and pre-builds
-the motion options, so `canLeafTransition` is true and the part takes `divGlobal`/`dynamicGlobal`.
+the motion options, so the part takes `divGlobal`/`dynamicGlobal`.
 This was the plan's "preset-motion escalation" work item — verified closed: the anchor budget
 pins a preset-declared transition at 3 anchors per unit, the leaf, where an `HtmlElement`
 escalation would cost 4 (`test/contracts/anchor-budget.spec.ts`, `arm: 'preset'`), and
@@ -377,9 +382,6 @@ Three helpers hide the sharpest measured edges:
 - The static lane's early return (`#resolve()`) — with no own attrs and no consumer class it
   hands `staticBase` back **by reference**, and `mergeSpreadProps` returns its base by reference
   when `consumerAttrs` hands it the shared `EMPTY`.
-- `foldPresentationAttrs` passthrough (`fold.ts`, the `presentation.svelte.ts` packet path, not
-  `Kernel.element`) — with no layer to fold in, no motion key to strip and no consumed selectors,
-  it hands `rest` back **by reference** instead of copying it key by key.
 
 ---
 
@@ -410,7 +412,7 @@ was captured.
 | `Map.get`, interned module literal vs freshly joined rope | **4.6 ns vs 128.5 ns**                                                     | `classes.ts`; the whole merge ≈ 198 ns                                                               |
 | Class merging (un-cached lane)                            | 8.0% of datagrid SSR self time vs 1.4% on card                             | `classes.ts` — a grid pays it rows × cells                                                           |
 | Default border merged outside the memo                    | 8% self time, largest our-side frame on card SSR                           | `classes.ts`                                                                                         |
-| Per-closure allocation (before L6 hoisting)               | GC 30% of the SSR CPU profile on card-direct                               | `kernel.svelte.ts`, "Module-level caches (L6)"                                                       |
+| Per-closure allocation (before L6 hoisting)               | GC 30% of the SSR CPU profile on card-direct                               | `resolve/element.svelte.ts`, "Module-level caches (L6)"                                              |
 | `{@const}` plain-attr leaf                                | **−9.4%** on a card mount, n=800, nine interleaved rounds                  | `element-branches.svelte` — four accessors cost four signals; one `{@const}` compiles to one derived |
 | Flattened variant base class                              | **+225%** button SSR was the un-flattened cost; flattened restores         | `variants.ts`                                                                                        |
 | Splitting `#resolve`'s cheap/expensive halves             | Measured WORSE: card broad 8.3 → 9.2 µs, card-direct 4.9 → 8.5, mount +1.5 | comment above `#resolve()` — a broad update changes `class`, so the expensive half re-runs anyway    |

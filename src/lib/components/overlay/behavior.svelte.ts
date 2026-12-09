@@ -432,6 +432,45 @@ export function useModalRoot(): {
 	return { root, captureRoot };
 }
 
+/**
+ * A modal surface's wiring, shared by the Dialog, Drawer and PopoverDialog surfaces: captures the
+ * element, announces `id` as the `root` part (released on teardown), runs `useModal`, and returns
+ * the surface's handlers. Each runs the consumer's handler first (read live through its thunk); a
+ * consumer that prevents default keeps the escape/tab-trap policy, and the backdrop press when
+ * `backdrop()` says so, from running. Init-time.
+ */
+export function useModalSurface(
+	o: Overlay,
+	options: {
+		id: string;
+		onkeydown?: () => ((event: KeyboardEvent) => void) | null | undefined;
+		onclick?: () => ((event: MouseEvent) => void) | null | undefined;
+		backdrop?: () => boolean;
+	}
+): {
+	captureRoot(node: HTMLElement): () => void;
+	onkeydown(event: KeyboardEvent): void;
+	onclick(event: MouseEvent): void;
+} {
+	const { root, captureRoot } = useModalRoot();
+	const release = o.attachPart('root', options.id);
+	$effect(() => release);
+	useModal(o, { root });
+	const surface = surfaceKeydown(o);
+	return {
+		captureRoot,
+		onkeydown(event) {
+			options.onkeydown?.()?.(event);
+			if (!event.defaultPrevented) surface(event);
+		},
+		onclick(event) {
+			options.onclick?.()?.(event);
+			if (event.defaultPrevented) return;
+			backdropPress(o, event, { enabled: options.backdrop?.() ?? false });
+		}
+	};
+}
+
 /** Everything a modal overlay root does besides its own element: focus, escape stack, document effects. Init-time. */
 export function useModal(
 	o: Overlay,

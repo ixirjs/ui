@@ -24,7 +24,7 @@ describe('modal sink timing — open at mount through a registered portal', () =
 
 	it('lands dialog and drawer surfaces one flush after open: shown, ported, siblings inerted, no late-sink warning', async () => {
 		const warn = vi.spyOn(console, 'warn');
-		const { unmount } = render(HealthProbe);
+		render(HealthProbe);
 		await tick();
 		await Promise.resolve();
 		await tick();
@@ -55,13 +55,11 @@ describe('modal sink timing — open at mount through a registered portal', () =
 		// Let the DEV grace window elapse: the healthy flow must not report the seam.
 		await vi.advanceTimersByTimeAsync(150);
 		expect(lateSinkCalls(warn)).toHaveLength(0);
-
-		unmount();
 	});
 
 	it('reports the seam once when an open modal never acquires its surface (sinkless portal)', async () => {
 		const warn = vi.spyOn(console, 'warn');
-		const { unmount, rerender } = render(DegradedProbe);
+		const { rerender } = render(DegradedProbe);
 
 		// The explicit target resolves to a real portal whose Inner never mounts: content never
 		// renders, the root element never appears, and the diagnostic must say so (once).
@@ -71,8 +69,6 @@ describe('modal sink timing — open at mount through a registered portal', () =
 		await rerender({ open: true });
 		await vi.advanceTimersByTimeAsync(150);
 		expect(lateSinkCalls(warn)).toHaveLength(1);
-
-		unmount();
 	});
 
 	it.each(['dialog', 'drawer', 'popover-dialog'] as const)(

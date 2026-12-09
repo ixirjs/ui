@@ -1,0 +1,15 @@
+{
+	"$comment": "Read by the ixir() Vite plugin's `fuse` optimization. The unit is one BUTTON: the root alone, dispatching through its recipe's leaf ({ el, leaf, args }) so `as`, `base` and a preset's retag still apply.",
+	"family": "button",
+	"recipes": "./recipes",
+	"parts": {
+		"button.svelte": {
+			"recipe": "buttonRoot",
+			"tag": "button",
+			"root": true,
+			"id": false,
+			"dispatch": true,
+			"input": ["type", "as", "base"]
+		}
+	}
+}

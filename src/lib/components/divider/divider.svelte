@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-	import { DIVIDER_CLASS, dividerOrientationClass } from './divider-class';
+	import { dividerRoot } from './recipes';
 	import type { DividerProps } from './types';
 
 	let {
@@ -11,19 +10,12 @@
 		...restProps
 	}: DividerProps = $props();
 
-	// The orientation classes are the part's own `attrs.class` — merged after the base class and
-	// before the preset, exactly where the old in-consumer `$preset` sentinel placed them — so the
-	// consumer's props pass through untouched and the class takes the cached static lane.
-	const el = Kernel.element(() => restProps, {
-		preset: 'divider',
-		class: DIVIDER_CLASS,
-		as: () => as,
-		base: () => base,
-		attrs: () => ({
-			class: dividerOrientationClass(vertical, transparent)
-		})
-	});
-	const leaf = Kernel.render(el);
+	// No `$props.id()`: a divider derives no part ids, and the call would add a hydration marker.
+	const { el, leaf } = dividerRoot(
+		'',
+		{ as: () => as, base: () => base, vertical: () => vertical, transparent: () => transparent },
+		() => restProps
+	);
 </script>
 
 {@render leaf(el)}

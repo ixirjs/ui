@@ -7,8 +7,10 @@
  * tab stop. `docs/research/whiteboard-2026-08.md`.
  */
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
+import { createControlled, sameItems } from '$ixirjs/ui/capability';
 import type { PresetLike } from '$ixirjs/ui/preset';
 import type { StateChangeContext } from '$ixirjs/ui/types';
+import { byId } from '$ixirjs/ui/utils/dom.svelte';
 
 export type AccordionBondProps = {
 	id?: string | undefined;
@@ -61,7 +63,12 @@ export class AccordionBond implements IAccordion {
 	#first = $state<string | null>(null);
 	/** False during the root's mount flush, true from the microtask after it. */
 	settled = false;
-	#commit: Commit | undefined;
+	readonly #values = createControlled<string[]>({
+		get: () => this.props.values,
+		write: (values) => (this.props.values = values),
+		bond: this,
+		equals: sameItems
+	});
 
 	constructor(props: AccordionBondProps) {
 		this.props = props;
@@ -73,7 +80,7 @@ export class AccordionBond implements IAccordion {
 
 	/** @internal The root wires how a new value set is written and reported. */
 	bindCommit(commit: Commit): void {
-		this.#commit = commit;
+		this.#values.bind(commit);
 	}
 
 	get id(): string {
@@ -102,11 +109,6 @@ export class AccordionBond implements IAccordion {
 	isValueOpen(value: string): boolean {
 		return this.props.values.includes(value);
 	}
-	#set(next: string[]): void {
-		const current = this.props.values;
-		if (next.length === current.length && next.every((v, i) => v === current[i])) return;
-		this.#commit?.(next, { bond: this });
-	}
 	open(ids: string[]): void {
 		if (this.multiple) {
 			const next = [...this.props.values];
@@ -121,15 +123,15 @@ export class AccordionBond implements IAccordion {
 			} else {
 				for (const id of ids) if (!next.includes(id)) next.push(id);
 			}
-			this.#set(next);
-		} else this.#set(ids.slice(0, 1));
+			this.#values.set(next);
+		} else this.#values.set(ids.slice(0, 1));
 	}
 	close(ids: string[]): void {
 		const current = this.props.values;
 		if (ids.length >= 8) {
 			const removed = new Set(ids);
-			this.#set(current.filter((value) => !removed.has(value)));
-		} else this.#set(current.filter((value) => !ids.includes(value)));
+			this.#values.set(current.filter((value) => !removed.has(value)));
+		} else this.#values.set(current.filter((value) => !ids.includes(value)));
 	}
 	toggle(id: string): void {
 		const open = this.isValueOpen(id);
@@ -137,8 +139,8 @@ export class AccordionBond implements IAccordion {
 			if (open) this.close([id]);
 			else this.open([id]);
 		} else if (open) {
-			if (this.collapsible) this.#set([]);
-		} else this.#set([id]);
+			if (this.collapsible) this.#values.set([]);
+		} else this.#values.set([id]);
 	}
 
 	attachItem(id: string, item: AccordionItemHandle): () => void {
@@ -161,9 +163,8 @@ export class AccordionBond implements IAccordion {
 		this.#focused = id;
 	}
 	focusHeader(id: string | null): void {
-		if (id === null || typeof document === 'undefined') return;
-		const header = this.items.get(id)?.headerId;
-		if (header) document.getElementById(header)?.focus({ preventScroll: true });
+		const header = id === null ? undefined : this.items.get(id)?.headerId;
+		if (header) byId(header)?.focus({ preventScroll: true });
 	}
 	/** Arrow/Home/End over the enabled headers, wrapping. Returns whether the key was handled. */
 	move(from: AccordionItemHandle, key: string): boolean {

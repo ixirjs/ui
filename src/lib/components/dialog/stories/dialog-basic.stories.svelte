@@ -16,14 +16,11 @@
 		},
 		argTypes: {
 			disabled: {
-				control: 'boolean',
-				description: 'Prevent the dialog from being closed by user interaction'
+				control: 'boolean'
 			},
 			type: {
 				control: 'select',
-				options: ['modal', 'non-modal'],
-				description:
-					'"modal" closes on backdrop click (default); "non-modal" keeps it open when clicking outside'
+				options: ['modal', 'non-modal']
 			}
 		}
 	});

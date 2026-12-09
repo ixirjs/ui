@@ -20,21 +20,17 @@
 		},
 		argTypes: {
 			placeholder: {
-				control: 'text',
-				description: 'Placeholder text shown when the field is empty'
+				control: 'text'
 			},
 			disabled: {
-				control: 'boolean',
-				description: 'Disable the input, preventing interaction'
+				control: 'boolean'
 			},
 			readonly: {
-				control: 'boolean',
-				description: 'Make the input read-only (value visible but not editable)'
+				control: 'boolean'
 			},
 			type: {
 				control: 'select',
-				options: ['text', 'password'],
-				description: 'Control variant to render inside the root'
+				options: ['text', 'password']
 			}
 		}
 	});

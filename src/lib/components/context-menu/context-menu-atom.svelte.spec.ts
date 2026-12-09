@@ -15,7 +15,7 @@ describe('ContextMenu virtual anchor', () => {
 	beforeEach(resetCapturedBond);
 
 	it('anchors the menu on the pointer, not on the trigger box', async () => {
-		const { unmount } = render(Probe);
+		render(Probe);
 		const contextMenu = capturedBond;
 
 		expect(contextMenu).toBeDefined();
@@ -35,7 +35,5 @@ describe('ContextMenu virtual anchor', () => {
 		expect(contextMenu?.reference).toBe(contextMenu?.virtualElement);
 		const rect = contextMenu!.virtualElement!.getBoundingClientRect();
 		expect([rect.x, rect.y]).toEqual([40, 60]);
-
-		unmount();
 	});
 });

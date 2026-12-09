@@ -16,17 +16,16 @@
 		},
 		argTypes: {
 			variant: {
+				description: 'Visual style conveying the intent of the alert',
 				control: 'select',
-				options: ['info', 'success', 'warning', 'error'],
-				description: 'Visual style conveying the intent of the alert'
+				options: ['info', 'success', 'warning', 'error']
 			},
 			dismissible: {
-				control: 'boolean',
-				description: 'Whether the alert can be dismissed by the user'
+				description: 'Whether the alert can be dismissed by the user',
+				control: 'boolean'
 			},
 			disabled: {
-				control: 'boolean',
-				description: 'Disables all interaction with the alert'
+				control: 'boolean'
 			}
 		}
 	});

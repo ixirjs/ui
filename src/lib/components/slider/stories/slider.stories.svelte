@@ -15,29 +15,23 @@
 		},
 		argTypes: {
 			value: {
-				control: { type: 'number', min: 0, max: 100, step: 1 },
-				description: 'Current value of the slider'
+				control: { type: 'number', min: 0, max: 100, step: 1 }
 			},
 			min: {
-				control: { type: 'number' },
-				description: 'Minimum value'
+				control: { type: 'number' }
 			},
 			max: {
-				control: { type: 'number' },
-				description: 'Maximum value'
+				control: { type: 'number' }
 			},
 			step: {
-				control: { type: 'number', min: 1 },
-				description: 'Step increment between values'
+				control: { type: 'number', min: 1 }
 			},
 			disabled: {
-				control: 'boolean',
-				description: 'Disable interaction with the slider'
+				control: 'boolean'
 			},
 			orientation: {
 				control: 'select',
-				options: ['horizontal', 'vertical'],
-				description: 'Layout direction of the slider'
+				options: ['horizontal', 'vertical']
 			}
 		}
 	});

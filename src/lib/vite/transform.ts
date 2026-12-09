@@ -30,6 +30,13 @@ type Spec = {
 	 * (a tree body, built on first open). The recipe returns `{ el, live }`.
 	 */
 	lazy?: boolean;
+	/** A root that derives no part ids (`false`): its `id` argument is `''`, with no `$props.id()`. */
+	id?: false;
+	/**
+	 * A root that renders no element of its own (`false`): its recipe returns `{ bond }` and its
+	 * children render in place (Popover.Root, DropdownMenu.Root). `tag` is then unused.
+	 */
+	element?: false;
 	/** `./file.svelte#name`: the module-exported snippet a dispatching part renders with no children. */
 	fallback?: string;
 	/**
@@ -271,7 +278,7 @@ async function fusePlan(
 	const propSource = (source: string) => {
 		let hit = props.find((p) => p.source === source);
 		if (!hit) props.push((hit = { key: `e${props.length}`, source }));
-		return `p.${hit.key}`;
+		return hit.key;
 	};
 	const prop = (node: Node) => propSource(code.slice(node.start, node.end));
 	/** `nodes` (one, or a run of siblings) as one call-site snippet, evaluated only when rendered. */
@@ -284,7 +291,7 @@ async function fusePlan(
 		const key = `ixirSnippet${snippets.length}`;
 		snippets.push({ key, source: s.slice(nodes[0].start, nodes[nodes.length - 1].end) });
 		// Rendered through a plain `const` (`s0`, declared once every snippet is known): an identifier
-		// callee is a direct call, where `p.ixirSnippet0()` is a `$.snippet` block — a BranchManager
+		// callee is a direct call, where the prop `ixirSnippet0()` is a `$.snippet` block — a BranchManager
 		// and two effects per render tag. A snippet prop is an init value, never a getter, so one read
 		// at init is the value.
 		return `{@render s${snippets.length - 1}()}`;
@@ -377,6 +384,8 @@ async function fusePlan(
 				const args = [rest(n.attributes.filter((a: Node) => a.type === 'Attribute')), bond];
 				if (binds.length) {
 					args.push(`{ ${binds.map((b: Node) => `${b.name}: ${bound(b)}`).join(', ')} }`);
+					// The `[get, set]` pair is read once, at init, by design: both are closures.
+					calls.push('// svelte-ignore state_referenced_locally');
 				}
 				const call = `${part.spec.recipe}(${args.join(', ')})`;
 				if (part.spec.dispatch) {
@@ -412,7 +421,16 @@ async function fusePlan(
 			// Reserved first, so a nested part's own snippets land after it and keep their names.
 			const i = locals.push('') - 1;
 			children = `c${i}`;
-			locals[i] = `{#snippet ${children}()}${await fragment(nodes, bond)}{/snippet}`;
+			const mark = { props: props.length, snippets: snippets.length };
+			let body = await fragment(nodes, bond);
+			// As in `deferred`: a gated body's inlined call-site expression would be a prop, which a
+			// server render evaluates at the call even while the body is closed. Keep it whole.
+			if (spec.gate && props.length > mark.props) {
+				props.length = mark.props;
+				snippets.length = mark.snippets;
+				body = await snippet(...nodes);
+			}
+			locals[i] = `{#snippet ${children}()}${body}{/snippet}`;
 		} else if (spec.fallback) {
 			children = await fallback(spec.fallback);
 		}
@@ -490,6 +508,8 @@ async function fusePlan(
 				`const { el: n0e, leaf: n0e$leaf, args: n0e$args${spec.gate ? ', open: n0e$open' : ''} } = n0;`
 			);
 			template = await dispatched('n0e', spec, root.fragment.nodes, 'n0.bond');
+		} else if (spec.element === false) {
+			template = await fragment(root.fragment.nodes, 'n0.bond');
 		} else {
 			template = `<${spec.tag} {...n0.el.attrs}>${await fragment(root.fragment.nodes, 'n0.bond')}</${spec.tag}>`;
 		}
@@ -522,15 +542,22 @@ async function fusePlan(
 			'</script>',
 			'',
 			'<script>',
-			'\tconst p = $props();',
-			'\tconst id = $props.id();',
-			...calls.map((c) => `\t${c}`),
+			// Destructured by name: a whole `$props()` object is a `rest_props` proxy per unit on the
+			// client and an object-rest copy on the server, and the module only ever reads its keys.
+			// A snippet prop is an init value, never a getter, so one read is the value; it is aliased
+			// to a plain `const` because a callee that is a prop binding compiles to a `$.snippet` block.
+			// Emitted even when empty: a module with no rune compiles in legacy mode (a static `<Button>`
+			// with `"id": false` has no `$props.id()` either).
+			`\tlet { ${[...props, ...snippets].map((x) => x.key).join(', ')} } = $props();`,
 			...(snippets.length
 				? [
 						'\t// svelte-ignore state_referenced_locally',
-						`\tconst { ${snippets.map((sn, i) => `${sn.key}: s${i}`).join(', ')} } = p;`
+						`\tconst ${snippets.map((sn, i) => `s${i} = ${sn.key}`).join(', ')};`
 					]
 				: []),
+			// `$props.id()` writes a hydration marker on the server: only a root that derives ids pays it.
+			spec.id === false ? "\tconst id = '';" : '\tconst id = $props.id();',
+			...calls.map((c) => `\t${c}`),
 			'</script>',
 			'',
 			template,

@@ -14,16 +14,13 @@
 		},
 		argTypes: {
 			multiple: {
-				control: 'boolean',
-				description: 'Allow selecting multiple values (chips mode)'
+				control: 'boolean'
 			},
 			disabled: {
-				control: 'boolean',
-				description: 'Disable the combobox'
+				control: 'boolean'
 			},
 			placeholder: {
-				control: 'text',
-				description: 'Placeholder text shown in the search input'
+				control: 'text'
 			}
 		}
 	});

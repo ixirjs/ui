@@ -40,3 +40,6 @@ graphify-out/
 # TypeScript declaration sidecars emitted beside bench scripts
 /scripts/*.vite.config.d.ts
 /scripts/growth-gate.d.mts
+
+# archify run directories (candidates, browser checks, screenshots)
+.archify/

@@ -19,9 +19,11 @@ export const DataGridRowContext = Kernel.context<DataGridRowBond>('bond/datagrid
 /** The row a consumer builds through `factory`; the default row is the plain `DataGridRowRecord`. */
 export class DataGridRowBond<T = unknown> implements IDataGridRowApi<T> {
 	static readonly CONTEXT_KEY = DataGridRowContext.key;
+	/** @deprecated Use `DataGridRowContext.get()`. */
 	static get<T = unknown>(): DataGridRowBond<T> | undefined {
 		return DataGridRowContext.get() as DataGridRowBond<T> | undefined;
 	}
+	/** @deprecated Use `DataGridRowContext.getOrThrow()`. */
 	static getOrThrow<T = unknown>(message?: string): DataGridRowBond<T> {
 		return DataGridRowContext.getOrThrow(message) as DataGridRowBond<T>;
 	}

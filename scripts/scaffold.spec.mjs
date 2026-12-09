@@ -305,7 +305,8 @@ describe('scaffold — preset manifest registration', () => {
 		const { source: next, added } = withPresetKeys(source, ['zz-widget', 'zz-widget.header']);
 		expect(added).toEqual(['zz-widget', 'zz-widget.header']);
 
-		const keys = [...next.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+		const array = next.match(/export const BUILT_IN_PRESET_KEYS = \[([\s\S]*?)\n\] as const;/)[1];
+		const keys = [...array.matchAll(/'([^']+)'/g)].map((m) => m[1]);
 		expect(keys).toEqual([...new Set(keys)].sort());
 	});
 
@@ -318,61 +319,47 @@ describe('scaffold — preset manifest registration', () => {
 });
 
 describe('scaffold — docs page', () => {
-	const docs = planDocs('date-picker', 'root,header:trigger,body:content', {
+	const { family, page } = planDocs('date-picker', 'root,header:trigger,body:content', {
 		category: 'Form'
 	});
 
-	it('emits the four files a docs page is made of, and not props.ts', () => {
-		expect(Object.keys(docs).sort()).toEqual([
-			'+page.svelte',
-			'content.svelte',
-			'examples/basic.svelte',
-			'shared.ts'
-		]);
-		// sync-props.mjs owns props.ts. A scaffolded copy would be a second source, stale on write.
-		expect(Object.keys(docs)).not.toContain('props.ts');
+	it('puts prose and examples beside the family and no page of its own', () => {
+		expect(Object.keys(family).sort()).toEqual(['docs.ts', 'examples/basic.svelte']);
+		// The generic page covers it; the route directory only exists for sync-props to fill.
+		expect(Object.keys(page)).toEqual(['props.ts']);
+		expect(page['props.ts']).toContain('export {};');
 	});
 
-	it('names the prop tables sync-props will actually export', () => {
-		// `DatePickerHeaderProps` -> `datePickerHeaderProps`, the script's `exportNameFor`.
-		expect(docs['content.svelte']).toContain(
-			"import { datePickerRootProps, datePickerHeaderProps, datePickerBodyProps } from './props';"
-		);
-	});
-
-	it('keys the page to its slug so the registry can find its siblings', () => {
-		// `siblingsOf(frontmatter.id)` is what replaced 41 hand-wired prev/next pairs.
-		expect(docs['content.svelte']).toMatch(/id: 'date-picker'/);
+	it('lists the generated example in docs.ts', () => {
+		expect(family['docs.ts']).toContain('export const examples = [');
+		expect(family['docs.ts']).toContain("file: 'basic.svelte'");
+		expect(family['docs.ts']).toContain("title: 'Basic DatePicker'");
 	});
 
 	it('declares the metadata the registry derives nav, catalog and breadcrumbs from', () => {
 		for (const field of ['componentTitle', 'summary', 'category', 'status']) {
-			expect(docs['shared.ts']).toContain(`${field}:`);
+			expect(family['docs.ts']).toContain(`${field}:`);
 		}
-		expect(docs['shared.ts']).toContain("category: 'Form' as const");
-		// Widened to `string`, `category` no longer satisfies ComponentCategory — svelte-check
-		// caught exactly this across all 41 pages during the migration.
-		expect(docs['shared.ts']).toMatch(/category: '[A-Z][a-z]+' as const/);
+		expect(family['docs.ts']).toContain("category: 'Form',");
+		// `satisfies` keeps `category` a ComponentCategory literal rather than a widened `string`.
+		expect(family['docs.ts']).toContain('} satisfies ComponentDocMeta;');
 	});
 
-	it('does not hand-wire prev, next or breadcrumbs — the registry derives all three', () => {
-		expect(docs['content.svelte']).not.toContain('prev=');
-		expect(docs['content.svelte']).not.toContain('next=');
-		expect(docs['shared.ts']).not.toContain('breadcrumbs');
-	});
-
-	it('resolves preset keys the same way the family does', () => {
-		expect(docs['content.svelte']).toContain("presetKey: 'date-picker'");
-		expect(docs['content.svelte']).toContain("presetKey: 'date-picker.header'");
+	it('derives what it can — no breadcrumbs or preset snippet', () => {
+		expect(family['docs.ts']).not.toContain('breadcrumbs');
+		expect(family['docs.ts']).not.toContain('presetCode');
 	});
 
 	it('titles the page with the library name the other pages use', () => {
-		expect(docs['shared.ts']).toContain("title: 'DatePicker - IXIR UI'");
+		expect(family['docs.ts']).toContain("title: 'DatePicker - IXIR UI'");
+	});
+
+	it('writes the example against the published surface', () => {
+		expect(family['examples/basic.svelte']).toContain("from '@ixirjs/ui/components/date-picker'");
 	});
 
 	it('gives a static module one table and no compound markup', () => {
 		const staticDocs = planDocs('kbd', 'root', { static: true });
-		expect(staticDocs['content.svelte']).toContain("import { kbdProps } from './props';");
-		expect(staticDocs['examples/basic.svelte']).not.toContain('.Root>');
+		expect(staticDocs.family['examples/basic.svelte']).not.toContain('.Root>');
 	});
 });

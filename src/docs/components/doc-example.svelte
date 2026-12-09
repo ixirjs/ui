@@ -16,7 +16,7 @@
 		children = undefined
 	}: {
 		title: string;
-		description?: string;
+		description?: string | undefined;
 		code?: string;
 		lang?: string;
 		component?: ExampleLoader;

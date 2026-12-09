@@ -6,21 +6,27 @@ import { createExampleLoader, type ExampleFn } from './example-loader';
 // Both globs stay lazy. The raw one was `eager: true`, affordable only while each page globbed its
 // own directory; hoisted, it would put all 129 sources (79 KB) into a chunk every docs page loads.
 // So `loadExamples` awaits one component's worth, off the render path.
-const loaders = import.meta.glob('/src/routes/docs/components/*/examples/*.svelte');
+const loaders = import.meta.glob([
+	'/src/lib/components/*/examples/*.svelte',
+	'/src/lib/kernel/element/examples/*.svelte'
+]);
 
-const sources = import.meta.glob('/src/routes/docs/components/*/examples/*.svelte', {
-	query: '?raw',
-	import: 'default'
-}) as Record<string, () => Promise<string>>;
+const sources = import.meta.glob(
+	['/src/lib/components/*/examples/*.svelte', '/src/lib/kernel/element/examples/*.svelte'],
+	{
+		query: '?raw',
+		import: 'default'
+	}
+) as Record<string, () => Promise<string>>;
 
 /**
  * The `ex('./examples/basic.svelte')` helper for one component, its sources already resolved. Keys
  * are rebased to the `./examples/…` form pages call it with, so call sites are unchanged.
  */
 export async function loadExamples(slug: string): Promise<ExampleFn> {
-	const prefix = `/src/routes/docs/components/${slug}/examples/`;
-	const rebase = (path: string) => `./examples/${path.slice(prefix.length)}`;
-	const mine = (path: string) => path.startsWith(prefix);
+	const marker = `/${slug}/examples/`;
+	const rebase = (path: string) => `./examples/${path.slice(path.indexOf(marker) + marker.length)}`;
+	const mine = (path: string) => path.includes(marker);
 
 	const resolved = await Promise.all(
 		Object.entries(sources)

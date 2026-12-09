@@ -33,9 +33,11 @@ export class DrawerBond extends OverlayBond<DrawerBondProps> {
 	static override create(props: DrawerBondProps | OverlayLike = {}): DrawerBond {
 		return new DrawerBond(props as DrawerBondProps);
 	}
+	/** @deprecated Use `DrawerContext.get()`. */
 	static get(): DrawerBond | undefined {
 		return DrawerContext.get();
 	}
+	/** @deprecated Use `DrawerContext.getOrThrow()`. */
 	static getOrThrow(message?: string): DrawerBond {
 		return DrawerContext.getOrThrow(message);
 	}

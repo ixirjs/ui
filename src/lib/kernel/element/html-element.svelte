@@ -1,9 +1,7 @@
 <script lang="ts" generics="T extends HtmlElementTagName">
 	import { untrack } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { toClassValue } from '$ixirjs/ui/utils';
-	import { withDefaultBorder } from './class';
-	import { createPresentation } from '$ixirjs/ui/kernel/presentation.svelte';
+	import { element } from '$ixirjs/ui/kernel/resolve/element.svelte';
 	import { extractMotion, resolveMotionLayers } from '$ixirjs/ui/kernel/resolve/motion';
 	import { useElementMotion } from './use-element-motion.svelte';
 	import {
@@ -19,12 +17,9 @@
 
 	type Element = ElementType<T>;
 
+	// `class`, `preset`, `variants` and `defaults` stay in `restProps`: the Kernel interprets them.
 	let {
-		class: klass = '',
 		as = 'div' as T,
-		preset: presetKey = undefined,
-		variants = undefined,
-		defaults = undefined,
 		motion: motionProp = undefined,
 		__presentationResolved = false,
 		global = true,
@@ -40,24 +35,22 @@
 		...restProps
 	}: HtmlElementProps<T> & Omit<HTMLAttributes<Element>, keyof HtmlElementProps<T>> = $props();
 
-	// Kernel marks already-resolved presentation at initialization.
+	// Kernel marks already-resolved presentation at initialization. Mounted directly, the element
+	// resolves through the same seam every part does. Its tag stays the live `as` prop, not the
+	// handle's init-time `tag()`: a directly mounted element has always followed a changing `as`.
 	const resolvedPresentation = untrack(() => __presentationResolved);
 	const directMotion = $derived(
 		extractMotion({ motion: motionProp, initial, enter, exit, animate })
 	);
-	const presentation = resolvedPresentation
+	const el = resolvedPresentation
 		? undefined
-		: createPresentation({
-				preset: () => presetKey,
-				variants: () => variants,
-				defaults: () => defaults,
-				motion: () => directMotion,
-				class: () => klass,
+		: element(() => restProps, {
+				class: '',
 				as: () => as,
-				restProps: () => restProps
+				motion: () => directMotion as never
 			});
 	const resolvedMotion = $derived(
-		resolvedPresentation ? resolveMotionLayers<Element>([directMotion]) : presentation?.motion
+		el ? (el.resolvedMotion() as never) : resolveMotionLayers<Element>([directMotion])
 	);
 
 	const motion = useElementMotion<Element>({
@@ -69,45 +62,31 @@
 		once: true
 	});
 
-	const finalKlass = $derived(
-		withDefaultBorder(resolvedPresentation ? toClassValue(klass) : (presentation?.class ?? ''))
-	);
-	const finalAs = $derived(String(resolvedPresentation ? as : (presentation?.as ?? as)));
 	const hasTransitions = $derived(motion.hasTransitions);
 
+	// Raw for the shared transition leaves, which decorate the attrs themselves (`motionAttrs`).
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- loose passthrough spread onto a polymorphic element; `unknown` values can't satisfy attribute types
+	const rawAttrs = $derived((el ? el.attrs : restProps) as Record<string, any>);
 	// attach transition-end handlers only when transitions exist — they can't fire on a bare element
-	const elementProps = $derived.by(() => {
-		const base = resolvedPresentation ? { ...restProps } : { ...(presentation?.attrs ?? {}) };
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any -- loose passthrough spread onto a polymorphic element; `unknown` values can't satisfy attribute types
-		return motion.decorate(base) as Record<string, any>;
-	});
-
-	// The shared transition leaves copy and decorate the attrs themselves (`motionAttrs`), so they take
-	// them RAW — handing them `elementProps` would decorate twice. Harmless, `decorate` assigning the
-	// same two keys, but it would also mean two copies of the attrs per rendered element.
-	const rawAttrs = $derived(
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any -- same polymorphic spread as above
-		(resolvedPresentation ? restProps : (presentation?.attrs ?? {})) as Record<string, any>
-	);
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- same polymorphic spread as above
+	const elementProps = $derived(motion.decorate({ ...rawAttrs }) as Record<string, any>);
 
 	// Only the bare pair reads these now; the transition arms take `motion` whole and destructure it
 	// inside the shared snippet.
 	const applyInitial = motion.applyInitial;
 	const attachFunction = motion.attach;
 
-	// The shared leaves read their operands off a handle rather than taking them as arguments. This
-	// file has no Kernel handle, so it presents one — built ONCE, over the `$derived`s above, so the
-	// closures are per-instance and not per-render.
+	// The shared leaves read their operands off a view rather than taking them as arguments. This
+	// file presents its own — built ONCE, over the `$derived`s above, so the closures are
+	// per-instance and not per-render.
 	//
-	// `spread` is the class folded into the attrs, memoized on the same derived chain, because that
-	// is what the leaves consume: they no longer set `class` separately and so copy nothing.
+	// `spread` is the attrs, `class` already among them, because that is what the leaves consume.
 	// Typed aliases preserve optional arguments without per-call default-value signals.
 	const bareDiv: ElementBranch = bareDivLeaf;
 	const bareElement: ElementBranch = bareElementLeaf;
-	const viewSpread = $derived({ class: finalKlass, ...rawAttrs });
 	const view = {
-		tag: () => finalAs,
-		spread: () => viewSpread,
+		tag: () => as,
+		spread: () => rawAttrs,
 		motion: () => motion
 	};
 </script>
@@ -127,14 +106,14 @@
      `animate`, `onmount` and `ondestroy` on an element with no transition. Sharing that pair would
      need two more leaves, which nothing else can reach today. -->
 {@render (!hasTransitions
-	? finalAs === 'div'
+	? as === 'div'
 		? bareDiv
 		: bareElement
 	: global
-		? finalAs === 'div'
+		? as === 'div'
 			? divGlobal
 			: dynamicGlobal
-		: finalAs === 'div'
+		: as === 'div'
 			? divLocal
 			: dynamicLocal)(view, children)}
 
@@ -142,19 +121,13 @@
      stays one call signature; both read their operands from this component's own state instead,
      `elementProps` being the decorated attrs the shared leaves derive for themselves. -->
 {#snippet bareDivLeaf(_view: ElementView, _body: ElementBody | undefined)}
-	<div {@attach applyInitial} {@attach attachFunction} class={finalKlass} {...elementProps}>
+	<div {@attach applyInitial} {@attach attachFunction} {...elementProps}>
 		{@render children?.()}
 	</div>
 {/snippet}
 
 {#snippet bareElementLeaf(_view: ElementView, _body: ElementBody | undefined)}
-	<svelte:element
-		this={finalAs}
-		{@attach applyInitial}
-		{@attach attachFunction}
-		class={finalKlass}
-		{...elementProps}
-	>
+	<svelte:element this={as} {@attach applyInitial} {@attach attachFunction} {...elementProps}>
 		{@render children?.()}
 	</svelte:element>
 {/snippet}

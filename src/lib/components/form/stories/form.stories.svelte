@@ -17,12 +17,10 @@
 		},
 		argTypes: {
 			disabled: {
-				control: 'boolean',
-				description: 'Disable all fields within the form'
+				control: 'boolean'
 			},
 			readonly: {
-				control: 'boolean',
-				description: 'Make all fields read-only'
+				control: 'boolean'
 			}
 		}
 	});

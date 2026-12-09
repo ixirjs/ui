@@ -1,25 +1,11 @@
 <script lang="ts">
-	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-	import { ListContext } from './context';
+	import { listTitle } from './recipes';
 	import type { ListTitleProps } from './types';
 
-	let {
-		as = 'h3',
-		base = undefined,
-		children = undefined,
-		...restProps
-	}: ListTitleProps = $props();
-
-	// Polymorphic by contract (`ListTitleProps<E, B>`), so it dispatches: `as` and `base` stay honoured.
-	const list = ListContext.get();
-	const el = Kernel.element(() => restProps, {
-		preset: 'list.title',
-		class: 'mb-1 flex w-full px-6 py-1 font-medium',
-		layer: () => list?.presets?.title,
-		as: () => as,
-		base: () => base
-	});
-	const leaf = Kernel.render(el);
+	// `as`/`base` stay in the props, where the recipe reads them and the Kernel keeps them off the
+	// element. Polymorphic by contract (`ListTitleProps<E, B>`), so it dispatches.
+	let { children = undefined, ...restProps }: ListTitleProps = $props();
+	const { el, leaf } = listTitle(() => restProps);
 </script>
 
 {@render leaf(el, children)}

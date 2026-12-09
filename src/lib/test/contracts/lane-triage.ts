@@ -65,30 +65,30 @@ export const LANE_TRIAGE: LaneTriageEntry[] = [
 	// the part. An unset family slot (`bond.props.presets?.x`) is not listed: it keeps the static
 	// lane until a consumer fills it.
 	{
-		part: 'stepper/step/step-indicator.svelte',
+		part: 'stepper/step/recipes.ts',
 		preset: 'stepper.step.indicator',
 		verdict: 'justified',
 		ref: CASCADE,
 		note: 'state-dependent layer object (open/disabled/current classes)'
 	},
 	{
-		part: 'stepper/step/step-separator.svelte',
+		part: 'stepper/step/recipes.ts',
 		preset: 'stepper.step.separator',
 		verdict: 'justified',
 		ref: CASCADE,
 		note: 'state-dependent layer object (open/disabled classes)'
 	},
 	{
-		part: 'tabs/tab/tab-header.svelte',
+		part: 'tabs/tab/recipes.svelte.ts',
 		preset: 'tab.header',
 		verdict: 'justified',
 		ref: CASCADE,
-		note: 'family preset-layer slot (presets?.header) — layer reads the Bond'
+		note: 'state-dependent layer (active/disabled, presets?.header); static while unthemed, inactive and enabled'
 	},
 
 	// ── Bond-driven effective variants on a record that declares variants ─────────────────────
 	{
-		part: 'alert/alert-root.svelte',
+		part: 'alert/recipes.svelte.ts',
 		preset: 'alert',
 		verdict: 'justified',
 		ref: VARIANTS,
@@ -97,21 +97,21 @@ export const LANE_TRIAGE: LaneTriageEntry[] = [
 
 	// ── Record-carried variant dimensions (preset.variants) ──────────────────────────────────
 	{
-		part: 'badge/badge.svelte',
+		part: 'badge/recipes.ts',
 		preset: 'badge',
 		verdict: 'justified',
 		ref: VARIANTS,
 		note: 'shipped record declares a variant dimension — reactive by design'
 	},
 	{
-		part: 'button/button.svelte',
+		part: 'button/recipes.ts',
 		preset: 'button',
 		verdict: 'justified',
 		ref: VARIANTS,
 		note: 'shipped record declares variant + size dimensions — reactive by design'
 	},
 	{
-		part: 'toast/toast-root.svelte',
+		part: 'toast/recipes.svelte.ts',
 		preset: 'toast',
 		verdict: 'justified',
 		ref: VARIANTS,

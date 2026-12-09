@@ -1,5 +1,5 @@
 // Segment parsers for the colour-overlay text controls. Pure string → segment-list functions,
-// extracted from their components for the same reason phone-mask.ts and location.ts were: this is
+// extracted from their components for the same reason phone/phone-mask.ts and location/location.ts were: this is
 // where the actual logic lives, and inside a .svelte file none of it is reachable from a test.
 // The components keep only their per-kind colour maps.
 

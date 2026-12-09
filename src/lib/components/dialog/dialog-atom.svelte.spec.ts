@@ -57,7 +57,7 @@ describe('Dialog rendered parts', () => {
 	});
 
 	it('applies root-owned layers to every bonded Dialog part', () => {
-		const { unmount } = render(LayerProbe, {
+		render(LayerProbe, {
 			presets: {
 				root: { class: 'instance-root', attrs: { 'data-instance': 'root' } },
 				content: { class: 'instance-content', attrs: { 'data-instance': 'content' } },
@@ -84,7 +84,5 @@ describe('Dialog rendered parts', () => {
 		]) {
 			expect(document.querySelector(`[data-instance="${value}"]`), value).not.toBeNull();
 		}
-
-		unmount();
 	});
 });

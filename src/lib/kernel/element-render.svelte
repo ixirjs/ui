@@ -54,6 +54,11 @@
 	const elementBranch: KernelBranch = elementBranchLeaf;
 	const componentBranch: KernelBranch = componentBranchLeaf;
 	export const listBranch: KernelBranch = listBranchLeaf;
+	// A void tag (`<Divider as="hr">`) takes no children: a `svelte:element` with a children block
+	// warns `dynamic_void_element_content` for a void tag even when the block renders nothing.
+	type TagView = KernelElement & { tag(): string };
+	export const voidBranch: Snippet<[el: TagView, body?: ElementBody, arg?: unknown]> =
+		voidBranchLeaf;
 
 	// Kernel's own handle offers target metadata separately from resolved props. A branch decision
 	// must never subscribe to an item's attrs: child registration can invalidate those at mount.
@@ -92,6 +97,10 @@
 
 {#snippet listBranchLeaf(el: KernelElement, body: ElementBody | undefined, arg: unknown)}
 	<li {...el.attrs}>{@render body?.(arg)}</li>
+{/snippet}
+
+{#snippet voidBranchLeaf(el: TagView)}
+	<svelte:element this={el.tag()} {...el.attrs} />
 {/snippet}
 
 {#snippet targetBranchLeaf(el: TargetView, body: ElementBody | undefined, arg: unknown)}

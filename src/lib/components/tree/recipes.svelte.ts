@@ -10,9 +10,8 @@
 import { BROWSER } from 'esm-env';
 import { untrack } from 'svelte';
 import { createAttachmentKey } from 'svelte/attachments';
-import { animate, type Base } from '$ixirjs/ui/authoring';
-import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-import { stopMotion } from '$ixirjs/ui/authoring';
+import { rotateOnOpen, type Base } from '$ixirjs/ui/authoring';
+import { Kernel, type KernelElement } from '$ixirjs/ui/kernel/kernel.svelte';
 import type { StateChangeCallback } from '$ixirjs/ui/types';
 import type { Factory } from '$ixirjs/ui/types';
 import { TreeBond, TreeContext } from './bond.svelte';
@@ -250,24 +249,17 @@ export function treeIndicator(rest: Props, bond = treeBond('Indicator')) {
 	// element's own spread as an attachment rather than as a `motion` phase — `motion` escalates to
 	// `HtmlElement`, a component boundary worth +2 hydration anchors. The key is minted once, at init.
 	const motionKey = createAttachmentKey();
-	// The cleanup cancels a superseded run; without it every toggle leaves another filled WAAPI
-	// animation on the element (what the `motion` driver used to do for this part).
-	const rotate = (node: HTMLElement) => {
-		const controller = animate(
-			node,
-			{ rotate: 90 * +bond.isOpen },
-			{ duration: 0.18, ease: 'circOut' }
-		);
-		return () => stopMotion(controller, node);
-	};
-	const el = Kernel.element(props, {
+	const rotate = rotateOnOpen(() => bond.isOpen, 90, { duration: 0.18, ease: 'circOut' });
+	const el: KernelElement = Kernel.element(props, {
 		preset: 'tree.indicator',
 		class: 'border-border aspect-square h-fit',
 		state: bond,
 		layer: () => bond.props.presets?.indicator,
 		as: () => rest().as as string | undefined,
 		base: () => rest().base as Base | undefined,
-		attrs: () => ({ [motionKey]: rotate })
+		// Yields to a resolved `animate` and to `motion={null}`, as the accordion indicator does.
+		attrs: () =>
+			'animate' in el.resolvedMotion() || rest().motion === null ? {} : { [motionKey]: rotate }
 	});
 	return { el, leaf: Kernel.render(el), args: { tree: bond } };
 }

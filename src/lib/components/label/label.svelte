@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
+	import { labelRoot } from './recipes';
 	import type { LabelProps } from './types';
 
 	let {
@@ -10,15 +10,12 @@
 		...restProps
 	}: LabelProps = $props();
 
-	// Polymorphic by contract (`LabelProps<E, B>`), so it dispatches: `as` and `base` stay honoured.
-	const el = Kernel.element(() => restProps, {
-		preset: 'label',
-		class: 'font-medium',
-		as: () => as,
-		base: () => base,
-		attrs: () => ({ for: labelfor })
-	});
-	const leaf = Kernel.render(el);
+	// No `$props.id()`: a label derives no part ids, and the call would add a hydration marker.
+	const { el, leaf, args } = labelRoot(
+		'',
+		{ for: () => labelfor, as: () => as, base: () => base },
+		() => restProps
+	);
 </script>
 
-{@render leaf(el, children, {})}
+{@render leaf(el, children, args)}

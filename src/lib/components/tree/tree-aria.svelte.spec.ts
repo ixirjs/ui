@@ -18,17 +18,16 @@ describe('Tree ARIA structure', () => {
 	};
 
 	it('makes only the outermost node the tree; nested wrappers are presentational', () => {
-		const { container, item, unmount } = setup();
+		const { container, item } = setup();
 		const trees = container.querySelectorAll('[role="tree"]');
 		expect(trees).toHaveLength(1);
 		expect(trees[0]!.getAttribute('aria-labelledby')).toBe(item('root').id);
 		// a, b, b1 — every node but the outermost; `a1` waits for `a`'s first open.
 		expect(container.querySelectorAll('[role="none"]')).toHaveLength(3);
-		unmount();
 	});
 
 	it('gives each treeitem its nesting level and owns its group', async () => {
-		const { item, unmount } = setup();
+		const { item } = setup();
 		// `a` is closed, so its subtree is not built yet: open it once.
 		item('a').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 		await tick();
@@ -41,18 +40,16 @@ describe('Tree ARIA structure', () => {
 		const group = document.getElementById(item('a').getAttribute('aria-owns')!);
 		expect(group?.getAttribute('role')).toBe('group');
 		expect(group?.contains(item('a1'))).toBe(true);
-		unmount();
 	});
 
 	it('keeps each treeitem named by its own label, not its owned subtree', async () => {
-		const { unmount } = setup();
+		setup();
 		await expect.element(page.getByRole('treeitem', { name: 'b', exact: true })).toBeVisible();
 		await expect.element(page.getByRole('treeitem', { name: 'b1', exact: true })).toBeVisible();
-		unmount();
 	});
 
 	it('swaps Right and Left in a right-to-left context', async () => {
-		const { container, item, unmount } = setup();
+		const { container, item } = setup();
 		container.dir = 'rtl';
 		const key = async (key: string) => {
 			document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
@@ -68,11 +65,10 @@ describe('Tree ARIA structure', () => {
 		expect(document.activeElement).toBe(item('a'));
 		await key('ArrowRight');
 		expect(item('a').getAttribute('aria-expanded')).toBe('false');
-		unmount();
 	});
 
 	it("builds a closed node's subtree on its first open, then keeps it", async () => {
-		const { item, unmount } = setup();
+		const { item } = setup();
 		const toggle = async () => {
 			item('a').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 			await tick();
@@ -85,7 +81,6 @@ describe('Tree ARIA structure', () => {
 		await toggle();
 		expect(item('a').getAttribute('aria-expanded')).toBe('false');
 		expect(item('a1')).toBeDefined();
-		unmount();
 	});
 
 	it('gives aria-expanded only to a node with a body', async () => {

@@ -20,7 +20,7 @@ describe('Tabs keyboard navigation', () => {
 	};
 
 	it('moves selection and focus with the arrow keys, skipping disabled tabs', async () => {
-		const { tabs, key, unmount } = setup();
+		const { tabs, key } = setup();
 		const [one, two, three] = tabs as [HTMLElement, HTMLElement, HTMLElement];
 
 		expect(one.getAttribute('aria-selected')).toBe('true');
@@ -38,12 +38,10 @@ describe('Tabs keyboard navigation', () => {
 
 		await key('ArrowLeft');
 		expect(document.activeElement).toBe(two);
-
-		unmount();
 	});
 
 	it('binds Home and End to the first and last enabled tab', async () => {
-		const { tabs, key, unmount } = setup();
+		const { tabs, key } = setup();
 		const [one, two] = tabs as [HTMLElement, HTMLElement];
 		one.focus();
 
@@ -52,12 +50,10 @@ describe('Tabs keyboard navigation', () => {
 
 		await key('Home');
 		expect(document.activeElement).toBe(one);
-
-		unmount();
 	});
 
 	it('keeps a roving tabindex so the tablist is one tab stop', async () => {
-		const { tabs, key, unmount } = setup();
+		const { tabs, key } = setup();
 		const [one, two] = tabs as [HTMLElement, HTMLElement];
 
 		expect(one.tabIndex).toBe(0);
@@ -67,7 +63,5 @@ describe('Tabs keyboard navigation', () => {
 		await key('ArrowRight');
 		expect(one.tabIndex).toBe(-1);
 		expect(two.tabIndex).toBe(0);
-
-		unmount();
 	});
 });

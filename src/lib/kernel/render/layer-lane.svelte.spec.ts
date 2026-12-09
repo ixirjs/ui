@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { tick } from 'svelte';
 import Probe from '$ixirjs/ui/test/kernel/lane/late-layer-probe.test.svelte';
@@ -20,5 +20,22 @@ describe('declared layer on the static lane', () => {
 		await tick();
 		expect(body.classList).not.toContain('late-layer');
 		expect(body.dataset.l).toBeUndefined();
+	});
+
+	// Whether a part animates is fixed at init, so motion a slot gains later is dropped: say so.
+	it('warns when a slot set after mount carries motion the part can no longer honour', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		try {
+			const screen = render(Probe, {});
+			await screen.rerender({
+				presets: { body: { motion: { enter: () => ({ duration: 1 }) } } } as never
+			});
+			await tick();
+			expect(
+				warn.mock.calls.some(([m]) => String(m).includes('received layer motion after init'))
+			).toBe(true);
+		} finally {
+			warn.mockRestore();
+		}
 	});
 });

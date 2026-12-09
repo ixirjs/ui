@@ -6,6 +6,7 @@
  * (`fuse.json`). Two callers, one body, so a fused card cannot drift from the shipped one. Every
  * recipe runs during a component's init: `Kernel.element` and the context reads need an owner.
  */
+import { pressKeydown } from '$ixirjs/ui/capability';
 import { Kernel, type KernelContext } from '$ixirjs/ui/kernel/kernel.svelte';
 import { getPreset } from '$ixirjs/ui/preset/context.svelte';
 import type { Factory } from '$ixirjs/ui/types';
@@ -28,23 +29,20 @@ export type CardRootInput = {
 	readonly factory?: Factory<CardBond> | undefined;
 };
 
-function handleCardKeydown(
-	event: KeyboardEvent,
-	onclick: ((event: MouseEvent) => void) | undefined,
-	onkeydown: ((event: KeyboardEvent) => void) | undefined
-): void {
-	if (event.key === 'Enter' || event.key === ' ') {
-		event.preventDefault();
-		onclick?.(event as unknown as MouseEvent);
-	}
-	onkeydown?.(event);
-}
-
 /**
  * Builds and shares the Bond, then the root element. `id` is the root's `$props.id()`. Returns
  * `{ bond, el }` — the shape fusion expects of every root recipe.
+ *
+ * `unit.snippets` is fusion's answer to "can anything below read the card's context?": a fused card
+ * whose every child is a fused part has no reader (the root is a literal element, so no renderer
+ * either), and skips the share — on the server a context-map copy. Omitted, it is published.
  */
-export function cardRoot(id: string, input: CardRootInput, rest: Props) {
+export function cardRoot(
+	id: string,
+	input: CardRootInput,
+	rest: Props,
+	unit: { snippets: boolean } = { snippets: true }
+) {
 	const disabled = () => input.disabled() ?? false;
 	// Live props: the Bond reads through these getters, so a prop change is seen where it is read.
 	const bondProps = {
@@ -59,12 +57,18 @@ export function cardRoot(id: string, input: CardRootInput, rest: Props) {
 		}
 	};
 	const build = input.factory;
-	const card = CardContext.share(build ? build(bondProps) : CardBond.create(bondProps));
+	const card = build ? build(bondProps) : CardBond.create(bondProps);
+	if (unit.snippets) CardContext.share(card);
 
 	const interactive = () =>
 		!disabled() && Boolean(input.onclick() || input.onkeydown() || input.clickable());
-	const keydown = (event: KeyboardEvent) =>
-		handleCardKeydown(event, input.onclick(), input.onkeydown());
+	// Enter/Space on a clickable card call its `onclick`, after the consumer's own `onkeydown`,
+	// which can cancel it by preventing default.
+	const press = pressKeydown((event) => input.onclick()?.(event as unknown as MouseEvent));
+	const keydown = (event: KeyboardEvent) => {
+		input.onkeydown()?.(event);
+		press(event);
+	};
 
 	const el = Kernel.element(rest, {
 		preset: 'card',

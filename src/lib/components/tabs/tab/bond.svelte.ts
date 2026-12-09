@@ -5,6 +5,7 @@
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 import type { PresetLike } from '$ixirjs/ui/preset';
 import { TabsContext, type ITabs } from '$ixirjs/ui/components/tabs/bond.svelte';
+import { byId } from '$ixirjs/ui/utils/dom.svelte';
 
 export type TabBondProps<T = unknown> = {
 	id?: string | undefined;
@@ -31,6 +32,7 @@ export class TabBond<T = unknown> {
 	static create<T>(props: TabBondProps<T>): TabBond<T> {
 		return new TabBond(props);
 	}
+	/** @deprecated Use `TabContext.get()`. */
 	static get = (): TabBond | undefined => TabContext.get();
 
 	get id(): string {
@@ -52,9 +54,7 @@ export class TabBond<T = unknown> {
 	}
 
 	get text() {
-		return typeof document === 'undefined'
-			? ''
-			: (document.getElementById(this.headerId)?.innerText ?? '');
+		return byId(this.headerId)?.innerText ?? '';
 	}
 
 	get isActive() {

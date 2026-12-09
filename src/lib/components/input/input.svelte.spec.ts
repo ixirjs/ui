@@ -4,15 +4,15 @@ import { page } from '@vitest/browser/context';
 import { tick } from 'svelte';
 import InputTest from '$ixirjs/ui/test/components/input/input.test.svelte';
 import Control from './input-control.svelte';
-import PhoneControl from './input-phone-control.svelte';
-import CurrencyControl from './input-currency-control.svelte';
+import PhoneControl from './phone/phone-control.svelte';
+import CurrencyControl from './currency/currency-control.svelte';
 import NumberControl from './input-number-control.svelte';
-import PinControl from './input-pin-control.svelte';
+import PinControl from './pin/pin-control.svelte';
 import TextControl from './input-text-control.svelte';
 import PasswordControl from './input-password-control.svelte';
 import TimeControl from './time/time-control.svelte';
 import ColorControl from './color/color-control.svelte';
-import FileControl from './input-file-control.svelte';
+import FileControl from './file/file-control.svelte';
 import LocationTest from '$ixirjs/ui/test/components/input/input-location.test.svelte';
 import TypedTest from '$ixirjs/ui/test/components/input/input-typed.test.svelte';
 import FilePlaceholderTest from '$ixirjs/ui/test/components/input/input-file-placeholder.test.svelte';
@@ -541,7 +541,7 @@ describe('Input.FileControl — clearing a selection', () => {
 		});
 
 		// `exact`: the clear button is nested inside the trigger button, so a loose name match
-		// resolves both. See the note on nested buttons in input-file-control.svelte.
+		// resolves both. See the note on nested buttons in file/file-control.svelte.
 		await page.getByRole('button', { name: 'Clear file selection', exact: true }).click();
 
 		expect(onfileschange).toHaveBeenLastCalledWith(

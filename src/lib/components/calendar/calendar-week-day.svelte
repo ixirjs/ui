@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-	import { CalendarBond } from './bond.svelte';
+	import { CalendarContext } from './bond.svelte';
 
-	const bond = CalendarBond.get();
+	const bond = CalendarContext.get();
 
 	let {
 		isWeekend,

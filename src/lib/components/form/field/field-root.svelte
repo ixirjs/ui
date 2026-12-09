@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-	import { FieldBond, FieldContext } from './bond.svelte';
+	import { fieldRoot } from './recipes.svelte';
 	import type { FieldRootProps } from '$ixirjs/ui/components/form/types';
 
 	const ID = $props.id();
@@ -23,103 +22,27 @@
 		...restProps
 	}: FieldRootProps = $props();
 
-	// The control writes the parsed shapes here; the root owns only `value`.
-	let files = $state<File[] | undefined>();
-	let date = $state<Date | null | undefined>();
-	let number = $state<number | undefined>();
-	let checked = $state<boolean | undefined>();
-
-	// Live props: read through getters wherever the Bond needs them; the control writes back.
-	const bondProps = {
-		get id() {
-			return ID;
-		},
-		get name() {
-			return name;
-		},
-		set name(next: string | undefined) {
-			name = next;
-		},
-		get value() {
-			return value;
-		},
-		set value(next: unknown) {
-			value = next;
-		},
-		get files() {
-			return files;
-		},
-		set files(next: File[] | undefined) {
-			files = next;
-		},
-		get date() {
-			return date;
-		},
-		set date(next: Date | null | undefined) {
-			date = next;
-		},
-		get number() {
-			return number;
-		},
-		set number(next: number | undefined) {
-			number = next;
-		},
-		get checked() {
-			return checked;
-		},
-		set checked(next: boolean | undefined) {
-			checked = next;
-		},
-		get disabled() {
-			return disabled;
-		},
-		get readonly() {
-			return readonly;
-		},
-		get required() {
-			return required;
-		},
-		get schema() {
-			return schema;
-		},
-		get mode() {
-			return mode;
-		},
-		get extend() {
-			return extend;
-		},
-		get presets() {
-			return presets;
-		}
-	};
 	// `factory` is read once, at init, by design.
-	const build = untrack(() => factory);
-	const bond = FieldContext.share(
-		build
-			? (build as (props: typeof bondProps) => FieldBond)(bondProps)
-			: FieldBond.create(bondProps)
+	const { bond, el, leaf, args } = fieldRoot(
+		ID,
+		{
+			value: () => value,
+			as: () => as,
+			base: () => base,
+			name: () => name,
+			disabled: () => disabled,
+			readonly: () => readonly,
+			required: () => required,
+			schema: () => schema,
+			mode: () => mode,
+			extend: () => extend,
+			presets: () => presets,
+			factory: untrack(() => factory),
+			write: { value: (next) => (value = next), name: (next) => (name = next) }
+		},
+		() => restProps
 	);
-	// Registered with the form at init — document order — and released on teardown.
-	const detach = bond.form?.mountField(bond.id, bond);
-	$effect(() => detach);
 	export const getBond = () => bond;
-
-	const el = Kernel.element(() => restProps, {
-		preset: 'field',
-		class: 'flex flex-col',
-		state: bond,
-		as: () => as,
-		base: () => base,
-		layer: () => presets?.root,
-		// Bond state is not markup: only these select preset variants, and none reach the DOM.
-		variantProps: () => ({ disabled, readonly, required }),
-		// The group is named by the label; the description and the error state belong to the control
-		// alone, so a screen reader entering the group does not read the helper text twice.
-		attrs: () => ({ id: bond.rootId, role: 'group', 'aria-labelledby': bond.labelId })
-	});
-	// Bound once, in the script: `{@render leaf(...)}` with a plain identifier compiles to a direct
-	// call on both platforms — no snippet block, no hydration anchor.
-	const leaf = Kernel.render(el);
 </script>
 
-{@render leaf(el, children, { field: bond })}
+{@render leaf(el, children, args)}

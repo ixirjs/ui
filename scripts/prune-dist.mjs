@@ -1,7 +1,7 @@
 // Post-build dist hygiene. The installed `svelte-package` has no filter hook — its `walk` emits
 // every file under src/lib into dist, including colocated *.spec.* / *.test.* / *.stories.* /
-// *.type-test.* files, __screenshots__ trees and the whole src/lib/test tree. Nothing down those
-// paths is reachable from the package exports (api-contract verifies the zero diff), and the
+// *.type-test.* files, docs.ts prose, examples/, __screenshots__ trees and the whole src/lib/test
+// tree. Nothing down those paths is reachable from the package exports (api-contract verifies the zero diff), and the
 // pack-time `files` negation list in package.json already keeps them out of the tarball. This
 // cleanup simply stops carrying megabytes of dead build output on disk after svelte-package runs.
 // Keep the pattern set in lockstep with package.json's `files` list and scripts/check-pack.mjs.
@@ -11,10 +11,18 @@ import { join, resolve } from 'node:path';
 const dist = resolve('dist');
 
 // Basename patterns for test-only / build-only artifacts.
-const FORBIDDEN = [/\.spec\./, /\.test\./, /\.stories\./, /\.type-test\./, /-test\.svelte/];
+const FORBIDDEN = [
+	/\.spec\./,
+	/\.test\./,
+	/\.stories\./,
+	/\.type-test\./,
+	/-test\.svelte/,
+	// A family's docs prose (`docs.ts`), read by the docs site and the MCP server only.
+	/^docs\.(js|d\.ts)$/
+];
 
 // Whole directories svelte-package emits that never leave the checkout.
-const FORBIDDEN_DIRS = new Set(['test', 'stories', '__screenshots__']);
+const FORBIDDEN_DIRS = new Set(['test', 'stories', 'examples', '__screenshots__']);
 
 const doomed = (entry) =>
 	FORBIDDEN_DIRS.has(entry) || FORBIDDEN.some((pattern) => pattern.test(entry));
@@ -40,18 +48,13 @@ const findVictims = () => {
 	return victims;
 };
 
-const sizeOf = (dir) => {
-	const walk = (current) => {
-		let sum = 0;
-		for (const entry of readdirSync(current)) {
-			const full = join(current, entry);
-			const stat = statSync(full);
-			sum += stat.isDirectory() ? walk(full) : stat.size;
-		}
-		return sum;
-	};
-	return existsSync(dir) ? walk(dir) : 0;
-};
+const sizeOf = (dir) =>
+	existsSync(dir)
+		? readdirSync(dir, { recursive: true }).reduce((sum, entry) => {
+				const stat = statSync(join(dir, entry));
+				return stat.isDirectory() ? sum : sum + stat.size;
+			}, 0)
+		: 0;
 
 /** Remove now-empty directories bottom-up, never the dist root. */
 const pruneEmptyDirs = () => {

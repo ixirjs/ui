@@ -14,8 +14,7 @@
 		},
 		argTypes: {
 			disabled: {
-				control: 'boolean',
-				description: 'Disable all tab items'
+				control: 'boolean'
 			}
 		}
 	});

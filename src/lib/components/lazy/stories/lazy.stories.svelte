@@ -12,14 +12,11 @@
 		},
 		argTypes: {
 			variant: {
+				description: 'Forwarded to the lazily-loaded Button once it resolves',
 				control: 'select',
-				options: ['primary', 'secondary', 'ghost'],
-				description: 'Forwarded to the lazily-loaded Button once it resolves'
+				options: ['primary', 'secondary', 'ghost']
 			},
-			disabled: {
-				control: 'boolean',
-				description: 'Forwarded to the resolved component'
-			}
+			disabled: { description: 'Forwarded to the resolved component', control: 'boolean' }
 		}
 	});
 </script>

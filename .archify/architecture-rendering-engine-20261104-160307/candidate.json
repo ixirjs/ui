@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Kernel Rendering Engine",
+    "output": ".archify/architecture-rendering-engine-20261104-160307/rendering-engine.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "part", "type": "frontend", "label": "Family part", "sublabel": "x-part.svelte", "pos": [40, 210], "size": [140, 64] },
+    { "id": "element", "type": "backend", "label": "Kernel.element", "sublabel": "init: key scan, tag", "tag": "once per part", "pos": [260, 210], "size": [140, 64] },
+    { "id": "preset", "type": "database", "label": "Preset context", "sublabel": "getPreset() at init", "pos": [260, 40], "size": [140, 64] },
+    { "id": "resolve", "type": "backend", "label": "Handle #resolve", "sublabel": "$derived per .attrs", "pos": [480, 210], "size": [140, 64] },
+    { "id": "bond", "type": "database", "label": "Bond state", "sublabel": "L4 lazy context", "pos": [480, 40], "size": [140, 64] },
+    { "id": "static", "type": "backend", "label": "Static lane L1", "sublabel": "frozen base by ref", "tag": "L6 caches", "pos": [700, 110], "size": [140, 64] },
+    { "id": "generic", "type": "backend", "label": "Generic branch", "sublabel": "variants, layers", "pos": [700, 310], "size": [140, 64] },
+    { "id": "classes", "type": "backend", "label": "Class merge L2", "sublabel": "consumer class last", "pos": [700, 470], "size": [140, 64] },
+    { "id": "merge", "type": "backend", "label": "mergeSpreadProps", "sublabel": "per-key merge", "pos": [920, 210], "size": [140, 64] },
+    { "id": "literal", "type": "frontend", "label": "Literal tag", "sublabel": "<div {...el.attrs}>", "pos": [920, 410], "size": [140, 64] },
+    { "id": "render", "type": "backend", "label": "Kernel.render", "sublabel": "renderMode ladder", "pos": [1140, 210], "size": [140, 64] },
+    { "id": "motion", "type": "database", "label": "Motion cascade", "sublabel": "folded at init", "pos": [1140, 40], "size": [140, 64] },
+    { "id": "leaves", "type": "frontend", "label": "Compiled leaf", "sublabel": "transition, HtmlElement", "pos": [1140, 410], "size": [140, 64] }
+  ],
+  "connections": [
+    { "id": "part-config", "from": "part", "to": "element", "label": "config", "variant": "emphasis" },
+    { "id": "preset-read", "from": "preset", "to": "element", "label": "record" },
+    { "id": "element-handle", "from": "element", "to": "resolve", "label": "Handle", "variant": "emphasis" },
+    { "id": "bond-read", "from": "bond", "to": "resolve", "label": ".get() if needed", "variant": "dashed" },
+    { "id": "resolve-static", "from": "resolve", "to": "static", "label": "static" },
+    { "id": "resolve-generic", "from": "resolve", "to": "generic", "label": "generic" },
+    { "id": "generic-classes", "from": "generic", "to": "classes" },
+    { "id": "static-merge", "from": "static", "to": "merge" },
+    { "id": "generic-merge", "from": "generic", "to": "merge" },
+    { "id": "merge-literal", "from": "merge", "to": "literal", "label": "spread", "variant": "emphasis" },
+    { "id": "merge-render", "from": "merge", "to": "render", "label": "dispatch" },
+    { "id": "motion-render", "from": "motion", "to": "render", "label": "selects leaf" },
+    { "id": "render-leaf", "from": "render", "to": "leaves" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Init vs read", "items": ["Init: preset read, one key scan, fixed tag, needsState, oninit", "Read: one tracked memo per .attrs read"] },
+    { "dot": "emerald", "title": "Cascade", "items": ["defaults → preset → variant → layer → own → consumer", "Consumer handlers first; part skipped if prevented"] },
+    { "dot": "amber", "title": "Dispatch only for", "items": ["enter/exit transitions, a base renderer", "polymorphic as, preset render.as/base retag", "animate-only rides an attachment, not motion"] }
+  ]
+}

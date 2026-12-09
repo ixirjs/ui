@@ -75,8 +75,11 @@ describe('hydration-anchor budget (comments per rendered unit)', () => {
 
 	// Pinned the day Tree's root/header/body became their element: 3 anchors fewer per node than the
 	// dispatching shape (the family-ssr snapshot moved 19 → 13 over two nodes). §17.
+	// 2026-11-06: 16 → 15. An open body dispatches the consumer's `children` from its div instead of
+	// through a `nodes` wrapper snippet; that layer re-inserted the whole subtree below on every
+	// level's mount (`tree-depth` −17% at 200 levels).
 	it('tree node (Root + Header + Body)', () => {
-		expect(marginalComments(TreeAblation, (n) => ({ n }))).toBe(16);
+		expect(marginalComments(TreeAblation, (n) => ({ n }))).toBe(15);
 	});
 
 	/**

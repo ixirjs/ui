@@ -1,0 +1,15 @@
+{
+	"$comment": "Read by the ixir() Vite plugin's `fuse` optimization. The unit is one LINK: the root alone, dispatching through its recipe's leaf ({ el, leaf, args }) so `as`, `base` and a preset's retag still apply.",
+	"family": "link",
+	"recipes": "./recipes",
+	"parts": {
+		"link.svelte": {
+			"recipe": "linkRoot",
+			"tag": "a",
+			"root": true,
+			"id": false,
+			"dispatch": true,
+			"input": ["as", "base"]
+		}
+	}
+}

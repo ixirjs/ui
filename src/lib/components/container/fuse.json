@@ -1,0 +1,14 @@
+{
+	"$comment": "Read by the ixir() Vite plugin's `fuse` optimization. The unit is one CONTAINER: the root alone, a literal <div> around plain call-site children. `bind:clientWidth`/`bind:clientHeight` and a children snippet (which reads the size) refuse fusion, so a fused container measures nothing.",
+	"family": "container",
+	"recipes": "./recipes.svelte",
+	"parts": {
+		"container.svelte": {
+			"recipe": "containerRoot",
+			"tag": "div",
+			"root": true,
+			"id": false,
+			"input": ["type", "name"]
+		}
+	}
+}

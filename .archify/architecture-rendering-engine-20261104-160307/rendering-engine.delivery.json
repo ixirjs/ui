@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "c24e751f-bc7e-4601-bba3-b83562974cfd",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/home/abdel/Projects/ixirjs/ui/.archify/architecture-rendering-engine-20261104-160307/candidate.json",
+  "output": "/home/abdel/Projects/ixirjs/ui/.archify/architecture-rendering-engine-20261104-160307/rendering-engine.html",
+  "specification": {
+    "sha256": "608a876ef87bd426d5f6ce9827b481477ae638560338adbdd8edf90a1801a897",
+    "bytes": 3853
+  },
+  "artifact": {
+    "sha256": "f5a99258b92234ea993d6012508f779d50e6a75e77953abadc0fdf094bbe1e54",
+    "bytes": 831723
+  }
+}

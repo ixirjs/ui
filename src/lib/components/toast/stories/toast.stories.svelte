@@ -14,13 +14,10 @@
 		},
 		argTypes: {
 			disabled: {
-				control: 'boolean',
-				description: 'Prevent the toast from being opened or dismissed by the user.'
+				control: 'boolean'
 			},
 			duration: {
 				control: 'number',
-				description:
-					'Auto-dismiss delay in milliseconds. Set to 0 to disable auto-dismiss. Default: 0.',
 				table: { defaultValue: { summary: '0' } }
 			}
 		}

@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-	import { ListContext } from './context';
+	import { listRoot } from './recipes';
 	import type { ListRootProps } from './types';
 
 	let {
@@ -11,21 +10,13 @@
 		...restProps
 	}: ListRootProps = $props();
 
-	ListContext.share({
-		get presets() {
-			return presets;
-		}
-	});
-
+	// No `$props.id()`: a list derives no part ids, and the call would add a hydration marker.
 	// Polymorphic by contract (`ListRootProps<E, B>`), so it dispatches: `as` and `base` stay honoured.
-	const el = Kernel.element(() => restProps, {
-		preset: 'list.root',
-		class: 'flex flex-col',
-		layer: () => presets?.root,
-		as: () => as,
-		base: () => base
-	});
-	const leaf = Kernel.render(el);
+	const { el, leaf } = listRoot(
+		'',
+		{ presets: () => presets, as: () => as, base: () => base },
+		() => restProps
+	);
 </script>
 
 {@render leaf(el, children)}

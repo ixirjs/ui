@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "19b4b995-563a-4b06-8674-aaf0881841ae",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/home/abdel/Projects/ixirjs/ui/docs/architecture/ixir-ui.architecture.json",
+  "output": "/home/abdel/Projects/ixirjs/ui/docs/architecture/ixir-ui.architecture.html",
+  "specification": {
+    "sha256": "e7a01ce06d47de2aff1b66d57a7ddd35087f684640a231e4619f607052ca22f1",
+    "bytes": 4974
+  },
+  "artifact": {
+    "sha256": "f557baebd52847d8409a840c4793e94963d5150028c7736703ece4c988a6355c",
+    "bytes": 826958
+  }
+}

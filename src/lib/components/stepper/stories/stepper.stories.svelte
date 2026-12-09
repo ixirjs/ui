@@ -15,17 +15,14 @@
 		},
 		argTypes: {
 			linear: {
-				control: 'boolean',
-				description: 'Enforce linear progression — only next/previous navigation is allowed'
+				control: 'boolean'
 			},
 			disabled: {
-				control: 'boolean',
-				description: 'Disable all steps and navigation controls'
+				control: 'boolean'
 			},
 			orientation: {
 				control: 'select',
-				options: ['horizontal', 'vertical'],
-				description: 'Layout orientation of the step indicators'
+				options: ['horizontal', 'vertical']
 			}
 		}
 	});

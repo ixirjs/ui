@@ -12,9 +12,9 @@
 			required: false
 		},
 		argTypes: {
-			disabled: { control: 'boolean', description: 'Disable all radio buttons in the group' },
-			readonly: { control: 'boolean', description: 'Make all radio buttons read-only' },
-			required: { control: 'boolean', description: 'Mark the group as required' }
+			disabled: { control: 'boolean' },
+			readonly: { control: 'boolean' },
+			required: { control: 'boolean' }
 		}
 	});
 </script>

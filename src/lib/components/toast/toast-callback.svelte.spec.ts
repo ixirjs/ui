@@ -68,4 +68,17 @@ describe('Toast callbacks', () => {
 		});
 		expect(bond.isOpen).toBe(false);
 	});
+
+	// A real keydown is cancelable: the part's own `preventDefault` must not skip its close.
+	it('closes once from a real Enter on the close button', async () => {
+		const onopenchange = vi.fn();
+		render(CallbackFixture, { open: true, onopenchange });
+		document.querySelector<HTMLElement>('[data-testid="toast-close"]')!.focus();
+		await userEvent.keyboard('{Enter}');
+		expect(onopenchange).toHaveBeenCalledTimes(1);
+		expect(onopenchange).toHaveBeenCalledWith(
+			false,
+			expect.objectContaining({ reason: 'close-button' })
+		);
+	});
 });

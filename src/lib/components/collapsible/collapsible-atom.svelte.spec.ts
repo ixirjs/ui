@@ -43,18 +43,17 @@ describe('Collapsible Bond interface', () => {
 	});
 
 	it('toggles from a rendered click', async () => {
-		const { unmount } = render(Probe);
+		render(Probe);
 
 		await page.getByText('Toggle').click();
 		expect(capturedBond?.isOpen).toBe(false);
 
 		await page.getByText('Toggle').click();
 		expect(capturedBond?.isOpen).toBe(true);
-		unmount();
 	});
 
 	it('renders every part with its id and cross-part ARIA', () => {
-		const { unmount } = render(Probe);
+		render(Probe);
 		const bond = capturedBond!;
 		const byId = (id: string) => document.getElementById(id)!;
 
@@ -73,8 +72,6 @@ describe('Collapsible Bond interface', () => {
 		expect(body.getAttribute('aria-labelledby')).toBe(bond.headerId);
 		expect(body.hasAttribute('inert')).toBe(false);
 		expect(indicator.getAttribute('role')).toBe('icon');
-
-		unmount();
 	});
 
 	it('rejects descendant parts outside a root context', () => {

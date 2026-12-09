@@ -13,12 +13,11 @@
 			disabled: false
 		},
 		argTypes: {
-			checked: { control: 'boolean', description: 'Whether the checkbox is checked' },
+			checked: { control: 'boolean' },
 			indeterminate: {
-				control: 'boolean',
-				description: 'Whether the checkbox is in an indeterminate (mixed) state'
+				control: 'boolean'
 			},
-			disabled: { control: 'boolean', description: 'Disable interaction with the checkbox' }
+			disabled: { control: 'boolean' }
 		}
 	});
 </script>

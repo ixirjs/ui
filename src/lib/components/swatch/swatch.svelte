@@ -1,38 +1,38 @@
+<script lang="ts" module>
+	// The swatch's insides, exported so a fused unit (`fuse.json` `fallback`) renders the same
+	// snippet the shipped part does. Module-level, so it reads the swatch through its argument.
+	import type { SwatchView } from './recipes.svelte';
+
+	export { swatchBody };
+</script>
+
 <script lang="ts">
-	import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-	import { label } from './labels';
+	import { swatchRoot } from './recipes.svelte';
 	import type { SwatchProps } from './types';
 
 	let { color = '', labels = undefined, ...restProps }: SwatchProps = $props();
 
-	const isEmpty = $derived(!color.trim());
-
-	const el = Kernel.element(() => restProps, {
-		preset: 'swatch',
-		class: 'swatch',
-		as: 'span',
-		attrs: () => ({
-			role: 'img',
-			'aria-label': isEmpty ? label(labels, 'empty') : label(labels, 'color')(color),
-			title: color || undefined
-		})
-	});
-	// Dispatches rather than writing a literal `<span>`: this component owns a scoped style block
-	// (`.checkerboard`), and Svelte stamps its scope hash onto any spread-bearing element in the
-	// template. The leaf renders the element from Kernel's module, so the hash stays off it.
-	const leaf = Kernel.render(el);
+	// No `$props.id()`: a swatch derives no part ids, and the call would add a hydration marker.
+	const { el, leaf, args } = swatchRoot(
+		'',
+		{ color: () => color, labels: () => labels },
+		() => restProps
+	);
 </script>
 
-{@render leaf(el, swatchBody)}
+{@render leaf(el, swatchBody, args)}
 
-{#snippet swatchBody()}
+{#snippet swatchBody(swatch: SwatchView)}
 	<span aria-hidden="true" class="checkerboard absolute inset-[0.5px] rounded-inherit"></span>
-	{@render (!isEmpty ? fill : undefined)?.()}
+	{@render (!swatch.isEmpty() ? fill : undefined)?.(swatch)}
 {/snippet}
 
 <!-- Keep this local declaration at template top level; a snippet inside component children becomes a prop. -->
-{#snippet fill()}
-	<span aria-hidden="true" class="fill absolute -inset-px" style="background-color: {color};"
+{#snippet fill(swatch: SwatchView)}
+	<span
+		aria-hidden="true"
+		class="fill absolute -inset-px"
+		style="background-color: {swatch.color()};"
 	></span>
 {/snippet}
 

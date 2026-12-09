@@ -7,9 +7,10 @@
  * registry, so the header names the body on the server too. `docs/research/whiteboard-2026-08.md`.
  */
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
-import { createDisclosure, StagedChange, type Disclosure } from '$ixirjs/ui/capability';
+import { createControlled, createDisclosure, type Disclosure } from '$ixirjs/ui/capability';
 import type { StateChangeContext } from '$ixirjs/ui/types';
 import type { CollapsiblePresets } from './types';
+import { byId } from '$ixirjs/ui/utils/dom.svelte';
 
 export type CollapsibleBondProps = {
 	id?: string | undefined;
@@ -24,29 +25,23 @@ export const CollapsibleContext = Kernel.context<CollapsibleBond>('bond/collapsi
 
 type Commit = (next: boolean, context: StateChangeContext<CollapsibleBond>) => void;
 
-function optionalParent(): CollapsibleBond | undefined {
-	// Outside component init (a unit test, a bench) there is no context to read.
-	try {
-		return CollapsibleContext.get();
-	} catch {
-		return undefined;
-	}
-}
-
 export class CollapsibleBond {
 	readonly name = 'collapsible';
 	readonly props: CollapsibleBondProps;
 	readonly disclosure: Disclosure;
 	readonly #parent: CollapsibleBond | undefined;
-	readonly #openChange = new StagedChange<Pick<StateChangeContext, 'event' | 'reason'>>();
-	#commit: Commit | undefined;
+	readonly #open = createControlled({
+		get: () => this.props.open,
+		write: (open) => (this.props.open = open),
+		bond: this
+	});
 
 	constructor(props: CollapsibleBondProps, parent?: CollapsibleBond) {
 		this.props = props;
-		this.#parent = parent ?? optionalParent();
+		this.#parent = parent ?? CollapsibleContext.getOptional();
 		this.disclosure = createDisclosure({
 			get: () => this.props.open,
-			set: (open) => this.#set(open)
+			set: (open) => this.#open.set(open)
 		});
 	}
 
@@ -56,7 +51,7 @@ export class CollapsibleBond {
 
 	/** @internal The root wires how a new open state is written and reported. */
 	bindCommit(commit: Commit): void {
-		this.#commit = commit;
+		this.#open.bind(commit);
 	}
 
 	/** The family's identity seed — the root's `$props.id()`. */
@@ -86,9 +81,7 @@ export class CollapsibleBond {
 	}
 	/** The root element, by the id it renders. */
 	get element(): HTMLElement | undefined {
-		return typeof document === 'undefined'
-			? undefined
-			: (document.getElementById(this.rootId) ?? undefined);
+		return byId(this.rootId);
 	}
 
 	open(): void {
@@ -106,14 +99,6 @@ export class CollapsibleBond {
 	 * write happens one call later, inside the disclosure model.
 	 */
 	stageOpenChange(context: Pick<StateChangeContext, 'event' | 'reason'>): void {
-		this.#openChange.stage(context);
-	}
-
-	#set(open: boolean): void {
-		// Equality-gated: `close()` on a closed collapsible is not a transition and reports nothing.
-		if (open === this.props.open) return;
-		const context = { ...this.#openChange.take(), bond: this } as StateChangeContext<this>;
-		if (this.#commit) this.#commit(open, context as StateChangeContext<CollapsibleBond>);
-		else this.props.open = open;
+		this.#open.stage(context);
 	}
 }

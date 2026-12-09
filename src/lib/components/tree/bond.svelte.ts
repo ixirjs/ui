@@ -9,14 +9,15 @@
  */
 import { Kernel } from '$ixirjs/ui/kernel/kernel.svelte';
 import {
+	createControlled,
 	createDisclosure,
 	createRovingFocus,
-	StagedChange,
 	type Disclosure,
 	type RovingFocus
 } from '$ixirjs/ui/capability';
 import type { PresetLike } from '$ixirjs/ui/preset';
 import type { StateChangeContext } from '$ixirjs/ui/types';
+import { byId } from '$ixirjs/ui/utils/dom.svelte';
 
 export type TreeBondProps = {
 	id?: string | undefined;
@@ -57,15 +58,6 @@ export const TreeContext = Kernel.context<TreeBond>('bond/tree');
 
 type Commit = (next: boolean, context: StateChangeContext<TreeBond>) => void;
 
-function optionalParent(): ITreeNode | undefined {
-	// Outside component init (a unit test, a bench) there is no context to read.
-	try {
-		return TreeContext.get();
-	} catch {
-		return undefined;
-	}
-}
-
 export class TreeBond implements ITreeNode {
 	readonly name = 'tree';
 	readonly props: TreeBondProps;
@@ -86,17 +78,20 @@ export class TreeBond implements ITreeNode {
 	// because `focusedId` below is a `$derived` field and TypeScript models every field initialiser
 	// as running eagerly in declaration order; `$derived` is lazy, so this is a no-op at runtime.
 	#roving: RovingFocus<string> | undefined = undefined;
-	readonly #openChange = new StagedChange<Pick<StateChangeContext, 'event' | 'reason'>>();
-	#commit: Commit | undefined;
+	readonly #open = createControlled({
+		get: () => this.props.open,
+		write: (open) => (this.props.open = open),
+		bond: this
+	});
 
 	constructor(props: TreeBondProps, parent?: ITreeNode) {
 		this.props = props;
-		this.#parent = parent ?? optionalParent();
+		this.#parent = parent ?? TreeContext.getOptional();
 		this.#owner = this.#parent?.keyboardOwner ?? this;
 		this.level = (this.#parent?.level ?? 0) + 1;
 		this.disclosure = createDisclosure({
 			get: () => this.props.open,
-			set: (open) => this.#set(open)
+			set: (open) => this.#open.set(open)
 		});
 		this.#roving = this.#parent
 			? undefined
@@ -109,7 +104,7 @@ export class TreeBond implements ITreeNode {
 
 	/** @internal The root wires how a new open state is written and reported. */
 	bindCommit(commit: Commit): void {
-		this.#commit = commit;
+		this.#open.bind(commit);
 	}
 
 	get id(): string {
@@ -216,8 +211,7 @@ export class TreeBond implements ITreeNode {
 		else this.#roving?.goto(id);
 	}
 	focusNode(id: string | null | undefined): void {
-		if (!id || typeof document === 'undefined') return;
-		document.getElementById(id)?.focus();
+		if (id) byId(id)?.focus();
 	}
 	move(key: string): boolean {
 		const roving = this.#roving;
@@ -233,17 +227,10 @@ export class TreeBond implements ITreeNode {
 	}
 
 	stageOpenChange(context: Pick<StateChangeContext, 'event' | 'reason'>): void {
-		this.#openChange.stage(context);
+		this.#open.stage(context);
 	}
 	takeOpenChangeContext(): Pick<StateChangeContext, 'event' | 'reason'> {
-		return this.#openChange.take();
-	}
-
-	#set(next: boolean): void {
-		if (next === this.props.open) return;
-		const context = { bond: this, ...this.takeOpenChangeContext() };
-		if (this.#commit) this.#commit(next, context);
-		else this.props.open = next;
+		return this.#open.take();
 	}
 	open(): void {
 		this.disclosure.open();

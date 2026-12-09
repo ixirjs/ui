@@ -25,7 +25,7 @@ describe('Kernel custom render target', () => {
 	/**
 	 * A renderer named by the preset, not by the call site.
 	 *
-	 * `presentation.svelte.ts` resolves `base` as `values.base ?? preset?.render?.base`, so an atom
+	 * The Kernel resolves `base` as the consumer's `base` ?? `preset.render.base`, so an atom
 	 * with no `base` prop can still owe a component. The dispatch has to ask the PRESENTATION that
 	 * question; asking the destructured prop gets `undefined` and routes the atom to the plain `div`
 	 * leaf instead.
@@ -36,7 +36,7 @@ describe('Kernel custom render target', () => {
 	 *
 	 * The renderer renders a `<div>` too, so the element alone proves nothing. `data-received` is what
 	 * separates the paths — only the renderer emits it. The class no longer discriminates: the
-	 * redesigned Kernel resolves through `withDefaultBorder` once, before the dispatch, so a renderer
+	 * redesigned Kernel merges the default border once, before the dispatch, so a renderer
 	 * receives the same `border-border …` string a leaf would (2026-08-27).
 	 */
 	it('mounts a renderer that only the preset names', async () => {

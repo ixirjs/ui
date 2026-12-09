@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { cn } from '$ixirjs/ui/utils';
-	import { InputBond } from '../bond.svelte';
+	import { InputContext } from '../bond.svelte';
 	import { Swatch as SwatchComponent } from '$ixirjs/ui/components/swatch';
 
-	const bond = InputBond.get();
+	const bond = InputContext.get();
 
 	let {
 		class: klass = '',

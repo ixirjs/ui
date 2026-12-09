@@ -1,9 +1,0 @@
-<script lang="ts">
-	import { Textarea } from '$lib/components/textarea';
-</script>
-
-<div class="w-80">
-	<Textarea.Root>
-		<Textarea.Input placeholder="Disabled textarea" disabled />
-	</Textarea.Root>
-</div>

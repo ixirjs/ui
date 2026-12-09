@@ -1,7 +1,7 @@
 export * as Input from './atoms';
-export { default as PinInput } from './input-pin-control.svelte';
+export { default as PinInput } from './pin/pin-control.svelte';
 /** @deprecated Renamed to `PinInput`. */
-export { default as OtpInput } from './input-pin-control.svelte';
+export { default as OtpInput } from './pin/pin-control.svelte';
 export * from './bond.svelte';
 export * from './types';
 
@@ -24,17 +24,17 @@ export { default as InputNumberControl } from './input-number-control.svelte';
 export { default as InputTimeControl } from './time/time-control.svelte';
 export { default as InputDateTimeControl } from './time/datetime-control.svelte';
 export { default as InputDateControl } from './time/date-control.svelte';
-export { default as InputFileControl } from './input-file-control.svelte';
+export { default as InputFileControl } from './file/file-control.svelte';
 export { default as InputUrlControl } from './input-url-control.svelte';
 export { default as InputEmailControl } from './input-email-control.svelte';
 export { default as InputPasswordControl } from './input-password-control.svelte';
 export { default as InputTextControl } from './input-text-control.svelte';
-export { default as InputPhoneControl } from './input-phone-control.svelte';
-export { default as InputLocationControl } from './input-location.svelte';
-export { default as InputPinControl } from './input-pin-control.svelte';
+export { default as InputPhoneControl } from './phone/phone-control.svelte';
+export { default as InputLocationControl } from './location/location-control.svelte';
+export { default as InputPinControl } from './pin/pin-control.svelte';
 /** @deprecated Renamed to `InputPinControl`. */
-export { default as InputOtpControl } from './input-pin-control.svelte';
-export { default as InputCurrencyControl } from './input-currency-control.svelte';
+export { default as InputOtpControl } from './pin/pin-control.svelte';
+export { default as InputCurrencyControl } from './currency/currency-control.svelte';
 export { default as InputColorControl } from './color/color-control.svelte';
 export { default as InputColorSwatch } from './color/swatch.svelte';
 export { default as InputIcon } from './input-icon.svelte';
