@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useControl } from './shared';
+	import { hl } from './highlight';
 	import SegmentedField from './segmented-field.svelte';
 	import { parseUrlSegments, type UrlSegmentKind } from './segments';
 	import type { InputUrlControlProps } from './types';
@@ -27,13 +28,13 @@
 	const segments = $derived(parseUrlSegments(value));
 
 	const kindStyle: Record<UrlSegmentKind, string> = {
-		protocol: 'color: var(--input-hl-muted, var(--foreground))',
-		host: 'color: var(--input-hl-primary, var(--foreground)); font-weight: 500',
-		port: 'color: var(--input-hl-warning, var(--foreground))',
-		pathname: 'color: var(--input-hl-secondary, var(--foreground))',
-		search: 'color: var(--input-hl-info, var(--foreground))',
-		hash: 'color: var(--input-hl-accent, var(--foreground))',
-		plain: 'color: var(--input-hl-muted, var(--foreground))'
+		protocol: hl('muted'),
+		host: hl('primary', '; font-weight: 500'),
+		port: hl('warning'),
+		pathname: hl('secondary'),
+		search: hl('info'),
+		hash: hl('accent'),
+		plain: hl('muted')
 	};
 </script>
 

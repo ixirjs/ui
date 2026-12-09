@@ -13,6 +13,7 @@ import PasswordControl from './input-password-control.svelte';
 import TimeControl from './time/time-control.svelte';
 import ColorControl from './color/color-control.svelte';
 import FileControl from './file/file-control.svelte';
+import LocationControl from './location/location-control.svelte';
 import LocationTest from '$ixirjs/ui/test/components/input/input-location.test.svelte';
 import TypedTest from '$ixirjs/ui/test/components/input/input-typed.test.svelte';
 import FilePlaceholderTest from '$ixirjs/ui/test/components/input/input-file-placeholder.test.svelte';
@@ -550,5 +551,47 @@ describe('Input.FileControl — clearing a selection', () => {
 		);
 		expect(document.querySelector<HTMLInputElement>('input[type="file"]')?.value).toBe('');
 		expect(document.body.textContent).not.toContain('fixture.txt');
+	});
+});
+
+// A consumer's `preventDefault()` in `oninput` suppresses a control's own write. The segment-based
+// controls route `oninput` differently, so each records what that contract means for it.
+describe('oninput + preventDefault — segment-based controls', () => {
+	// Native typing fires a non-cancelable `input` event (HTML spec), so `preventDefault()` there is a
+	// no-op and the write still happens. The guard is reachable only by a cancelable event, which is
+	// what this pins: the routing through SegmentedField's shared handler, not suppression of typing.
+	it('LocationControl: a cancelable input event that the consumer prevents is not committed', async () => {
+		const onvaluechange = vi.fn();
+		render(LocationControl, {
+			value: '',
+			placeholder: 'coords',
+			oninput: (event: Event) => event.preventDefault(),
+			onvaluechange
+		});
+		const field = document.querySelector<HTMLInputElement>('input[placeholder="coords"]')!;
+
+		field.value = '40.7128, -74.006';
+		field.dispatchEvent(new InputEvent('input', { bubbles: true, cancelable: true }));
+
+		expect(onvaluechange).not.toHaveBeenCalled();
+	});
+
+	it('TimeControl: commits on keydown, so a native input event carries no write to suppress', async () => {
+		const onvaluechange = vi.fn();
+		render(TimeControl, {
+			value: '10:30',
+			oninput: (event: Event) => event.preventDefault(),
+			onvaluechange
+		});
+		const hour = document.querySelector<HTMLElement>('[role="spinbutton"]')!;
+
+		hour.dispatchEvent(new InputEvent('input', { bubbles: true, cancelable: true }));
+		expect(onvaluechange).not.toHaveBeenCalled();
+
+		hour.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+		expect(onvaluechange).toHaveBeenLastCalledWith(
+			'11:30',
+			expect.objectContaining({ reason: 'input' })
+		);
 	});
 });

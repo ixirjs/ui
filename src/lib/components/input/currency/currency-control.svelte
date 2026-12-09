@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useControl, INPUT_OVERLAY_FIELD_CLASS } from '../shared';
+	import { hl } from '../highlight';
 	import { cn } from '$ixirjs/ui/utils';
 	import SegmentOverlay from '../segment-overlay.svelte';
 	import { clamp as clampRange } from '$ixirjs/ui/utils/math';
@@ -109,12 +110,12 @@
 	// Intl part types map to the same `--input-hl-*` variables the email/url controls highlight
 	// with, so one theme drives every segmented control.
 	const PART_STYLE: Record<string, string> = {
-		currency: 'color: var(--input-hl-muted, var(--foreground))',
-		integer: 'color: var(--input-hl-primary, var(--foreground)); font-weight: 500',
-		decimal: 'color: var(--input-hl-muted, var(--foreground))',
-		group: 'color: var(--input-hl-muted, var(--foreground))',
-		literal: 'color: var(--input-hl-muted, var(--foreground))',
-		fraction: 'color: var(--input-hl-secondary, var(--foreground))'
+		currency: hl('muted'),
+		integer: hl('primary', '; font-weight: 500'),
+		decimal: hl('muted'),
+		group: hl('muted'),
+		literal: hl('muted'),
+		fraction: hl('secondary')
 	};
 
 	const overlaySpans = $derived(

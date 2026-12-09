@@ -361,34 +361,8 @@ export interface InputDateControlProps extends ControlPropsBase {
 	onvaluechange?: InputStateChangeCallback<string, { date: Date | undefined }>;
 }
 
-export type InputFileControlProps = ControlPropsBase<'files' | 'accept' | 'multiple'> &
-	InputFileControlOwnProps;
-
-export interface InputFileControlOwnProps {
-	// bindable
-	/**
-	 * Bindable selected file list.
-	 * @default []
-	 */
-	files?: File[];
-	// MIME types / extensions, e.g. "image/*,.pdf"
-	/** Accepted MIME types or file extensions. */
-	accept?: string;
-	/**
-	 * Allow multiple file selection.
-	 * @default false
-	 */
-	multiple?: boolean;
-	/**
-	 * Custom trigger button content.
-	 * @default built-in
-	 */
-	triggerContent?: Snippet<[{ files: File[]; hasFiles: boolean; open: () => void }]>;
-	/** Overrides for the control's accessible text; missing keys keep their English default. */
-	labels?: Partial<InputLabels> | undefined;
-	/** Semantic file-list callback; native `oninput` and `onchange` are event-only. */
-	onfileschange?: InputStateChangeCallback<File[]>;
-}
+// File Control — types live in ./file/types.ts
+export type { InputFileControlProps, InputFileControlOwnProps } from './file/types';
 
 // Single source of truth for shared string-value text controls. Native callbacks receive only
 // their DOM event; semantic value notifications use the package-wide state callback contract.
@@ -430,121 +404,17 @@ export interface InputPasswordControlProps extends TextControlPropsBase {
 	onvisiblechange?: InputStateChangeCallback<boolean, { value: string }, MouseEvent>;
 }
 
-export interface InputLocationControlProps extends ControlPropsBase {
-	// raw coords e.g. "40.7128, -74.0060", bindable, normalised on input/paste
-	/** Bindable formatted coordinate string. */
-	value?: string;
-	// decimal degrees, bindable, derived from value
-	/** Bindable latitude. */
-	lat?: number | undefined;
-	// decimal degrees, bindable, derived from value
-	/** Bindable longitude. */
-	lng?: number | undefined;
-	// 'dd' decimal degrees (default), 'dms' degrees/minutes/seconds
-	/** Decimal degrees or degrees/minutes/seconds. */
-	format?: 'dd' | 'dms';
-	// decimal places in 'dd' mode (default 6)
-	/**
-	 * Decimal places for DD format.
-	 * @default 6
-	 */
-	precision?: number;
-	/** Semantic value callback with parsed `lat` and `lng` in context. */
-	onvaluechange?: InputStateChangeCallback<
-		string,
-		{ lat: number | undefined; lng: number | undefined }
-	>;
-}
+// Location Control — types live in ./location/types.ts
+export type { InputLocationControlProps } from './location/types';
 
-// One overlay span rendered by the phone control's `span` snippet.
-export type PhoneSpanType = 'country' | 'area' | 'prefix' | 'line' | 'other' | 'lit' | 'empty';
-export interface PhoneSpan {
-	text: string;
-	class: string;
-	style?: string;
-	type: PhoneSpanType;
-}
+// Phone Control — types live in ./phone/types.ts
+export type { PhoneSpanType, PhoneSpan, InputPhoneControlProps } from './phone/types';
 
-export interface InputPhoneControlProps extends ControlPropsBase {
-	// Clean digits only (no format chars); full string in free mode
-	/** Bindable phone string. */
-	value?: string;
-	// Input mask: `#` = required digit, `[#]` = optional digit, other chars are literals
-	/** Mask pattern. # = required digit, [#] = optional. */
-	format?: string;
-	// Segment color map keyed by name with digit counts; must sum to total `#` in format
-	/** Color map for segment highlighting. */
-	segments?: Record<string, number>;
-	/** Semantic value callback; native `oninput` and `onchange` are event-only. */
-	onvaluechange?: InputStateChangeCallback<string>;
-	/** Renders each overlay span of the formatted number — its text, class and segment type. */
-	span?: Snippet<[PhoneSpan]>;
-}
-
-export interface InputCurrencyControlProps extends ControlPropsBase<'min' | 'max' | 'step'> {
-	// raw decimal string, bindable, e.g. "1234.50"
-	/** Bindable raw numeric string. */
-	value?: string;
-	// parsed amount, bindable
-	/** Bindable parsed numeric amount. */
-	amount?: number | undefined;
-	// ISO 4217, default 'USD'
-	/** ISO 4217 currency code. */
-	currency?: string;
-	// BCP 47, default 'en-US'
-	/** BCP 47 locale for formatting. */
-	locale?: string;
-	// default 2
-	/**
-	 * Decimal places.
-	 * @default 2
-	 */
-	precision?: number;
-	/** Minimum value. */
-	min?: number;
-	/** Maximum value. */
-	max?: number;
-	// arrow up/down step, defaults to 10^(-precision)
-	/** Granularity the value snaps to. */
-	step?: number;
-	/** Semantic value callback with parsed `amount`; native callbacks are event-only. */
-	onvaluechange?: InputStateChangeCallback<string, { amount: number | undefined }>;
-}
+// Currency Control — types live in ./currency/types.ts
+export type { InputCurrencyControlProps } from './currency/types';
 
 // Color Control — types live in ./color/types.ts
 export type { InputColorControlProps } from './color/types';
 
-export interface InputPinControlProps extends ControlPropsBase {
-	// entered characters, bindable
-	/** Bindable pin string. */
-	value?: string;
-	// default 6
-	/**
-	 * Number of OTP slots.
-	 * @default 6
-	 */
-	length?: number;
-	// default 'numeric'
-	/** Accepted character set. */
-	type?: 'numeric' | 'alpha' | 'alphanumeric';
-	/**
-	 * Accessible name for the field. The cells are decoration, so this names the whole control.
-	 * Unset, the field falls back to `labels.oneTimePassword` — but only when nothing else names it
-	 * (an `aria-labelledby` from `Field.Control`, or a consumer `aria-label`).
-	 * @default undefined
-	 */
-	ariaLabel?: string;
-	/** Overrides for the control's accessible text; missing keys keep their English default. */
-	labels?: Partial<InputLabels> | undefined;
-	// separator every N slots (e.g. 3 for "123—456")
-	/** Visual grouping (gap every N slots). */
-	groupSize?: number;
-	/** Semantic value callback; native `oninput` and `onchange` are event-only. */
-	onvaluechange?: InputStateChangeCallback<string>;
-	// fires when all slots are filled
-	/** Fires once when all slots are filled. */
-	oncomplete?: (value: string) => void;
-}
-
-/** @deprecated Renamed to `InputPinControlProps`. */
-export type InputOtpControlProps = InputPinControlProps;
+// Pin Control — types live in ./pin/types.ts
+export type { InputPinControlProps, InputOtpControlProps } from './pin/types';

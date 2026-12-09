@@ -231,6 +231,13 @@ when the default was prevented). Gate the part's own handler on `event.defaultPr
 a consumer who calls `preventDefault()` from their own listener never passes a prop for the seam to
 compose. Never re-invoke a merged handler by hand.
 
+The gate only works for an event the browser lets you cancel. A typing `input` event is not
+cancelable (HTML spec), so `preventDefault()` in a consumer's `oninput` is a no-op: the control
+still writes and reports. The Input controls keep the gate for cancelable synthetic events
+(`input.svelte.spec.ts`, "oninput + preventDefault"). To veto an edit, a consumer listens to
+`onbeforeinput` or `onkeydown`, which are cancelable. Segment-based controls (time, datetime)
+commit on `keydown`, so their `oninput` has no write to suppress.
+
 **Lifecycle has one owner.** `oninit` fires synchronously pre-mount on the server and again on client
 hydration (keep it idempotent); its returned cleanup runs on client teardown. `onmount`/`ondestroy`
 ride the motion path. Don't add competing lifecycle `$effect`s in parts.

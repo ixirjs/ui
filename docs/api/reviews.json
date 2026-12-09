@@ -965,9 +965,13 @@
 	{
 		"key": "declarations:dist/components/input/types.d.ts",
 		"before": "a200e7fb49844a5a819441e6312978cf4b1a050116f7715eb5705dcde757f1ea",
-		"after": "4c2079c002139a71dd44cf60356439a69d02ddec32fc5849bf9055f00286276c",
-		"reason": "Additive: InputPresets, InputLabels and optional labels on the controls that render built-in text (English defaults byte-identical); presets on Root/state. Pin/File controls route id/aria-* to the focusable element. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3).",
-		"checks": ["src/lib/components/input/input-a11y.svelte.spec.ts"]
+		"after": "48f5b6508dca4e6e9771a03d5dfb4a502199a6b133c2a5fad5b87813ca8bee39",
+		"reason": "Additive: InputPresets, InputLabels and optional labels on the controls that render built-in text (English defaults byte-identical); presets on Root/state. Pin/File controls route id/aria-* to the focusable element. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3). Carried forward: Type colocation only: the prop types of the phone, location, currency, pin and file controls are declared in their own folder `types.ts` and re-exported from `input/types.ts` under the same names, as `InputColorControlProps` already was. Every exported type name, member and import path is unchanged. Today: no consumer change. Tomorrow: none implied.",
+		"checks": [
+			"src/lib/components/input/input-a11y.svelte.spec.ts",
+			"src/lib/test/types/props-augmentation.type-test.ts",
+			"src/lib/components/input/input.svelte.spec.ts"
+		]
 	},
 	{
 		"key": "declarations:dist/components/list/types.d.ts",
@@ -1084,13 +1088,14 @@
 	{
 		"key": "surfaces:./components/input",
 		"before": "d42c395888b730d37334cd4f6e932d8bcc938f8548d50fea58e9fa56b6da9ecc",
-		"after": "dd17912064e27af055ae78b84245b9cee18c93747606e929ccf730c09d3dabcc",
-		"reason": "Surface: new exported types only; no existing export renamed or removed. Additive: InputPresets, InputLabels and optional labels on the controls that render built-in text (English defaults byte-identical); presets on Root/state. Pin/File controls route id/aria-* to the focusable element. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3). Carried forward: Internal file move only: the phone, location, currency, pin and file controls live in their own folders (input/phone/, input/location/, input/currency/, input/pin/, input/file/), as color/ and time/ already do. Deep paths are not package exports; every exported name, namespace member and prop type is unchanged. Today: no consumer import or type changes. Tomorrow: none implied.",
+		"after": "284411ee7a995edd06c45e97ff448754087ee81701bc9c2d688da54440f86374",
+		"reason": "Surface: new exported types only; no existing export renamed or removed. Additive: InputPresets, InputLabels and optional labels on the controls that render built-in text (English defaults byte-identical); presets on Root/state. Pin/File controls route id/aria-* to the focusable element. Today: existing call sites type-check unchanged. Tomorrow: additive only (2026-09-24 audit round 3). Carried forward: Internal file move only: the phone, location, currency, pin and file controls live in their own folders (input/phone/, input/location/, input/currency/, input/pin/, input/file/), as color/ and time/ already do. Deep paths are not package exports; every exported name, namespace member and prop type is unchanged. Today: no consumer import or type changes. Tomorrow: none implied. Carried forward: Type colocation only: the prop types of the phone, location, currency, pin and file controls are declared in their own folder `types.ts` and re-exported from `input/types.ts` under the same names, as `InputColorControlProps` already was. Every exported type name, member and import path is unchanged. Today: no consumer change. Tomorrow: none implied.",
 		"checks": [
 			"src/lib/components/input/input-a11y.svelte.spec.ts",
 			"src/lib/components/input/input.svelte.spec.ts",
 			"src/lib/components/input/phone/phone-mask.spec.ts",
-			"src/lib/components/input/location/location.spec.ts"
+			"src/lib/components/input/location/location.spec.ts",
+			"src/lib/test/types/props-augmentation.type-test.ts"
 		]
 	},
 	{
@@ -2650,13 +2655,14 @@
 	{
 		"key": "surfaces:.",
 		"before": "9bbca20f4ec4152e1406eb803207c8ce5075877567133c78c095a70706e9c74f",
-		"after": "c393a5f0c912f1f93c189abdaeb52961e4458f818136e2432847073b1c935a0e",
-		"reason": "Same exported names; declaration homes moved off pass-through modules, or removals listed in ADR 0012. Today: an unchanged consumer import of the entry keeps resolving. Tomorrow: none. Carried forward: Internal file move only: the phone, location, currency, pin and file controls live in their own folders (input/phone/, input/location/, input/currency/, input/pin/, input/file/), as color/ and time/ already do. Deep paths are not package exports; every exported name, namespace member and prop type is unchanged. Today: no consumer import or type changes. Tomorrow: none implied.",
+		"after": "3e4f8af6c1cac5567b1dba9625fa56bbda7b8711bf18c0b4e09a177fa5db10ac",
+		"reason": "Same exported names; declaration homes moved off pass-through modules, or removals listed in ADR 0012. Today: an unchanged consumer import of the entry keeps resolving. Tomorrow: none. Carried forward: Internal file move only: the phone, location, currency, pin and file controls live in their own folders (input/phone/, input/location/, input/currency/, input/pin/, input/file/), as color/ and time/ already do. Deep paths are not package exports; every exported name, namespace member and prop type is unchanged. Today: no consumer import or type changes. Tomorrow: none implied. Carried forward: Type colocation only: the prop types of the phone, location, currency, pin and file controls are declared in their own folder `types.ts` and re-exported from `input/types.ts` under the same names, as `InputColorControlProps` already was. Every exported type name, member and import path is unchanged. Today: no consumer change. Tomorrow: none implied.",
 		"checks": [
 			"docs/adr/0012-readability-cleanup-window.md",
 			"src/lib/test/contracts/kernel-authoring-audit.spec.ts",
 			"src/lib/components/input/input.svelte.spec.ts",
-			"src/lib/components/input/input-a11y.svelte.spec.ts"
+			"src/lib/components/input/input-a11y.svelte.spec.ts",
+			"src/lib/test/types/props-augmentation.type-test.ts"
 		]
 	},
 	{
@@ -3047,6 +3053,56 @@
 		"checks": [
 			"src/lib/components/input/input.svelte.spec.ts",
 			"src/lib/components/input/input-a11y.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/input/currency/types.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "0fb40e60defdd497920fede1872a31614843a044ddc33e891d42f6ed86182f39",
+		"reason": "Type colocation only: the prop types of the phone, location, currency, pin and file controls are declared in their own folder `types.ts` and re-exported from `input/types.ts` under the same names, as `InputColorControlProps` already was. Every exported type name, member and import path is unchanged. Today: no consumer change. Tomorrow: none implied.",
+		"checks": [
+			"src/lib/test/types/props-augmentation.type-test.ts",
+			"src/lib/components/input/input.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/input/file/types.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "f05144c8ff86310af3b062291dec7bafbfc70ee5f4416be3b5e82f7e80185b8c",
+		"reason": "Type colocation only: the prop types of the phone, location, currency, pin and file controls are declared in their own folder `types.ts` and re-exported from `input/types.ts` under the same names, as `InputColorControlProps` already was. Every exported type name, member and import path is unchanged. Today: no consumer change. Tomorrow: none implied.",
+		"checks": [
+			"src/lib/test/types/props-augmentation.type-test.ts",
+			"src/lib/components/input/input.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/input/location/types.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "4f242dc1222029cff3700118a0099e3e9e52012c459393884dc44f535043eb49",
+		"reason": "Type colocation only: the prop types of the phone, location, currency, pin and file controls are declared in their own folder `types.ts` and re-exported from `input/types.ts` under the same names, as `InputColorControlProps` already was. Every exported type name, member and import path is unchanged. Today: no consumer change. Tomorrow: none implied.",
+		"checks": [
+			"src/lib/test/types/props-augmentation.type-test.ts",
+			"src/lib/components/input/input.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/input/phone/types.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "bf22c6c345027c8decb20efed8cad37cc5d1f4303cade2d20dd1549481096ec1",
+		"reason": "Type colocation only: the prop types of the phone, location, currency, pin and file controls are declared in their own folder `types.ts` and re-exported from `input/types.ts` under the same names, as `InputColorControlProps` already was. Every exported type name, member and import path is unchanged. Today: no consumer change. Tomorrow: none implied.",
+		"checks": [
+			"src/lib/test/types/props-augmentation.type-test.ts",
+			"src/lib/components/input/input.svelte.spec.ts"
+		]
+	},
+	{
+		"key": "declarations:dist/components/input/pin/types.d.ts",
+		"before": "a4d0f0eb87fed960b9f1819efda1cd7935b4f665fdd3872149260986d11e96da",
+		"after": "625ae4fcbc15db1f6b9231ee3f07456a1f41f2a1216a35b4d7c254fa90d9f94d",
+		"reason": "Type colocation only: the prop types of the phone, location, currency, pin and file controls are declared in their own folder `types.ts` and re-exported from `input/types.ts` under the same names, as `InputColorControlProps` already was. Every exported type name, member and import path is unchanged. Today: no consumer change. Tomorrow: none implied.",
+		"checks": [
+			"src/lib/test/types/props-augmentation.type-test.ts",
+			"src/lib/components/input/input.svelte.spec.ts"
 		]
 	}
 ]

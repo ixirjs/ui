@@ -1,13 +1,14 @@
-import type { PhoneSpan, PhoneSpanType } from '../types';
+import type { PhoneSpan, PhoneSpanType } from './types';
+import { hlColor } from '../highlight';
 
 export type PhoneMaskToken =
 	| { type: 'digit'; optional: boolean; slotIndex: number }
 	| { type: 'lit'; char: string; optional: boolean };
 
 const PHONE_SEGMENT_COLORS: Record<string, string> = {
-	country: 'var(--input-hl-accent, var(--foreground))',
+	country: hlColor('accent'),
 	area: 'var(--foreground)',
-	prefix: 'var(--input-hl-secondary, var(--foreground))',
+	prefix: hlColor('secondary'),
 	line: 'var(--foreground)',
 	other: 'var(--foreground)'
 };

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useControl } from './shared';
+	import { hl } from './highlight';
 	import SegmentedField from './segmented-field.svelte';
 	import { parseEmailSegments, type EmailSegmentKind } from './segments';
 	import type { InputEmailControlProps } from './types';
@@ -27,10 +28,10 @@
 	const segments = $derived(parseEmailSegments(value));
 
 	const kindStyle: Record<EmailSegmentKind, string> = {
-		local: 'color: var(--input-hl-primary, var(--foreground)); font-weight: 500',
-		at: 'color: var(--input-hl-muted, var(--foreground))',
-		domain: 'color: var(--input-hl-secondary, var(--foreground))',
-		tld: 'color: var(--input-hl-accent, var(--foreground))',
+		local: hl('primary', '; font-weight: 500'),
+		at: hl('muted'),
+		domain: hl('secondary'),
+		tld: hl('accent'),
 		plain: 'color: var(--foreground)'
 	};
 </script>

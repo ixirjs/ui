@@ -119,6 +119,8 @@ class Control {
 	) {
 		return (event: Event) => {
 			oninput?.(event);
+			// Reached only by a cancelable (synthetic) event: typing fires a non-cancelable `input`,
+			// so a consumer vetoes an edit from `onbeforeinput` instead. AGENTS.md "Handlers".
 			if (event.defaultPrevented) return;
 
 			const next = (event.currentTarget as HTMLInputElement).value;

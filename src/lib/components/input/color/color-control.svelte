@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useControl, INPUT_DISABLED_CLASS } from '../shared';
+	import { hl } from '../highlight';
 	import { clamp } from '$ixirjs/ui/utils/math';
 	import HiddenInput from '../hidden-input.svelte';
 	import { cn } from '$ixirjs/ui/utils';
@@ -27,6 +28,10 @@
 		onvaluechange = undefined,
 		...restProps
 	}: InputColorControlProps = $props();
+
+	// The function and colour-space labels take the shared highlight tokens.
+	const FN_STYLE = hl('primary');
+	const COLORSPACE_STYLE = hl('secondary');
 
 	const control = useControl({
 		preset: () => presetKey,
@@ -181,10 +186,7 @@
 
 <!-- Functional: fn( ch sep ch sep ch [/ alpha] ) -->
 {#snippet functionalFormat()}
-	<span
-		class="font-mono text-sm select-none"
-		style="color: var(--input-hl-primary, var(--foreground))">{def.fn}</span
-	>
+	<span class="font-mono text-sm select-none" style={FN_STYLE}>{def.fn}</span>
 	<span class="text-muted-foreground font-mono text-sm select-none">(</span>
 	{@render (def.colorspace ? colorspaceLabel : undefined)?.()}
 	{#each def.channels as ch, i (ch.id)}
@@ -196,10 +198,7 @@
 {/snippet}
 
 {#snippet colorspaceLabel()}
-	<span
-		class="mr-1 font-mono text-sm select-none"
-		style="color: var(--input-hl-secondary, var(--foreground))">{def.colorspace}</span
-	>
+	<span class="mr-1 font-mono text-sm select-none" style={COLORSPACE_STYLE}>{def.colorspace}</span>
 {/snippet}
 
 {#snippet channelSeparator()}

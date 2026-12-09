@@ -1,3 +1,4 @@
+import { hl } from '../highlight';
 export type ParsedLocationCoords = { lat: number; lng: number } | null;
 export type LocationFormat = 'dd' | 'dms';
 
@@ -17,17 +18,17 @@ export type LocationSegmentKind =
 export type LocationSegment = { text: string; kind: LocationSegmentKind };
 
 export const LOCATION_SEGMENT_STYLES: Record<LocationSegmentKind, string> = {
-	'lat-val': 'color: var(--input-hl-positive, var(--foreground)); font-weight: 500',
-	'lat-min': 'color: var(--input-hl-positive, var(--foreground))',
-	'lat-sec': 'color: var(--input-hl-dim, var(--foreground))',
-	'lat-dir': 'color: var(--input-hl-positive, var(--foreground)); font-weight: 600',
-	'lng-val': 'color: var(--input-hl-primary, var(--foreground)); font-weight: 500',
-	'lng-min': 'color: var(--input-hl-primary, var(--foreground))',
-	'lng-sec': 'color: var(--input-hl-dim, var(--foreground))',
-	'lng-dir': 'color: var(--input-hl-primary, var(--foreground)); font-weight: 600',
-	sep: 'color: var(--input-hl-muted, var(--foreground))',
-	symbol: 'color: var(--input-hl-muted, var(--foreground)); opacity: 0.6',
-	error: 'color: var(--input-hl-error, var(--destructive))'
+	'lat-val': hl('positive', '; font-weight: 500'),
+	'lat-min': hl('positive'),
+	'lat-sec': hl('dim'),
+	'lat-dir': hl('positive', '; font-weight: 600'),
+	'lng-val': hl('primary', '; font-weight: 500'),
+	'lng-min': hl('primary'),
+	'lng-sec': hl('dim'),
+	'lng-dir': hl('primary', '; font-weight: 600'),
+	sep: hl('muted'),
+	symbol: hl('muted', '; opacity: 0.6'),
+	error: hl('error', '', 'var(--destructive)')
 };
 
 export function parseLocationCoords(raw: string): ParsedLocationCoords {
