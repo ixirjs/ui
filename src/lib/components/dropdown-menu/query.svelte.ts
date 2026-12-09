@@ -29,3 +29,32 @@ export function attachQuery(bond: object): () => void {
 export function hasQuery(bond: object): boolean {
 	return box(bond).count > 0;
 }
+
+/** What an editable combobox input reads off its popup Bond. Structural: Select and Combobox both fit. */
+interface ComboboxSource {
+	readonly roving: { readonly activeId: string | null };
+	readonly isDisabled: boolean;
+	readonly isOpen: boolean;
+	partId(part: 'content'): string | undefined;
+	itemDomId(id: string): string;
+}
+
+/**
+ * The APG editable-combobox attributes for the text input of `Select.Query` and `Combobox.Control`.
+ * Call it inside the part's `$derived`: every read happens there, so the derived tracks them.
+ */
+export function editableComboboxAttrs(bond: ComboboxSource, id: string) {
+	const active = bond.roving.activeId;
+	const isDisabled = bond.isDisabled;
+	return {
+		id,
+		role: 'combobox',
+		'aria-autocomplete': 'list' as const,
+		'aria-expanded': bond.isOpen,
+		'aria-controls': bond.partId('content'),
+		'aria-activedescendant': active === null ? undefined : bond.itemDomId(active),
+		'aria-disabled': isDisabled,
+		disabled: isDisabled || undefined,
+		tabindex: isDisabled ? -1 : 0
+	};
+}

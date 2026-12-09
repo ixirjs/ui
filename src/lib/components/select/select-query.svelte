@@ -4,7 +4,10 @@
 	import type { PresetKey } from '$ixirjs/ui/preset';
 	import { Input } from '$ixirjs/ui/components/input';
 	import { SelectContext } from './bond.svelte';
-	import { attachQuery } from '$ixirjs/ui/components/dropdown-menu/query.svelte';
+	import {
+		attachQuery,
+		editableComboboxAttrs
+	} from '$ixirjs/ui/components/dropdown-menu/query.svelte';
 	import type { InputControlProps } from '$ixirjs/ui/components/input';
 	import type { SelectQueryProps } from './types';
 
@@ -26,21 +29,7 @@
 	// The combobox a11y `inputCapability` projected onto the `'input'`/`'query'` role, written
 	// literally. The control's text IS the bond's `query`: typing filters the items, Escape
 	// (`onEscape` → clear-then-close) empties it.
-	const inputAttrs = $derived.by(() => {
-		const active = bond.roving.activeId;
-		const isDisabled = bond.isDisabled;
-		return {
-			id,
-			role: 'combobox',
-			'aria-autocomplete': 'list' as const,
-			'aria-expanded': bond.isOpen,
-			'aria-controls': bond.partId('content'),
-			'aria-activedescendant': active === null ? undefined : bond.itemDomId(active),
-			'aria-disabled': isDisabled,
-			disabled: isDisabled || undefined,
-			tabindex: isDisabled ? -1 : 0
-		};
-	});
+	const inputAttrs = $derived(editableComboboxAttrs(bond, id));
 </script>
 
 <Input.Control

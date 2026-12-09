@@ -4,6 +4,7 @@
 	import type { PresetKey } from '$ixirjs/ui/preset';
 	import { Input } from '$ixirjs/ui/components/input';
 	import { ComboboxContext } from './bond.svelte';
+	import { editableComboboxAttrs } from '$ixirjs/ui/components/dropdown-menu/query.svelte';
 	import type { InputControlProps } from '$ixirjs/ui/components/input';
 	import type { ComboboxControlProps } from './types';
 
@@ -21,21 +22,7 @@
 
 	// Trigger control is the `value` box: it shows the selection, and setting it commits. Filtering
 	// lives in a separate `Combobox.Query` (the `query` field).
-	const controlAttrs = $derived.by(() => {
-		const active = bond.roving.activeId;
-		const isDisabled = bond.isDisabled;
-		return {
-			id,
-			role: 'combobox',
-			'aria-autocomplete': 'list' as const,
-			'aria-expanded': bond.isOpen,
-			'aria-controls': bond.partId('content'),
-			'aria-activedescendant': active === null ? undefined : bond.itemDomId(active),
-			'aria-disabled': isDisabled,
-			disabled: isDisabled || undefined,
-			tabindex: isDisabled ? -1 : 0
-		};
-	});
+	const controlAttrs = $derived(editableComboboxAttrs(bond, id));
 
 	// Typing replaces the current single selection; Enter in multi-select mode adds a free entry.
 	function oninput() {
